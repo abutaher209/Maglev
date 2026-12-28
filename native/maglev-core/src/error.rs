@@ -86,7 +86,7 @@ pub enum ErrorCode {
     ShareFolder,
     /// Share links: the file was deleted, or the link is wrong.
     ShareGone,
-    /// Share links: a page Maglev can't read (the host changed it, or asked for a browser check).
+    /// Share links: a page One Downloader can't read (the host changed it, or asked for a browser check).
     ShareChanged,
     /// A debrid service said no. The wire code is one of the `DEBRID_*` codes (or `INVALID_SOURCE`) from
     /// `debrid::errors::DebridCode::as_str`.
@@ -95,9 +95,9 @@ pub enum ErrorCode {
 }
 
 /// Copy of the stream errors. `scripts/test-stream-contract.js` checks these strings.
-pub const STREAM_PROTECTED_MSG: &str = "This stream is protected. Maglev can't save it.";
-pub const STREAM_LIVE_MSG: &str = "This is a live stream. Maglev can only save videos that have an end.";
-pub const STREAM_UNSUPPORTED_MSG: &str = "Maglev can't save this kind of stream yet.";
+pub const STREAM_PROTECTED_MSG: &str = "This stream is protected. One Downloader can't save it.";
+pub const STREAM_LIVE_MSG: &str = "This is a live stream. One Downloader can only save videos that have an end.";
+pub const STREAM_UNSUPPORTED_MSG: &str = "One Downloader can't save this kind of stream yet.";
 pub const MUX_FAILED_MSG: &str = "Couldn't join the video and audio. Try again.";
 
 impl ErrorCode {
@@ -217,10 +217,10 @@ impl EngineError {
         }
     }
 
-    /// The torrent is already in Maglev's own engine, so a debrid job would fetch it twice.
+    /// The torrent is already in One Downloader's own engine, so a debrid job would fetch it twice.
     pub fn duplicate_in_maglev(id: impl Into<String>) -> Self {
         Self {
-            message: "This torrent is already in Maglev.".to_string(),
+            message: "This torrent is already in One Downloader.".to_string(),
             ..Self::duplicate(id)
         }
     }
@@ -339,7 +339,7 @@ pub fn classify_runtime_error(raw: &str) -> (ErrorCode, String) {
     {
         return (
             ErrorCode::Permission,
-            "Maglev can't write to this download folder. Check the folder permission.".to_string(),
+            "One Downloader can't write to this download folder. Check the folder permission.".to_string(),
         );
     }
     if t.contains("no such file")

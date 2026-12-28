@@ -1,7 +1,7 @@
 import { Platform, requireOptionalNativeModule } from 'expo-modules-core';
 import type { DownloadOptions } from './MaglevEngine.types';
 
-// Maglev's own saved passwords (handbook/engine-boundary.md, "Saved passwords"). Native side: PasswordModulePart.kt.
+// One Downloader's own saved passwords (handbook/engine-boundary.md, "Saved passwords"). Native side: PasswordModulePart.kt.
 // Every call resolves. A failure's text is one of the fixed lines there and never an exception's own message. Only the
 // calls that say so carry a password; nothing here keeps or logs one.
 
@@ -98,7 +98,7 @@ export type PasswordImportPreview = {
 };
 export type PasswordImportDiffers = 'keep' | 'replace';
 /**
- * Something in the file isn't in Maglev when keepFileFirst is true: deleting it could lose the only copy. undo: as in the
+ * Something in the file isn't in One Downloader when keepFileFirst is true: deleting it could lose the only copy. undo: as in the
  * status. An entry that got the same password again counts as added, and undoing leaves it alone.
  */
 export type PasswordImportResult = {
@@ -137,7 +137,7 @@ export const passwordsFinishClearReview = (expectedRevision: number) => callNati
 
 export const passwordOffer = () => callNative<{ offer: PasswordOffer | null }>('passwordOffer');
 export const passwordOfferSeen = (offerId: string) => callNative('passwordOfferSeen', offerId);
-/** Answers with the password of the sent form. Asks for the unlock unless the person typed it a moment ago; always where Maglev filled one in. */
+/** Answers with the password of the sent form. Asks for the unlock unless the person typed it a moment ago; always where One Downloader filled one in. */
 export const passwordOfferShow = (offerId: string) => callNative<{ password: string }>('passwordOfferShow', offerId);
 export const passwordOfferAnswer = (offerId: string, a: PasswordOfferAnswer) =>
   callNative<{ id?: string; result?: 'saved' | 'updated' | 'same' }>('passwordOfferAnswer', offerId, a.answer, a.username ?? null, a.entryId ?? null);

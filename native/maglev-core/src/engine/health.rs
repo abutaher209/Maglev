@@ -130,7 +130,7 @@ impl MaglevEngine {
         }
     }
 
-    /// Brings the snapshot in line after Maglev changed files itself (Remove file or Move), but only for
+    /// Brings the snapshot in line after One Downloader changed files itself (Remove file or Move), but only for
     /// a torrent that already has one. A snapshot describes a finished torrent: when the change left it
     /// unfinished (removing a file clears the pieces it shares with its neighbours, so the neighbours
     /// are downloaded and rewritten again) the snapshot is dropped, and the tick takes a new one on the
@@ -321,7 +321,7 @@ impl MaglevEngine {
     }
 
     /// Counts files found gone while `files_missing` holds the torrent, so the snapshot can say how many ("2 files
-    /// missing") for files deleted while Maglev was open too. Only the count (`missing`) is written, never
+    /// missing") for files deleted while One Downloader was open too. Only the count (`missing`) is written, never
     /// `lost_files`, and only while the tag still holds: a Recheck that cleared it must not get the count back.
     /// `unknown` are the files the scan couldn't look at (see `refresh_missing`).
     pub(super) fn remember_missing(&self, id: &str, missing: &[u32], unknown: &[u32]) {

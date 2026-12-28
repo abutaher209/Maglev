@@ -1,5 +1,5 @@
 /**
- * Pure classification of what the user shared into Maglev.
+ * Pure classification of what the user shared into One Downloader.
  * The Kotlin twin is android/.../share/ShareClassify.kt. Both are tested against shareClassify.fixture.json.
  * Keep the two in step: same regexes, same order, same extension list.
  */

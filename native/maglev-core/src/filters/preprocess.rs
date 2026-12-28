@@ -12,7 +12,7 @@
 
 use std::borrow::Cow;
 
-/// Tokens that are true for Maglev: uBO's syntax on Chromium, on a phone, with user stylesheets. HTML
+/// Tokens that are true for One Downloader: uBO's syntax on Chromium, on a phone, with user stylesheets. HTML
 /// filtering, IP address matching, Manifest V3, uBO Lite and every other browser are false.
 const TRUE_TOKENS: &[&str] = &[
     "ext_ublock",

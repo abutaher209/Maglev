@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the folders a person picked for one download and Maglev remembers ("Saved folders").
+ * Pure helpers for the folders a person picked for one download and One Downloader remembers ("Saved folders").
  * No React or native module imports so Node tests can import directly.
  *
  * A saved folder is a plain absolute path the engine can write into. The default folder never changes because of one:
@@ -12,7 +12,7 @@ export const SAVED_FOLDERS_MAX = 20;
 const MAX_PATH_LENGTH = 1024;
 
 /**
- * An absolute path with one slash between segments and none at the end, or null when it can't be a folder Maglev may
+ * An absolute path with one slash between segments and none at the end, or null when it can't be a folder One Downloader may
  * write into: not absolute, a control character, a "." or ".." segment, too long, or the filesystem root itself.
  */
 export function normalizeFolderPath(input: unknown): string | null {

@@ -188,7 +188,7 @@ impl MaglevEngine {
                 if pending {
                     Err(EngineError::new(
                         ErrorCode::NotReady,
-                        "Maglev is still getting this torrent's details. Try again in a moment.",
+                        "One Downloader is still getting this torrent's details. Try again in a moment.",
                     ))
                 } else {
                     Err(EngineError::not_found())
@@ -310,7 +310,7 @@ impl MaglevEngine {
         let info_bytes = h.with_metadata(|m| m.info_bytes.clone()).map_err(|_| {
             EngineError::new(
                 ErrorCode::NotReady,
-                "Maglev is still getting this torrent's details. Try again in a moment.",
+                "One Downloader is still getting this torrent's details. Try again in a moment.",
             )
         })?;
         let trackers = h.trackers();

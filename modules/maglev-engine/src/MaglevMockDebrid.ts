@@ -310,7 +310,7 @@ export class MockDebrid {
     if (this.isOver(j.phase)) return fail('INVALID_STATE', "This transfer can't do that right now");
     if (j.retainedSelection || j.children.size) return fail('INVALID_STATE', 'This would restart the whole torrent');
     const torrentId = await this.hooks.addTorrent(j.source, j.folder);
-    if (!torrentId) return fail('INTERNAL', 'Maglev could not start this torrent');
+    if (!torrentId) return fail('INTERNAL', 'One Downloader could not start this torrent');
     this.cancelJob(j);
     this.hooks.changed();
     return { ok: true, torrentId };

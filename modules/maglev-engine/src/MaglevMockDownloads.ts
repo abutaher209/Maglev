@@ -135,7 +135,7 @@ function errorFor(code: DownloadError['code'], httpStatus?: number): DownloadErr
     case 'CHECKSUM_MISMATCH':
       return { code, message: "File doesn't match the checksum." };
     case 'PERMISSION':
-      return { code, message: "Maglev can't write to that folder." };
+      return { code, message: "One Downloader can't write to that folder." };
     case 'AUTH_REQUIRED':
       return { code, message: 'This site wants you to sign in.', httpStatus: httpStatus ?? null };
     case 'LINK_REFUSED':
@@ -242,7 +242,7 @@ export class MockDownloads {
       return fail('INVALID_ARGUMENT', 'Use 1 to 32 connections');
     }
     if (o.expectedHash) return fail('UNSUPPORTED', "Checking a checksum isn't available yet");
-    if (o.stream) return fail('STREAM_UNSUPPORTED', "Maglev can't save this kind of stream yet.");
+    if (o.stream) return fail('STREAM_UNSUPPORTED', "One Downloader can't save this kind of stream yet.");
     if (o.extractAudio && o.parts) return fail('INVALID_ARGUMENT', "Those download options aren't valid");
     return null;
   }

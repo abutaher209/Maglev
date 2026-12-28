@@ -30,17 +30,17 @@ use std::sync::LazyLock;
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 
-/// A status word a service sent that Maglev does not know. Logged once per word and service, so a new word shows up in
+/// A status word a service sent that One Downloader does not know. Logged once per word and service, so a new word shows up in
 /// a bug report without filling the log at every poll. Only the word: never an id, a name or a link.
 pub(crate) fn note_unknown_status(service: Service, word: &str) {
     static SEEN: LazyLock<Mutex<HashSet<(Service, String)>>> = LazyLock::new(|| Mutex::new(HashSet::new()));
     let clean: String = word.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | ' ')).take(40).collect();
     if SEEN.lock().insert((service, clean.clone())) {
-        tracing::info!("{} sent a status Maglev doesn't know: {clean:?}", service.display());
+        tracing::info!("{} sent a status One Downloader doesn't know: {clean:?}", service.display());
     }
 }
 
-/// The services Maglev can use. Wire names are lower case (`"torbox"`, `"alldebrid"`, `"realdebrid"`, `"offcloud"`,
+/// The services One Downloader can use. Wire names are lower case (`"torbox"`, `"alldebrid"`, `"realdebrid"`, `"offcloud"`,
 /// `"premiumize"`). Only TorBox has been tried on a real account; the app labels all five Experimental.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

@@ -7,7 +7,7 @@
 //! code`, `device/credentials`, `token`) with the shared open-source client id, or the user's private API token pasted.
 //!
 //! The device flow ends with a short-lived access token and a refresh token that lasts until the user revokes the app.
-//! Maglev stores one text for the account, so a device-flow sign-in is saved as `rdoauth1:<client_id>:<client_secret>:
+//! One Downloader stores one text for the account, so a device-flow sign-in is saved as `rdoauth1:<client_id>:<client_secret>:
 //! <refresh_token>` and the client trades it for an access token in memory when needed. A pasted private token is saved
 //! as it is and used straight as the Bearer.
 //!
@@ -122,7 +122,7 @@ pub fn add_torrent(bearer: &str, bytes: &[u8]) -> RequestSpec {
         .timeout(UPLOAD_TIMEOUT)
 }
 
-/// Pick every file. Maglev's own file choice happens later, on the phone; picking all is also what makes a cached
+/// Pick every file. One Downloader's own file choice happens later, on the phone; picking all is also what makes a cached
 /// torrent show as `downloaded` at once.
 pub fn select_all(bearer: &str, id: &str) -> RequestSpec {
     RequestSpec::new(S, "realdebrid.select_files", Method::Post, format!("{BASE}/torrents/selectFiles/{}", path_id(id)))
@@ -433,7 +433,7 @@ pub(super) fn lookup_page(reply: &HttpReply, hash: &str) -> Result<(usize, Optio
 /// Where a torrent is, from `status`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Phase {
-    /// Real-Debrid read the magnet and waits for a file choice. Maglev picks all.
+    /// Real-Debrid read the magnet and waits for a file choice. One Downloader picks all.
     NeedsSelection,
     Working,
     Ready,

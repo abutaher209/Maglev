@@ -10,7 +10,7 @@
 //!
 //! Sign-in is a pasted API key for now, like Offcloud. Premiumize does offer an OAuth device-code flow
 //! (`POST /token` with `response_type=device_code`), but it needs a client id from premiumize.me/registerclient,
-//! which Maglev does not have. When one exists, the flow fits `signin.rs` unchanged: start, poll, then save the
+//! which One Downloader does not have. When one exists, the flow fits `signin.rs` unchanged: start, poll, then save the
 //! access token as the key.
 //!
 //! Not proved on a real account: whether a .torrent file goes as the multipart `src` part, what `transfer/create`
@@ -119,7 +119,7 @@ pub fn map_error(status: u16, code: Option<&str>) -> DebridError {
         // The source is of a kind Premiumize can't process: the magnet or file itself is the problem.
         Some("service_unsupported") => DebridCode::InvalidSource,
         Some("permanent_error") => DebridCode::Failed,
-        // "wait, raise quota, or upgrade, then retry" and "the request is malformed": Maglev can't tell which, so it
+        // "wait, raise quota, or upgrade, then retry" and "the request is malformed": One Downloader can't tell which, so it
         // stops with a plain "not understood" rather than retrying forever or claiming a plan problem.
         Some("semi_permanent_error") | Some("invalid_request") => DebridCode::Unknown,
         _ => code_from_status(status),

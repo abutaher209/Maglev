@@ -19,7 +19,7 @@ pub(super) struct FileRemovalSelection {
 
 pub(super) fn saved_load_error(member_denied: bool) -> EngineError {
     if member_denied {
-        EngineError::new(ErrorCode::MemberAccessDenied, "Maglev can't open that file. Check the file permission.")
+        EngineError::new(ErrorCode::MemberAccessDenied, "One Downloader can't open that file. Check the file permission.")
     } else {
         EngineError::new(ErrorCode::MetadataTimeout, "Couldn’t load this torrent. Retry or open its .torrent file.")
     }
@@ -28,7 +28,7 @@ pub(super) fn saved_load_error(member_denied: bool) -> EngineError {
 fn longer_saved_file_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "A file in this torrent's folder is bigger than the torrent's file of the same name. Maglev left it alone.",
+        "A file in this torrent's folder is bigger than the torrent's file of the same name. One Downloader left it alone.",
     )
 }
 
@@ -184,7 +184,7 @@ impl MaglevEngine {
                     } else {
                         meta.update(id, |row| row.host_ticket = None);
                     }
-                    return Err(EngineError::internal("Maglev couldn't save this torrent. Try again."));
+                    return Err(EngineError::internal("One Downloader couldn't save this torrent. Try again."));
                 }
             }
         }
@@ -1223,14 +1223,14 @@ impl MaglevEngine {
                 // Stop answers a missing-file prompt. A recovered file is not part of that decision.
                 if settle_missing {
                     if !folder.is_dir() {
-                        return Err(EngineError::new(ErrorCode::StorageUnavailable, "Maglev can't reach that folder right now"));
+                        return Err(EngineError::new(ErrorCode::StorageUnavailable, "One Downloader can't reach that folder right now"));
                     }
                     for index in &remove {
                         match std::fs::symlink_metadata(folder.join(&md.file_infos[*index].relative_filename)) {
                             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
                             Ok(_) => return Err(crate::transfer_instance::stale()),
                             Err(_) => return Err(EngineError::new(
-                                ErrorCode::StorageUnavailable, "Maglev can't check those files right now",
+                                ErrorCode::StorageUnavailable, "One Downloader can't check those files right now",
                             )),
                         }
                     }

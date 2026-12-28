@@ -126,7 +126,7 @@ export interface PowerSettings {
   downloadOnlyWhileCharging: boolean;
   batteryCutoffThreshold: BatteryCutoffThreshold;
   autoExitOnComplete: boolean;
-  /** Continue downloads after the phone restarts or Maglev updates. Read headless in Kotlin. */
+  /** Continue downloads after the phone restarts or One Downloader updates. Read headless in Kotlin. */
   resumeAfterRestart: boolean;
   isCharging: boolean;
   batteryPercentage: number;
@@ -142,7 +142,7 @@ export interface StorageSettings {
   preAllocateDisk: boolean;
   /** Quick share: add a shared magnet, .torrent or file link at once, with no card. Read in Kotlin. */
   addWithoutAsking: boolean;
-  /** Write a `.nomedia` in the download folder and skip the media scan, so Photos and video apps do not list Maglev's files. Read in Kotlin. */
+  /** Write a `.nomedia` in the download folder and skip the media scan, so Photos and video apps do not list One Downloader's files. Read in Kotlin. */
   hideFromGallery: boolean;
   /** Sort new downloads into subfolders by file type, with customizable per-type folder names. Read in Rust & Kotlin. */
   sortByType: SortByTypeSettings;
@@ -187,7 +187,7 @@ export interface SubtitleSettings {
   autoNewVideos: boolean;
 }
 
-/** What Maglev does with a torrent the debrid service doesn't have yet. Sent to Rust as `debrid_not_cached`. */
+/** What One Downloader does with a torrent the debrid service doesn't have yet. Sent to Rust as `debrid_not_cached`. */
 export type DebridNotCached = 'ask' | 'fetch' | 'maglev';
 
 /** The "Default for new torrents" setting. `maglev` is the stored word for Direct: it is also what Kotlin and old backups hold. */
@@ -203,9 +203,9 @@ export interface DebridSettings {
   enabled: boolean | null;
   /** Where Add torrent starts: `maglev`, or a connected service. UI and Quick Share only. */
   downloadWith: DebridDownloadWith;
-  /** `ask`: stop and ask. `fetch`: have the service fetch it. `maglev`: download it with Maglev instead. */
+  /** `ask`: stop and ask. `fetch`: have the service fetch it. `maglev`: download it with One Downloader instead. */
   notCached: DebridNotCached;
-  /** Take the finished torrent off the service once its files are saved. Only for a copy Maglev added. */
+  /** Take the finished torrent off the service once its files are saved. Only for a copy One Downloader added. */
   removeDone: boolean;
 }
 
@@ -279,7 +279,7 @@ export const DEFAULT_SETTINGS: MaglevSettings = {
   },
   storage: {
     storageMode: 'POSIX',
-    defaultPath: '/storage/emulated/0/Download/Maglev',
+    defaultPath: '/storage/emulated/0/Download/One Downloader',
     autoMoveCompleted: false,
     autoMoveDestinationPath: '/storage/emulated/0/Download/MaglevCompleted',
     preAllocateDisk: true,

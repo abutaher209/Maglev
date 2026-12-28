@@ -189,7 +189,7 @@ impl MaglevEngine {
                 let bytes = std::fs::read(path).map_err(|e| match e.kind() {
                     std::io::ErrorKind::PermissionDenied => EngineError::new(
                         ErrorCode::Permission,
-                        "Maglev can't open that file. Check the file permission.",
+                        "One Downloader can't open that file. Check the file permission.",
                     ),
                     _ => EngineError::new(
                         ErrorCode::InvalidSource,
@@ -481,7 +481,7 @@ impl MaglevEngine {
             return Err(files_busy());
         };
         // Looked at by name and size before librqbit opens anything: the counts for the sheet, and which files are
-        // Maglev's own (their check result decides below whether the torrent may start).
+        // One Downloader's own (their check result decides below whether the torrent may start).
         let (existing, own) = existing_in(&dir, &indexed, &can_open_for_write);
         // Files left by an earlier install belong to another UID (Android 11+) and can't be opened for writing.
         // A file longer than the torrent's would be cut to the torrent's length by librqbit before any piece is
@@ -516,13 +516,13 @@ impl MaglevEngine {
         // Looked up before librqbit opens anything (it reuses files already there): a batch's Undo deletes the files
         // only when none was there, so it never removes files that were on disk before this add.
         let were_there = rel.iter().any(|p| dir.join(p).exists());
-        // The files that were already Maglev's are judged once librqbit's check has ended: until then the planner
+        // The files that were already One Downloader's are judged once librqbit's check has ended: until then the planner
         // leaves the torrent alone (`gate`), so nothing is written over a file that matches nothing before the
         // user is asked.
         self.meta.lock().update(&r.info_hash.to_ascii_lowercase(), |m| {
             m.files_were_there = Some(were_there);
             // Another app's files a take-over left are known not to match: asked about with the gate's own verdict, or
-            // at once when there is nothing of Maglev's to check.
+            // at once when there is nothing of One Downloader's to check.
             if own.is_empty() && !opts.foreign_left.is_empty() {
                 m.health = Some(HEALTH_FILES_MISMATCH.to_string());
                 m.queued = false;
@@ -607,7 +607,7 @@ impl MaglevEngine {
         let id = r.info_hash.to_ascii_lowercase();
         let path = held_torrent_path(&self.session_dir, &id);
         write_atomic(&path, &r.torrent_bytes)
-            .map_err(|_| EngineError::internal("Maglev couldn't save this torrent. Try again."))?;
+            .map_err(|_| EngineError::internal("One Downloader couldn't save this torrent. Try again."))?;
         let pending = PendingAdd {
             source: path.to_string_lossy().into_owned(),
             name: Some(r.name.clone()),
@@ -667,7 +667,7 @@ impl MaglevEngine {
         self.add_torrent_with(source, options_json, true)
     }
 
-    /// The add itself, without the debrid check: "Download with Maglev instead" hands a job's own torrent over while
+    /// The add itself, without the debrid check: "Download with One Downloader instead" hands a job's own torrent over while
     /// that job still holds the hash.
     pub(crate) fn add_torrent_unchecked(
         self: &Arc<Self>,
@@ -894,7 +894,7 @@ impl MaglevEngine {
             warn!("could not save torrent add: {e}");
             if ticket.is_some() {
                 meta.remove(id);
-                return Err(EngineError::internal("Maglev couldn't save this torrent. Try again."));
+                return Err(EngineError::internal("One Downloader couldn't save this torrent. Try again."));
             }
             meta.update(id, |m| m.transfer_instance = None);
             return Ok(None);
@@ -1212,7 +1212,7 @@ impl MaglevEngine {
                         m.pending = None;
                         m.resolving_since_ms = None;
                         // `add_resolved` may just have asked about files a take-over found different (nothing of
-                        // Maglev's left to check): that question must survive, or the torrent would count as done
+                        // One Downloader's left to check): that question must survive, or the torrent would count as done
                         // with nothing selected.
                         if m.health.as_deref() != Some(HEALTH_FILES_MISMATCH) {
                             m.health = None;
@@ -1537,13 +1537,13 @@ impl MaglevEngine {
                     }
                     self.run(DELETE_TIMEOUT, self.recheck_async(&id, hash, &h, None, None, false))??;
                 } else {
-                    // Checked like an add: never write into an earlier install's files or a folder Maglev
+                    // Checked like an add: never write into an earlier install's files or a folder One Downloader
                     // can't write, so the torrent is never left without a folder.
                     if foreign_file_in(&target, &rel, &can_open_for_write) {
                         return Err(foreign_folder_error());
                     }
                     probe_writable(&target).map_err(|_| {
-                        EngineError::new(ErrorCode::Permission, "Maglev can't write to that folder. Pick another one.")
+                        EngineError::new(ErrorCode::Permission, "One Downloader can't write to that folder. Pick another one.")
                     })?;
                     // Same as Move without copying: add the torrent back at the new folder and check it, so
                     // pieces already there are kept. The old files stay where they are.
@@ -1657,7 +1657,7 @@ impl MaglevEngine {
             _ => {
                 return Err(EngineError::new(
                     ErrorCode::InvalidArgument,
-                    "That isn't something Maglev can do with these files",
+                    "That isn't something One Downloader can do with these files",
                 ))
             }
         }
@@ -1715,7 +1715,7 @@ impl MaglevEngine {
             return Err(longer_folder_error());
         }
         probe_writable(&target)
-            .map_err(|_| EngineError::new(ErrorCode::Permission, "Maglev can't write to that folder. Pick another one."))?;
+            .map_err(|_| EngineError::new(ErrorCode::Permission, "One Downloader can't write to that folder. Pick another one."))?;
         let source = pending.source.clone();
         let mut next = pending;
         next.output_folder = Some(target.to_string_lossy().into_owned());

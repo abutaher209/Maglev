@@ -1,4 +1,4 @@
-//! Files changed outside Maglev. Pure logic, no session.
+//! Files changed outside One Downloader. Pure logic, no session.
 //!
 //! Two parts:
 //! - the sidecar `maglev-filehealth.json`: per torrent, the size and modified time of every included
@@ -138,12 +138,12 @@ pub enum SnapshotStep {
     Keep,
     /// Take a new one: the torrent just finished.
     Take,
-    /// Drop it: the torrent is not finished, so its files are being written by Maglev itself.
+    /// Drop it: the torrent is not finished, so its files are being written by One Downloader itself.
     Drop,
 }
 
 /// A snapshot describes a finished torrent. It is taken on the finished edge (no health tag on the
-/// torrent) and dropped as soon as the torrent is unfinished again, so files Maglev rewrites itself
+/// torrent) and dropped as soon as the torrent is unfinished again, so files One Downloader rewrites itself
 /// (a file included again, Download again, the neighbours of a removed file) never read as changed.
 pub fn snapshot_step(has_snapshot: bool, finished: bool, health_clear: bool) -> SnapshotStep {
     match (finished, has_snapshot) {
@@ -426,7 +426,7 @@ pub fn may_have_had_data(bitfield: &[u8], bitfield_ok: bool, pieces: std::ops::R
     !bitfield_ok || have_any(bitfield, pieces)
 }
 
-/// The files that had verified pieces and are gone from disk: deleted while Maglev was closed. A file
+/// The files that had verified pieces and are gone from disk: deleted while One Downloader was closed. A file
 /// that can't be looked at (`Unknown`, an unmounted volume) is never counted, and neither is a file that
 /// never had a verified piece (its first write makes it). `bitfield_ok` false means the bitfield is
 /// missing or cut short while the torrent did have data: every absent file counts, because reading

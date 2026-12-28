@@ -1101,7 +1101,7 @@ fn bundled_resources_load_and_run_ubo_scriptlets() {
     assert!(cosmetic_with(&e, "https://example.com/").script.is_empty());
 }
 
-/// Maglev's own list, read from the file the APK carries: the One Tap prompt is blocked on other sites and nowhere else,
+/// One Downloader's own list, read from the file the APK carries: the One Tap prompt is blocked on other sites and nowhere else,
 /// the regular sign-in button keeps working, and every line is one adblock-rust can read.
 #[test]
 fn maglev_fixes_block_the_one_tap_prompt_and_nothing_else() {

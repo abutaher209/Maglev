@@ -133,7 +133,7 @@ pub(crate) fn refuse_if_debrid_owns(debrid: &DebridJobs, source: &str) -> Result
     Ok(())
 }
 
-/// `debrid_add` guard: a magnet already in Maglev's own engine is not sent to a service as well.
+/// `debrid_add` guard: a magnet already in One Downloader's own engine is not sent to a service as well.
 pub(crate) fn refuse_if_in_maglev(source: &str, is_known: impl Fn(&str) -> bool) -> Result<(), EngineError> {
     if let Ok(crate::source::Source::Magnet(m)) = crate::source::parse_source(source) {
         let id = m.info_hash.to_ascii_lowercase();
