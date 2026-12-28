@@ -172,7 +172,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "about-built-by",
-    "Built by Kaos",
+    "Based on Maglev by Kaos",
     "about",
     "About",
     [
@@ -182,22 +182,6 @@ const ALL_SETTINGS: SettingEntry[] = [
     "source code",
     "github",
   ],
-  ),
-  e(
-    "about-reddit",
-    "Reddit community",
-    "about",
-    "About",
-    ["reddit", "community", "subreddit", "forum", "chat", "help", "questions", "maglevdownloader"],
-  ),
-  e(
-    "about-support-maglev",
-    "Support Maglev",
-    "about",
-    "About",
-    ["donate", "donation", "donations", "sponsor", "sponsors", "support", "tip", "ko-fi", "kofi", "coffee", "upi", "pay", "money", "github", "free", "ad-free"],
-    undefined,
-    { lead: ["donate", "donation", "donations"] },
   ),
   e(
     "about-crash-log",
@@ -917,7 +901,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "browser-list-maglev-fixes",
-    "Maglev fixes",
+    "One Downloader fixes",
     "browser-blocklists",
     "Browser · Filter lists",
     ["maglev fixes", "one tap", "google sign in", "open in app", "app banner", "pop-ups", "filter list"],
@@ -1276,7 +1260,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "browser-clear-on-close",
-    "Clear history when Maglev closes",
+    "Clear history when One Downloader closes",
     "browser-privacy",
     "Browser · Privacy and site data",
     [
@@ -3257,7 +3241,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "passwords",
     "Browser · Passwords",
     ["ask", "offer", "save password", "stop asking", "never ask", "prompt", "question"],
-    "Saved in Maglev",
+    "Saved in One Downloader",
   ),
   e(
     "passwords-saved",
@@ -3265,7 +3249,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "passwords",
     "Browser · Passwords",
     ["saved", "list", "show password", "copy password", "add password", "new login", "restore previous password", "old password", "edit", "delete", "search", "saved sign-ins", "sign-ins", "logins", "can't read passwords"],
-    "Saved in Maglev",
+    "Saved in One Downloader",
   ),
   e(
     "passwords-undo",
@@ -3273,7 +3257,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "passwords",
     "Browser · Passwords",
     ["undo password import", "undo the last import", "reverse import", "restore imported passwords"],
-    "Saved in Maglev",
+    "Saved in One Downloader",
   ),
   e(
     "passwords-import",
@@ -3281,7 +3265,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "passwords",
     "Browser · Passwords",
     ["import", "csv", "chrome", "firefox", "edge", "brave", "bitwarden", "1password", "bring over", "move", "json"],
-    "Saved in Maglev",
+    "Saved in One Downloader",
   ),
   e(
     "passwords-export",
@@ -3289,7 +3273,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "passwords",
     "Browser · Passwords",
     ["export", "csv", "backup", "new phone", "move", "file"],
-    "Saved in Maglev",
+    "Saved in One Downloader",
   ),
   e(
     "passwords-never",
@@ -3297,7 +3281,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "passwords",
     "Browser · Passwords",
     ["never", "never for this site", "sites", "ask again", "blocked"],
-    "Saved in Maglev",
+    "Saved in One Downloader",
   ),
   e(
     "browser-gpc",
@@ -3552,7 +3536,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "settings-stop-maglev",
-    "Stop Maglev",
+    "Stop One Downloader",
     "settings",
     "Settings",
     ["stop", "shut down", "shutdown", "quit", "exit", "close", "kill", "turn off", "stop the app", "stop app", "force stop", "end", "stop everything", "stop downloads", "stop running in background"],

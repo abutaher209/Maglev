@@ -72,7 +72,7 @@ export type TabStoreDeps = {
   scheduleSave(rows: TabRow[], activeId: string | null, groups?: GroupRow[]): void;
   /**
    * Saves at once, tabs and groups in one transaction (optional; without it a group change is scheduled and flushed).
-   * Used for every change to groups, so a deleted group is off the disk before Android can close Maglev.
+   * Used for every change to groups, so a deleted group is off the disk before Android can close One Downloader.
    */
   saveNow?(rows: TabRow[], activeId: string | null, groups: GroupRow[]): void;
   /** Writes pending tabs now. */
@@ -269,7 +269,7 @@ export function createTabStore(initialDeps: TabStoreDeps = noDeps) {
 
     /**
      * Call when a browser screen mounts. When native emptied the history since the last time JS looked (the activity
-     * was finished with "Clear history when Maglev closes" on), the in-memory tabs are stale: one blank tab.
+     * was finished with "Clear history when One Downloader closes" on), the in-memory tabs are stale: one blank tab.
      */
     async checkWipe(): Promise<void> {
       let n: number;

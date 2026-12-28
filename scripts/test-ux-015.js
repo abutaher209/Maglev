@@ -32,18 +32,18 @@ check('empty state uses no raw hex', !/#[0-9a-fA-F]{3,8}\b/.test(emptyState));
 // 2. Star ticket and About
 const ticket = read('components/settings/StarTicket.tsx') + read('components/settings/TicketShell.tsx');
 const about = read('app/settings/about.tsx');
-check('REPO_URL is the Maglev repo', /export const REPO_URL = 'https:\/\/github\.com\/Kaos599\/Maglev'/.test(ticket));
-for (const t of ['FREE · NO ADS · OPEN SOURCE', 'Like Maglev? Give it a star', 'It takes a second on GitHub and helps others find the app.', 'STAR', 'Opens Maglev on GitHub']) {
+check('REPO_URL is the upstream Maglev repo (attribution)', /export const REPO_URL = 'https:\/\/github\.com\/Kaos599\/Maglev'/.test(ticket));
+for (const t of ['FREE · NO ADS · OPEN SOURCE', 'Like One Downloader? Give it a star', 'It takes a second on GitHub and helps others find the app.', 'STAR', 'Opens One Downloader on GitHub']) {
   check(`ticket copy: ${t}`, ticket.includes(t));
 }
-check('ticket label for screen readers', ticket.includes('Like Maglev? Give it a star on GitHub') && /accessibilityRole="button"/.test(ticket));
+check('ticket label for screen readers', ticket.includes('Like One Downloader? Give it a star on GitHub') && /accessibilityRole="button"/.test(ticket));
 check('ticket opens the repo and is one PressableScale', /Linking\.openURL\(REPO_URL\)/.test(ticket) && /<PressableScale/.test(ticket));
 check('ticket title is at most two lines and shrinks to fit', /<Text style=\{s\.title\} numberOfLines=\{2\} adjustsFontSizeToFit>/.test(ticket));
 check('ticket burst respects reduce motion', /useReduceMotion/.test(ticket) && /if \(!reduceMotion\)/.test(ticket));
 check('ticket has no shadow or hex', !/shadow|elevation/.test(ticket) && !/#[0-9a-fA-F]{3,8}\b/.test(ticket));
-check('About renders the ticket', /<AboutCarousel /.test(about) && /<StarTicket\b/.test(read('components/settings/AboutCarousel.tsx')));
+check('fork: About renders no star/support ticket', !/<AboutCarousel /.test(about));
 check('About has no License row', !/License/.test(about));
-check('About row says "Built by Kaos" with source subtitle', /title="Built by Kaos"/.test(about) && /subtitle="Source code on GitHub"/.test(about) && /icon="code"/.test(about) && !/Made with love/.test(about));
+check('About row credits Maglev by Kaos with source subtitle', /title="Based on Maglev by Kaos"/.test(about) && /subtitle="Original source code on GitHub \(GPL-3\.0\)"/.test(about) && /icon="code"/.test(about) && !/Made with love/.test(about));
 
 // 3. Settings "More below"
 const settings = read('app/(tabs)/settings.tsx');

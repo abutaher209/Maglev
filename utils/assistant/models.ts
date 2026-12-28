@@ -197,11 +197,11 @@ export function modelDisplayName(prefs: { presetId: PresetId; model: string; mod
 
 // ---- Attribution (OpenRouter only) ----
 
-const APP_REFERER = 'https://github.com/Kaos599/Maglev';
-const APP_TITLE = 'Maglev';
+const APP_REFERER = ''; // One Downloader fork: no public homepage configured.
+const APP_TITLE = 'One Downloader';
 
-/** Headers that identify Maglev to OpenRouter. Empty for every other provider: nothing is sent to them. */
+/** Headers that identify One Downloader to OpenRouter. Empty for every other provider: nothing is sent to them. */
 export function attributionHeaders(presetId: string): Record<string, string> {
   if (presetId !== 'openrouter') return {};
-  return { 'HTTP-Referer': APP_REFERER, 'X-Title': APP_TITLE };
+  return APP_REFERER ? { 'HTTP-Referer': APP_REFERER, 'X-Title': APP_TITLE } : { 'X-Title': APP_TITLE };
 }

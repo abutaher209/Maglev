@@ -7,7 +7,7 @@ export const ID = 'archive';
 
 const WEB_SEED = 'https://archive.org/download/';
 
-// Maglev category -> Internet Archive mediatype list. 'all' has no mediatype filter.
+// One Downloader category -> Internet Archive mediatype list. 'all' has no mediatype filter.
 const MEDIA_TYPES: Partial<Record<Category, string[]>> = {
   movies: ['movies'],
   music: ['audio'],

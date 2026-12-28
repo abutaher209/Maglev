@@ -1,4 +1,4 @@
-// The daily background filter list job lives in Kotlin (WorkManager) and runs with Maglev closed, so it can't read the
+// The daily background filter list job lives in Kotlin (WorkManager) and runs with One Downloader closed, so it can't read the
 // app's settings. This hands it the on/off switch; which lists are on reaches native through utils/filters.
 import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo-modules-core';

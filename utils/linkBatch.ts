@@ -163,7 +163,7 @@ function magnetName(magnet: string): string | null {
   return null;
 }
 
-/** One entry for a piece of text, or null when it isn't a link Maglev lists. */
+/** One entry for a piece of text, or null when it isn't a link One Downloader lists. */
 function describe(raw: string): Omit<FoundLink, 'times'> | null {
   const url = trimLink(raw);
   if (/^magnet:/i.test(url)) {

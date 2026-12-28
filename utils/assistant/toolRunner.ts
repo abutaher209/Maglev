@@ -100,7 +100,7 @@ const DL_PREFIX = 'dl:';
 
 /** Same cap as utils/watch/logic.ts MAX_WATCHES (this file stays free of app imports). */
 const WATCH_MAX = 20;
-const NO_SPACE_READ = "Couldn't check free space, so Maglev can't add this right now.";
+const NO_SPACE_READ = "Couldn't check free space, so One Downloader can't add this right now.";
 const GONE = 'That download is gone.';
 
 /** Plain English for engine error codes. Never the raw engine message. */
@@ -120,7 +120,7 @@ function plainEngineError(code: string): string {
     case 'NOT_FOUND': return GONE;
     case 'TIMEOUT': return notices.bulk.unconfirmedRemoval(1);
     case 'DISK_FULL': return 'Storage full.';
-    case 'PERMISSION': return "Maglev can't write to this folder.";
+    case 'PERMISSION': return "One Downloader can't write to this folder.";
     case 'FILES_MISSING': return 'Some files are missing.';
     case 'NOT_INITIALIZED':
     case 'ENGINE_UNAVAILABLE':
@@ -141,7 +141,7 @@ function plainEngineError(code: string): string {
     case 'SHARE_NOT_A_FILE': return 'That is a Google Docs, Sheets, Slides or Forms file, not a download.';
     case 'SHARE_FOLDER': return 'That link is a folder. Share a link to each file instead.';
     case 'SHARE_GONE': return 'That file was deleted, or the link is wrong.';
-    case 'SHARE_CHANGED': return "Maglev couldn't find the file on that page. Try again later.";
+    case 'SHARE_CHANGED': return "One Downloader couldn't find the file on that page. Try again later.";
     case 'CHECKSUM_MISMATCH': return "The file didn't match its checksum.";
     default: return 'Something went wrong.';
   }
@@ -309,7 +309,7 @@ const DETAIL_FILES_SHOWN = 8;
 // ---------------------------------------------------------------- internal state
 
 const STALE_CARD = 'This card is no longer valid. Ask me again.';
-const LINK_MISMATCH = "The source's link doesn't match this result, so Maglev won't use it.";
+const LINK_MISMATCH = "The source's link doesn't match this result, so One Downloader won't use it.";
 const USE_SEARCH_FOR_RESULT = 'Open Search to add this result.';
 
 interface Stored {
@@ -475,7 +475,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
 
   const savesTo = (s: Space): string =>
     s.mode === 'staging' ? 'Saves to your chosen folder'
-      : /(^|[\\/])Download[\\/]Maglev[\\/]?$/.test(s.path) ? 'Saves to Download/Maglev'
+      : /(^|[\\/])Download[\\/]One Downloader[\\/]?$/.test(s.path) ? 'Saves to Download/One Downloader'
         : 'Saves to your download folder';
 
   function finishedList(s: Space): FinishedDownload[] {
@@ -1549,9 +1549,9 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
       case 'storage_full': return { plain: 'Storage full.', fixes: ['Free up space', 'Move the download to another folder'] };
       case 'storage_unavailable': return { plain: "The SD card isn't there.", fixes: ['Put the SD card back', 'Move the download'] };
       case 'files_missing':
-      case 'files_changed': return { plain: 'Files were deleted or changed outside Maglev.', fixes: ['Restore the files', 'Stop downloading the missing ones', 'Recheck'] };
+      case 'files_changed': return { plain: 'Files were deleted or changed outside One Downloader.', fixes: ['Restore the files', 'Stop downloading the missing ones', 'Recheck'] };
       case 'files_mismatch': return { plain: "Some files that were already in the folder don't match this download.", fixes: ['Open the download and choose Skip them or Replace'] };
-      case 'files_foreign': return { plain: 'Files from an earlier install of Maglev are in its folder.', fixes: ['Open the download and pick a folder'] };
+      case 'files_foreign': return { plain: 'Files from an earlier install of One Downloader are in its folder.', fixes: ['Open the download and pick a folder'] };
       case 'no_peers': return { plain: 'No one is sharing this yet.', fixes: ['Keep trying', 'Remove it'] };
       default: return { plain: 'It is paused.', fixes: ['Resume'] };
     }
@@ -1573,7 +1573,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         const fixes = d.error.code === 'LINK_EXPIRED' ? ['Paste a fresh link']
           : d.error.code === 'AUTH_REQUIRED' ? ['Sign in on the site, then retry']
           : d.error.code === 'LINK_REFUSED' ? ['Open the page again, then paste a fresh link']
-          : d.error.code === 'SITE_CHECK' || d.error.code === 'PAGE_INSTEAD' ? ["Open the download's page in Maglev and do what the site asks", 'Paste a fresh link'] : ['Retry'];
+          : d.error.code === 'SITE_CHECK' || d.error.code === 'PAGE_INSTEAD' ? ["Open the download's page in One Downloader and do what the site asks", 'Paste a fresh link'] : ['Retry'];
         return succeed({ id: handle, cause: d.error.code, plain: plainEngineError(d.error.code), fixes, facts: { state: d.state } });
       }
       if (d.state === 'needs_link') return succeed({ id: handle, cause: 'needs_link', plain: 'The link stopped working.', fixes: ['Paste a fresh link'], facts: { state: d.state } });
@@ -1638,7 +1638,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
     const files = stored.files;
     if (!files || !stored.magnet) return { error: `Look inside ${handle} first with get_result_details, then propose it.` };
     const can = canPropose({ safety: stored.safety, flags: stored.ranked?.flags }); // Red is enforced here, not in the prompt.
-    if (!can.ok) return { error: can.reason ?? "Maglev won't add this." };
+    if (!can.ok) return { error: can.reason ?? "One Downloader won't add this." };
     if (!space.known) return { error: NO_SPACE_READ };
 
     const requested = Array.isArray(args.file_indices) ? (args.file_indices as number[]) : null;
@@ -2023,7 +2023,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
         if (!stored || !stored.files || !stored.magnet) return 'That result is no longer available. Ask me to search again.';
         if (!verifiedMagnet(stored)) return LINK_MISMATCH;
         const can = canPropose({ safety: stored.safety, flags: stored.ranked?.flags });
-        if (!can.ok) return can.reason ?? "Maglev won't add this.";
+        if (!can.ok) return can.reason ?? "One Downloader won't add this.";
         const valid = new Set(stored.files.map((f) => f.index));
         if (a.indices.some((i) => !valid.has(i))) return 'The file list changed. Ask me for a fresh card.';
         if (!space.known) return "Couldn't check free space. Try again.";
@@ -2241,7 +2241,7 @@ export function createToolRunner(deps: ToolRunnerDeps): ToolRunner {
   }
 
   /**
-   * The magnet Maglev hands to the engine: rebuilt from the verified hash and our own trackers, never the
+   * The magnet One Downloader hands to the engine: rebuilt from the verified hash and our own trackers, never the
    * provider's raw string (it can carry xs, ws or other parameters). Null when the link's hash differs from
    * the verified hash (or, before the result is opened, from the hash the result is keyed by).
    */

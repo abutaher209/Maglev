@@ -183,7 +183,7 @@ export function formatReport(entries: CrashEntry[], env: CrashEnv = envProvider(
   const crashes = entries.filter(isCrash).length;
   const slow = entries.length - crashes;
   const head = [
-    crashes === 0 && slow > 0 ? 'Maglev slow start report' : 'Maglev crash report',
+    crashes === 0 && slow > 0 ? 'One Downloader slow start report' : 'One Downloader crash report',
     `App version: ${env.appVersion}`,
     `Android: ${env.androidVersion}`,
     `Device: ${env.deviceModel}`,

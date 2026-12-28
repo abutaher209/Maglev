@@ -183,7 +183,7 @@ export async function flushTabs(): Promise<void> {
 }
 
 /**
- * Saves at once, dropping the wait: a change to groups is on disk before Android can close Maglev, so a deleted group
+ * Saves at once, dropping the wait: a change to groups is on disk before Android can close One Downloader, so a deleted group
  * never comes back. Never throws.
  */
 export async function saveTabsNow(rows: TabRow[], activeId: string | null, groups: GroupRow[] = []): Promise<void> {

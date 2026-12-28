@@ -1,4 +1,4 @@
-// Smart Download for the Maglev site. Hand-written, no dependencies.
+// Smart Download for the One Downloader site. Hand-written, no dependencies.
 // In the browser it points every Download button at the right APK of the newest release.
 // In node it exports the same pure functions for scripts/test-site-download.js.
 // Without this file, or if GitHub's API is down, the buttons keep the link baked in by build-site.mjs.
@@ -7,8 +7,8 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else { root.MaglevDownload = api; if (typeof document !== 'undefined') api.init(); }
 })(typeof self !== 'undefined' ? self : this, function () {
-  var API = 'https://api.github.com/repos/Kaos599/Maglev/releases?per_page=6';
-  var ALL_RELEASES = 'https://github.com/Kaos599/Maglev/releases';
+  var API = ''; // One Downloader fork: no release repo configured yet.
+  var ALL_RELEASES = '';
   var CACHE_KEY = 'maglev-releases-v1';
   var TIMEOUT_MS = 5000;
   var BASE = ''; // folder this script was loaded from, for the QR image (set in the browser)
@@ -22,19 +22,19 @@
     'file.x86_64': 'Chromebooks and emulators',
     'file.universal': 'Any device, if you are not sure',
     'button': 'Download latest',
-    'buttonTitle': 'Download Maglev {{VERSION}}',
+    'buttonTitle': 'Download One Downloader {{VERSION}}',
     'recommended': 'Recommended',
     'picked': 'Picked for your phone',
-    'heading': 'Downloading Maglev {{VERSION}}',
-    'headingDesktop': 'Get Maglev on your phone',
-    'latest': 'Latest: Maglev {{VERSION}}',
+    'heading': 'Downloading One Downloader {{VERSION}}',
+    'headingDesktop': 'Get One Downloader on your phone',
+    'latest': 'Latest: One Downloader {{VERSION}}',
     'released': 'Released {{DATE}}',
     'next': 'Next: tap the file to install. Step 2 below shows how.',
     'pickTitle': 'Pick a different file',
     'pickTitleDesktop': 'Or download a file',
     'olderTitle': 'Older versions',
     'qrTitle': 'Scan with your Android phone',
-    'qrText': 'Maglev is an Android app. Scan this with your phone to get it.',
+    'qrText': 'One Downloader is an Android app. Scan this with your phone to get it.',
     'qrAlt': 'QR code that opens this page on a phone',
     'close': 'Close',
     'didntStart': 'Didn\u2019t start?',
@@ -313,7 +313,7 @@
       d.older.forEach(function (r) {
         var v = el('div', 'ver');
         var head = el('p', 'ver-head');
-        head.appendChild(el('span', 'ver-name', 'Maglev ' + r.version));
+        head.appendChild(el('span', 'ver-name', 'One Downloader ' + r.version));
         if (r.date) head.appendChild(el('span', 'ver-date', ' ' + r.date));
         v.appendChild(head);
         var row = el('ul', 'ver-row');
@@ -381,7 +381,7 @@
         var label = a.querySelector('[data-dl-label]');
         if (label) label.textContent = buttonLabel(a);
         a.title = buttonTitle(release, asset, a.title, previous);
-        a.setAttribute('aria-label', buttonLabel(a) + ', ' + withSize('Maglev ' + versionOf(release.tag_name), asset));
+        a.setAttribute('aria-label', buttonLabel(a) + ', ' + withSize('One Downloader ' + versionOf(release.tag_name), asset));
       }
     });
   }

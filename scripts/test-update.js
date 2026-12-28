@@ -21,8 +21,8 @@ function check(name, cond, extra) {
 
 const SHA = 'a'.repeat(64);
 const asset = (tag, abi, over = {}) => ({
-  name: `Maglev-${tag}-${abi}.apk`,
-  browser_download_url: `https://github.com/Kaos599/Maglev/releases/download/${tag}/Maglev-${tag}-${abi}.apk`,
+  name: `OneDownloader-${tag}-${abi}.apk`,
+  browser_download_url: `https://github.com/Kaos599/Maglev/releases/download/${tag}/OneDownloader-${tag}-${abi}.apk`,
   digest: `sha256:${SHA}`,
   size: 12345,
   ...over,
@@ -84,31 +84,17 @@ const release = (tag, over = {}) => ({
   check('plain notes drop markdown', c.plainNotes('## Hi\n- **bold** [site](http://x)\n\n\n\nend') === 'Hi\n• bold site\n\nend');
 
   console.log('\n[fetch]');
+  // One Downloader fork: self-update is disabled until Boss configures his own release repo,
+  // so checkForUpdate must make no request and offer nothing.
   const calls = [];
   const okFetch = (json, ok = true, status = 200) => async (url, init) => {
     calls.push({ url, init });
     return { ok, status, json: async () => json };
   };
   const inst = { version: '0.21', versionCode: 214 };
-  const list = [release('v0.24.1-rc'), release('v0.22'), release('v0.23'), release('v0.25', { draft: true }), release('v0.26', { prerelease: true }), release('v0.27', { assets: [asset('v0.27', 'universal')] })];
-  const got = await c.checkForUpdate(okFetch(list), inst);
-  check('request is GET the 20 most recent releases with the right headers only', calls[0].url === 'https://api.github.com/repos/Kaos599/Maglev/releases?per_page=20' && calls[0].init.headers.Accept === 'application/vnd.github+json' && calls[0].init.headers['User-Agent'] === 'Maglev/0.21' && Object.keys(calls[0].init.headers).length === 2 && !('Authorization' in calls[0].init.headers));
-  check('offers the highest release it can install, skipping unreadable tags, drafts, prereleases and releases with no APK for this phone', got && got.version === '0.23');
-  check('the request omits credentials, so no github.com cookies go out', calls[0].init.credentials === 'omit');
-  check('up to date gives null', (await c.checkForUpdate(okFetch([release('v0.21'), release('v0.20')]), inst)) === null && (await c.checkForUpdate(okFetch([]), inst)) === null);
-  const fails = async (f) => {
-    try {
-      await c.checkForUpdate(f, inst);
-      return null;
-    } catch (e) {
-      return e.kind;
-    }
-  };
-  check('network failure throws', (await fails(async () => { throw new Error('offline'); })) === 'network');
-  check('HTTP error throws', (await fails(okFetch({}, false, 403))) === 'status');
-  check('unreadable body or a body that is not a list throws', (await fails(async () => ({ ok: true, status: 200, json: async () => { throw new Error('x'); } }))) === 'parse' && (await fails(okFetch(release('v0.22')))) === 'parse');
-  const abortFetch = (url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(new Error('aborted'))));
-  check('timeout aborts the request', (await (async () => { try { await c.checkForUpdate(abortFetch, inst, 20); return null; } catch (e) { return e.kind; } })()) === 'network');
+  const got = await c.checkForUpdate(okFetch([release('v0.23')]), inst);
+  check('self-update disabled: no request is made and nothing is offered', calls.length === 0 && got === null);
+  check('up to date gives null', (await c.checkForUpdate(okFetch([]), inst)) === null);
 
   console.log('\n[24 h gate and managed sources]');
   const NOW = 1_800_000_000_000;
@@ -178,7 +164,7 @@ const release = (tag, over = {}) => ({
   console.log('\n[managed]');
   for (const by of ['accrescent', 'store']) check(`managed by ${by} is never due`, !m.autoCheckDue({ now: NOW, lastCheckAt: null, autoCheck: true, managedBy: by }));
   const copy = fs0.readFileSync(require('path').join(__dirname, '../constants/copy.ts'), 'utf8');
-  check('About copy for Accrescent and other stores', /'Updates come from Accrescent\.'/.test(copy) && /'Updates come from the app store you installed Maglev from\.'/.test(copy));
+  check('About copy for Accrescent and other stores', /'Updates come from Accrescent\.'/.test(copy) && /'Updates come from the app store you installed One Downloader from\.'/.test(copy));
   for (const by of ['fdroid', 'obtainium', 'play']) check(`Any -> Managed(${by})`, [m.initialState, run(found), run(ready), tapped].every((s) => { const x = m.reduce(s, { type: 'managed', by }); return x.kind === 'managed' && x.by === by; }));
   const managed = m.reduce(m.initialState, { type: 'managed', by: 'play' });
   check('Managed is final: no check, download or install', ['check', 'download', 'install', 'wifi'].every((t) => m.reduce(managed, { type: t }) === managed) && m.reduce(managed, { type: 'route', mode: 'auto', unmetered: true }) === managed);
@@ -219,7 +205,7 @@ const release = (tag, over = {}) => ({
 
   console.log('\n[prefs]');
   const d = prefs.defaultUpdatePrefs();
-  check('defaults: download mode, auto check on', d.updateMode === 'download' && d.updateAutoCheck === true && d.lastCheckAt === null && d.skippedVersion === null && d.pending === null);
+  check('defaults: download mode, auto check off (fork: self-update disabled)', d.updateMode === 'download' && d.updateAutoCheck === false && d.lastCheckAt === null && d.skippedVersion === null && d.pending === null);
   check('junk falls back to defaults', JSON.stringify(prefs.normalizeUpdatePrefs({ updateMode: 'x', updateAutoCheck: 'no', lastCheckAt: 'now', skippedVersion: 3, pending: 7, refused: 'x' })) === JSON.stringify({ ...d, updateAutoCheck: true }));
   check('modes and the toggle are kept', prefs.normalizeUpdatePrefs({ updateMode: 'auto', updateAutoCheck: false }).updateMode === 'auto' && prefs.normalizeUpdatePrefs({ updateAutoCheck: false }).updateAutoCheck === false);
   check('showHighlights defaults on, only false turns it off, and toNativeConfig never reads it', d.showHighlights === true && prefs.normalizeUpdatePrefs({ showHighlights: 'no' }).showHighlights === true && prefs.normalizeUpdatePrefs({ showHighlights: false }).showHighlights === false && !/showHighlights/.test(fs.readFileSync(require('path').join(__dirname, '../modules/maglev-engine/src/toNativeConfig.ts'), 'utf8')));
@@ -232,7 +218,7 @@ const release = (tag, over = {}) => ({
 
   console.log('\n[report a bug]');
   const url = c.buildIssueUrl({ version: '0.21', android: '14', device: 'Google Pixel 8 & Co/x?' });
-  check('opens the bug form with every value encoded', url === 'https://github.com/Kaos599/Maglev/issues/new?template=bug.yml&version=0.21&android=14&device=Google%20Pixel%208%20%26%20Co%2Fx%3F');
+  check('bug form values are encoded (fork: no issue tracker configured, so no host)', url === '?template=bug.yml&version=0.21&android=14&device=Google%20Pixel%208%20%26%20Co%2Fx%3F');
   check('a hostile value cannot add a parameter', !/[?&]evil=/.test(c.buildIssueUrl({ version: '1&evil=1', android: '#', device: '"><b>' })) && c.buildIssueUrl({ version: '1&evil=1', android: '#', device: 'a' }).includes('version=1%26evil%3D1'));
 
   check('device name does not repeat the maker', c.deviceLabel('motorola', 'motorola edge 60 pro') === 'motorola edge 60 pro' && c.deviceLabel('Google', 'Pixel 8') === 'Google Pixel 8' && c.deviceLabel('samsung', 'SM-S918B') === 'samsung SM-S918B' && c.deviceLabel(undefined, 'X1') === 'X1' && c.deviceLabel('OnePlus', '') === 'OnePlus');

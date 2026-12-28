@@ -23,7 +23,7 @@ export const phoneAppName = (s: Pick<PasswordsStatus, 'phoneApp'>) => s.phoneApp
 
 /**
  * The one line that says which app saves and fills. `who` is in charge of the page, which can differ from the choice until
- * its next load. Null when Maglev is in charge and can't save here: the line would not be true.
+ * its next load. Null when One Downloader is in charge and can't save here: the line would not be true.
  */
 export function chargeLine(s: Pick<PasswordsStatus, 'phoneApp' | 'canSave'>, who: Charge): string | null {
   if (who === 'phone') return c.charge.line(phoneAppName(s));

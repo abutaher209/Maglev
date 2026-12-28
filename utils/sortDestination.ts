@@ -7,9 +7,9 @@ export function friendlySavePath(path: string): string {
   return path.replace(/^\/storage\/emulated\/0\/?/, '').replace(/^\/sdcard\/?/, '') || path;
 }
 
-/** Last non-empty path segment for short prose like "into Maglev" or "goes to Downloads". */
+/** Last non-empty path segment for short prose like "into One Downloader" or "goes to Downloads". */
 export function rootFolderLeaf(rootDisplay: string): string {
-  return rootDisplay.split(/[\\/]/).filter(Boolean).pop() || 'Maglev';
+  return rootDisplay.split(/[\\/]/).filter(Boolean).pop() || 'One Downloader';
 }
 
 /** Finds whether an existing type folder is writable according to the latest StorageStatus probe. */

@@ -10,7 +10,7 @@ import { decodeWindows1251, isWindows1251 } from './charset.ts';
 import { guardedFetch, readCapped, stoppable } from '../guardedFetch.ts';
 
 export const APP_VERSION = '0.1.0';
-export const USER_AGENT = `Maglev/${APP_VERSION} (Android)`;
+export const USER_AGENT = `OneDownloader/${APP_VERSION} (Android)`;
 
 export type ProviderErrorKind = 'network' | 'http' | 'blocked' | 'challenge' | 'parse' | 'timeout' | 'cancelled';
 
@@ -107,7 +107,7 @@ export async function httpText(url: string, opts: HttpOptions): Promise<string> 
   const isHtml = /html/i.test(type) || /^\s*<(!doctype|html)/i.test(text);
   const botCheck = isHtml && BOT_CHECK_MARKERS.test(text);
   // A 401/403 is a refusal whatever its body: say so in plain words instead of "HTTP 403". Only a page that
-  // shows a bot check (and is no Cloudflare check Maglev can open, caught above) reads as one.
+  // shows a bot check (and is no Cloudflare check One Downloader can open, caught above) reads as one.
   if (res.status === 401 || res.status === 403) {
     const refused = res.status === 401 && opts.hasApiKey ? API_KEY_REFUSED_MESSAGE : REFUSED_MESSAGE;
     throw new ProviderError('blocked', botCheck ? 'Blocked by a bot check' : refused, res.status, last.url, last.cleared);

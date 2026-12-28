@@ -14,7 +14,7 @@ export type SignInButtonId =
   | 'openCookiesFile' // the same page; for a file that has nothing for the site, or can't be read
   | 'openSettings' // Settings → Browser → Privacy and site data
   | 'retry' // read again with the same account (`signIn: 'auto'`, `fresh: true`)
-  | 'openBrowser' // the page itself in Maglev's browser, when the site didn't say it wants an account
+  | 'openBrowser' // the page itself in One Downloader's browser, when the site didn't say it wants an account
   | 'close';
 
 export interface SignInButton {
@@ -33,7 +33,7 @@ export interface SignInBlockModel {
   icon: SignInIcon;
   title: string;
   body: string;
-  /** "Signed in to {site}", shown between the body and the buttons when Maglev knows you're signed in. */
+  /** "Signed in to {site}", shown between the body and the buttons when One Downloader knows you're signed in. */
   signedInLine: string | null;
   buttons: SignInButton[];
   /**
@@ -109,7 +109,7 @@ function iconFor(code: string): SignInIcon {
 }
 
 /** Buttons for a video that needs your account (steps 2, 3 and 6 of "A video needs your account"). */
-export const BROWSER_ACTION_ACCESSIBILITY_LABEL = "Open in Maglev's browser";
+export const BROWSER_ACTION_ACCESSIBILITY_LABEL = "Open in One Downloader's browser";
 
 function needsAccountButtons(site: string, status: SignInBlockInput['status']): { line: string | null; buttons: SignInButton[] } {
   const canSignIn = status ? status.browser.available : true;
@@ -263,7 +263,7 @@ export function signInPageFor(site: string, pageUrl?: string | null): string {
   return `https://${site}/`;
 }
 
-/** The route of Maglev's browser with the sign-in tab for `site` on top. `openSignInTab` pushes it. */
+/** The route of One Downloader's browser with the sign-in tab for `site` on top. `openSignInTab` pushes it. */
 export function signInTabRoute(
   site: string,
   pageUrl?: string | null,
@@ -292,7 +292,7 @@ function decodeKey(k: string): string {
 
 /**
  * Drops every `signIn…` query parameter from a route or URL that came from outside, except `signInTicket` (a ticket only
- * Kotlin can issue: a web page can send a `maglev://` link but can't make one, so it can't open the sign-in tab).
+ * Kotlin can issue: a web page can send a `onedownloader://` link but can't make one, so it can't open the sign-in tab).
  * Keys are compared after decoding, so `%73ignInFor` goes too.
  */
 export function stripSignInParams(path: string): string {
@@ -305,7 +305,7 @@ export function stripSignInParams(path: string): string {
   const kept = query.split('&').filter((p) => {
     if (p === '') return false;
     const key = decodeKey(p.split('=')[0]).trim();
-    // `session` starts a download's hand-off in the browser, which only Maglev's own screens may do.
+    // `session` starts a download's hand-off in the browser, which only One Downloader's own screens may do.
     return (!/^signin/i.test(key) && !/^session$/i.test(key)) || key === 'signInTicket';
   });
   return s.slice(0, q) + (kept.length ? `?${kept.join('&')}` : '') + tail;

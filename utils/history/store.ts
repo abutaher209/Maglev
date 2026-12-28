@@ -132,7 +132,7 @@ export function createHistoryStore(db: HistoryDb, prefs: () => HistoryPrefs) {
   /**
    * Every write runs here, one after another. A tab save keeps a transaction open across several awaits on the one
    * connection; a history delete run in between would join that transaction, report success, and come back if the save
-   * rolled back or Android closed Maglev before COMMIT.
+   * rolled back or Android closed One Downloader before COMMIT.
    */
   let writes: Promise<unknown> = Promise.resolve();
   function serial<T>(fn: () => Promise<T>): Promise<T> {
@@ -352,7 +352,7 @@ export function createHistoryStore(db: HistoryDb, prefs: () => HistoryPrefs) {
 
   /**
    * Replaces the saved tabs and groups (upsert each row, then delete the rest, then the active id), all in one
-   * transaction: Android may close Maglev between two statements, and the disk must never hold a tab whose group is
+   * transaction: Android may close One Downloader between two statements, and the disk must never hold a tab whose group is
    * missing or a group with no tab. Saves run one after another. Returns false when it couldn't save; after two failures in a row
    * saving is a no-op for the session.
    */

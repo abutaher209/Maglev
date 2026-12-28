@@ -212,7 +212,7 @@ const SOURCE = String.raw`
       return (what.indexOf('url(') < 0 && css('background-image').indexOf('url(') < 0 ? paintOf(css) : 1) * (o < 1 ? o : 1);
     }
 
-    // The address of the picture this element shows, '' when it shows none, STOP when it shows something Maglev can't offer.
+    // The address of the picture this element shows, '' when it shows none, STOP when it shows something One Downloader can't offer.
     function pictureOf(el, tag, svg, css, box) {
       var src = '', m;
       if (box.width < SMALLEST || box.height < SMALLEST) return '';

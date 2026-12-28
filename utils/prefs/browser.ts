@@ -19,7 +19,7 @@ export { toBrowserUrl, SEARCH_ENGINES } from '../browserUrl.ts';
 export type { SearchEngine, SearchEngineId, CustomEngine, BrowserTarget } from '../browserUrl.ts';
 export type { AudioFormatPref, AudioQualityPref, Mp3BitratePref } from '../audioLadder.ts';
 
-/** The address of the one list Maglev used before 1.4 (StevenBlack). Read only to move old settings over. */
+/** The address of the one list One Downloader used before 1.4 (StevenBlack). Read only to move old settings over. */
 export const DEFAULT_BLOCKLIST_URL = STEVENBLACK_URL;
 
 export interface BrowserPrefs {
@@ -41,7 +41,7 @@ export interface BrowserPrefs {
   /** https addresses of hosts files added before 1.4. Each is a list under Hosts, on while its id is in filterLists. */
   customLists: string[];
   /**
-   * Catalog lists Maglev has switched on by its own rule (the defaults, the phone's region), once each. A list here that is
+   * Catalog lists One Downloader has switched on by its own rule (the defaults, the phone's region), once each. A list here that is
    * off in filterLists was turned off by the user and stays off: nothing switches it on again.
    */
   filterAutoApplied: string[];
@@ -75,7 +75,7 @@ export interface BrowserPrefs {
   saveHistory: boolean;
   /** Offer history matches under the address bar. */
   suggestFromHistory: boolean;
-  /** Empty the history when Maglev closes, and again on the next start. */
+  /** Empty the history when One Downloader closes, and again on the next start. */
   clearHistoryOnClose: boolean;
   /** What to do with pop-ups and redirects the user didn't tap for. */
   popupPolicy: PopupPolicy;
@@ -101,7 +101,7 @@ export interface BrowserPrefs {
    * session ends (utils/browser/privateSiteChoices.ts). UI only.
    */
   keepPrivateSiteChoices: boolean;
-  /** Darken pages that only have a light look while Maglev is dark. UI only; the view gets it as a prop. */
+  /** Darken pages that only have a light look while One Downloader is dark. UI only; the view gets it as a prop. */
   darkPages: boolean;
   /** Start page: the frequent sites section (read from history). */
   showFrequentSites: boolean;
@@ -146,7 +146,7 @@ export interface BrowserPrefs {
   /** Try the https:// address of an http:// page first. Read by the browser view. */
   httpsFirst: boolean;
   /**
-   * List Maglev under "Open with" for web links, and so under Settings › Default apps › Browser. Its own switch, not tied
+   * List One Downloader under "Open with" for web links, and so under Settings › Default apps › Browser. Its own switch, not tied
    * to the Browser tab. On by default, and a missing or non-boolean value reads as on. The manifest alias is switched to
    * match at start-up and on every change (SettingsContext), so a restored backup applies too.
    */
@@ -266,7 +266,7 @@ function normalizeSiteList(v: unknown): string[] {
 const ADDED_AFTER_TRACKING: readonly string[] = ['maglev-fixes', 'anti-adblock'];
 
 /**
- * The mark `builtInApplied` keeps for a default list. Maglev fixes has its own: builds before it loaded from the APK
+ * The mark `builtInApplied` keeps for a default list. One Downloader fixes has its own: builds before it loaded from the APK
  * tried to download it, failed (the address did not exist yet) and switched it off, so every install that never held
  * this mark gets it switched on once more. A later "off" is kept as for any default.
  */

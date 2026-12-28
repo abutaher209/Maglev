@@ -6,7 +6,7 @@ import type { Charge, PasswordFailure, PasswordRow, PasswordsStatus } from './ty
 
 type Loaded<T> = { data: T | null; error: PasswordFailure | null; reload(): Promise<void> };
 
-/** Reads once, again after every change of the store, and again when Maglev comes back: the phone's app may be another one. */
+/** Reads once, again after every change of the store, and again when One Downloader comes back: the phone's app may be another one. */
 function useLoaded<T>(read: () => Promise<({ ok: true } & T) | PasswordFailure>): Loaded<T> {
   const [state, setState] = useState<{ data: T | null; error: PasswordFailure | null }>({ data: null, error: null });
   const turn = useRef(0);

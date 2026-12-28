@@ -47,7 +47,7 @@ export function foundPhase(d: PhaseInput): FoundPhase {
 
 /** What the button remembers. Every download is watched, not only those of the page in front. */
 export interface FoundMarks {
-  /** When Maglev started watching, in Unix seconds. A download added before that and heard of for the first time is no news. */
+  /** When One Downloader started watching, in Unix seconds. A download added before that and heard of for the first time is no news. */
   since: number;
   phases: ReadonlyMap<string, FoundPhase>;
   /** Failures nobody has opened the list on yet. */

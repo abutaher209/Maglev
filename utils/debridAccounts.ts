@@ -14,7 +14,7 @@ export const DEBRID_SERVICES: readonly DebridService[] = ['torbox', 'alldebrid',
 
 /**
  * True for a connected TorBox account on its Free plan: TorBox refuses every app call from it except the cache check,
- * so Maglev never offers it. The account stays connected.
+ * so One Downloader never offers it. The account stays connected.
  */
 export function isFreeTorBox(a: Pick<DebridAccount, 'service' | 'connected' | 'plan'>): boolean {
   return a.service === 'torbox' && a.connected && a.plan === 'free';
@@ -87,7 +87,7 @@ const lastRefresh = new Map<DebridService, number>();
 const CHECKING_READ_MS = 3000;
 /** An account whose check waits for you. The phone also asks the service by itself, minutes to hours apart. */
 const WAITING_READ_MS = 60 * 1000;
-/** How many reads follow after you come back to Maglev: opening it asks the service again, and that takes a moment. */
+/** How many reads follow after you come back to One Downloader: opening it asks the service again, and that takes a moment. */
 const READS_AFTER_OPENING = 10;
 
 /**

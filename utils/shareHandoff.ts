@@ -25,7 +25,7 @@ const listeners = new Set<() => void>();
 /**
  * Reads and clears the store at start-up. A stored entry (under ten minutes old) wins over the start URL: a restored task
  * reports the intent it was first started with, which may be long stale, while the store always holds the newest thing
- * Maglev itself opened. Sets the "this launch came from a link in the store" flag for the What's New decision, and
+ * One Downloader itself opened. Sets the "this launch came from a link in the store" flag for the What's New decision, and
  * clears it first so a runtime that started before cannot leave it set.
  */
 export function takeStartLink(): string | null {

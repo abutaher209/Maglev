@@ -1,6 +1,6 @@
 /**
  * A download a site stopped (a check for a person, a sign-in, a page in place of the file) goes on with the session the
- * site gives you in Maglev's browser (`specs/link-downloads/PassedCheck.tla`). Maglev answers no check and signs in
+ * site gives you in One Downloader's browser (`specs/link-downloads/PassedCheck.tla`). One Downloader answers no check and signs in
  * nowhere: this only decides which page to open, and when the engine is told that the browser's session changed.
  * Pure: the browser, the cookie reader and the engine are passed in, so scripts run it without React.
  */

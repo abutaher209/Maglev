@@ -33,7 +33,7 @@ export function engineStoppedBody(e: unknown): string {
  * Maps an engine add failure to plain copy. The Error carries `.code`.
  * `startEngine` (when given) becomes the "Start the downloader" button of the stopped-engine notice.
  * `page` is the result's own page, for a source that shows the magnet only there: when it asks for a check, the browser
- * can pass it and Maglev can't.
+ * can pass it and One Downloader can't.
  */
 export function addErrorNotice(
   e: unknown,

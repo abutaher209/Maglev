@@ -169,7 +169,7 @@ export function splitSubtitles(all: readonly VideoSiteSubtitle[]): { own: VideoS
   return { own: all.filter((s) => !s.auto), auto: all.filter((s) => s.auto) };
 }
 
-/** `maglev://download-options?url=&holder=&since=` as the router path. The holder is the read the Quick card handed over, `since` when it began (epoch ms). */
+/** `onedownloader://download-options?url=&holder=&since=` as the router path. The holder is the read the Quick card handed over, `since` when it began (epoch ms). */
 export const OPTIONS_COPY = {
   title: 'Download options',
   /** A video saved as audio is still a video. A post or an unknown page is "media" until it is read. */
@@ -183,7 +183,7 @@ export const OPTIONS_COPY = {
     const label = kind === 'song' ? 'Read this song' : 'Read this video';
     return { label, title: `${label} from ${host}`, icon: kind === 'song' ? 'file-audio' : 'file-video' } as const;
   },
-  readThisBody: 'Maglev reads the page to find the sizes you can pick.',
+  readThisBody: 'One Downloader reads the page to find the sizes you can pick.',
   pickLanguage: 'Pick a subtitle language, or turn Save subtitles off.',
   updated: 'Updated. Tap Download again.',
   qualityChanged: 'The quality you picked has changed.',

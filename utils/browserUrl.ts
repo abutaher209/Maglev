@@ -7,7 +7,7 @@ import { linkFromApp, trimUnseen, typedLink } from '../modules/maglev-engine/src
 export type SearchEngine = 'duckduckgo' | 'google' | 'bing' | 'brave';
 export const SEARCH_ENGINES: readonly SearchEngine[] = ['duckduckgo', 'google', 'bing', 'brave'];
 
-/** Every engine is a template: `%s` is where the search words go. The presets are just the ones that ship with Maglev. */
+/** Every engine is a template: `%s` is where the search words go. The presets are just the ones that ship with One Downloader. */
 export const SEARCH_TEMPLATES: Record<SearchEngine, string> = {
   duckduckgo: 'https://html.duckduckgo.com/html/?q=%s',
   google: 'https://www.google.com/search?q=%s',
@@ -202,12 +202,12 @@ export function noticeAllowed(lastAt: number, now: number, gapMs = 5000): boolea
 
 /**
  * expo-router hands `redirectSystemPath` the FULL url for a custom-scheme link
- * (`maglev://browser?url=...`, see expo-router build/getLinkingConfig.js ~L90 and link/linking.js ~L155),
- * not a bare route. Strips `maglev://` and `maglev:///` so route matching sees `/browser?...`.
+ * (`onedownloader://browser?url=...`, see expo-router build/getLinkingConfig.js ~L90 and link/linking.js ~L155),
+ * not a bare route. Strips `onedownloader://` and `onedownloader:///` so route matching sees `/browser?...`.
  * Other strings (magnet:, https:, file:, content:, plain paths) are returned unchanged.
  */
 export function appPath(path: string): string {
-  const m = /^maglev:(?:\/\/\/?)?(.*)$/is.exec(path);
+  const m = /^onedownloader:(?:\/\/\/?)?(.*)$/is.exec(path);
   if (!m) return path;
   return m[1].startsWith('/') ? m[1] : `/${m[1]}`;
 }
@@ -220,7 +220,7 @@ export function appPath(path: string): string {
  *
  * The router's URL parser also drops tabs and line breaks, reads `\` as `/` and resolves `..`, and it skips empty parts.
  * All of that is done here, so the checks read the same route the router opens. Null for a route with `.` or `..` in it:
- * no address of Maglev's has one. What stands after the `?` keeps its slashes and dots: they belong to a link.
+ * no address of One Downloader's has one. What stands after the `?` keeps its slashes and dots: they belong to a link.
  */
 export function plainRoute(path: string): string | null {
   const route = appPath(path.replace(/[\t\r\n]+/g, '')).replace(/^[a-z][a-z0-9+.-]*:/i, '');
@@ -231,7 +231,7 @@ export function plainRoute(path: string): string | null {
 }
 
 /**
- * `maglev://browser?url=` arrives as a router path. It opens that http(s) page in a new tab, like any browser
+ * `onedownloader://browser?url=` arrives as a router path. It opens that http(s) page in a new tab, like any browser
  * opening a link, so "Find videos on this page" must load
  * the page, not a blank tab with the address filled in). Only `url` is read; every other parameter is dropped.
  * Returns null when the path is not the browser route.

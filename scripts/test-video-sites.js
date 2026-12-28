@@ -416,16 +416,16 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   // ---- error copy
   const M = V.VIDEO_SITE_MESSAGES;
   check('login error says who shows it and answers on Download options (Open), not the browser', /signed in/.test(M.SITE_NEEDS_LOGIN) && !V.errorOffersBrowser('SITE_NEEDS_LOGIN') && V.videoSiteErrorAction('SITE_NEEDS_LOGIN').primary === 'open');
-  check('unsupported site offers the browser', V.errorOffersBrowser('SITE_NOT_SUPPORTED') && /Open it in Maglev's browser/.test(M.SITE_NOT_SUPPORTED));
+  check('unsupported site offers the browser', V.errorOffersBrowser('SITE_NOT_SUPPORTED') && /Open it in One Downloader's browser/.test(M.SITE_NOT_SUPPORTED));
   check('a failed read offers Try again, not the browser', !V.errorOffersBrowser('SITE_FAILED') && M.SITE_FAILED === "Couldn't read this video. Try again.");
   check('the words come from the code, never from a message; an unknown code falls back', V.videoSiteErrorMessage('SITE_FAILED', { message: 'Custom' }) === M.SITE_FAILED && V.videoSiteErrorMessage('SITE_NEEDS_LOGIN', {}) === M.SITE_NEEDS_LOGIN && V.videoSiteErrorMessage('???') === M.SITE_FAILED && V.videoSiteErrorMessage(undefined) === M.SITE_FAILED && V.videoSiteErrorMessage('SIGN_IN_MISSING', { site: 'x.com', source: 'file' }) === 'The cookies file you imported has nothing for x.com.');
   check('the site is named where the code needs one', V.videoSiteErrorMessage('SITE_NEEDS_LOGIN', { site: 'youtube.com' }) === 'youtube.com only shows this video to people who are signed in.' && V.videoSiteErrorMessage('SITE_SIGN_IN_REFUSED', { site: 'vimeo.com' }) === "Your vimeo.com account can't watch this video. It may be for members only or private.");
   check('every sign-in code has copy and a Close or Open step', V.SIGN_IN_ERROR_CODES.every((c) => typeof M[c] === 'string' && ['open', 'close'].includes(V.videoSiteErrorAction(c).primary)));
   // A site that keeps programs out with a check page (Bandcamp's "Client Challenge") answers a second read the same way:
   // the card ends on Close with the browser second, never a Try again that can only fail again, and it's never blamed on an old reader.
-  check('a site blocking the reader ends on Close with the browser second, never Try again', V.videoSiteErrorAction('SITE_BLOCKS_READER').primary === 'close' && V.videoSiteErrorAction('SITE_BLOCKS_READER').secondary === 'browser' && /isn't letting Maglev read this page/.test(M.SITE_BLOCKS_READER) && !/video|try again/i.test(M.SITE_BLOCKS_READER));
+  check('a site blocking the reader ends on Close with the browser second, never Try again', V.videoSiteErrorAction('SITE_BLOCKS_READER').primary === 'close' && V.videoSiteErrorAction('SITE_BLOCKS_READER').secondary === 'browser' && /isn't letting One Downloader read this page/.test(M.SITE_BLOCKS_READER) && !/video|try again/i.test(M.SITE_BLOCKS_READER));
   {
-    // Open in another app (#741): only beside Try again on a read that failed, never where Maglev knows why.
+    // Open in another app (#741): only beside Try again on a read that failed, never where One Downloader knows why.
     check('Open in another app shows only where a failed read also offers Try again and the browser',
       ['SITE_FAILED', 'READ_TIMEOUT', undefined, '???'].every((c) => V.offersOtherApps(c)) &&
         ['SITE_PROTECTED', 'SITE_NEEDS_LOGIN', 'SITE_UNAVAILABLE', 'SITE_BLOCKS_READER', 'STREAM_LIVE', 'NETWORK', 'LAN_ADDRESS'].every((c) => !V.offersOtherApps(c)));
@@ -438,9 +438,9 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     const apps = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/LinkToApps.kt');
     check('the share sheet gets the link and nothing else',
       (apps.match(/putExtra\(/g) || []).length === 2 && /putExtra\(Intent\.EXTRA_TEXT, link\)/.test(apps) && !/cookie|referer|user-?agent/i.test(apps.replace(/\/\*[\s\S]*?\*\//g, '')));
-    check('Maglev is left out of the choices, and no other app gives an answer instead of an empty sheet',
+    check('One Downloader is left out of the choices, and no other app gives an answer instead of an empty sheet',
       /putExtra\(Intent\.EXTRA_EXCLUDE_COMPONENTS, own/.test(apps) && /it\.packageName == context\.packageName/.test(apps) && /if \(others\.isEmpty\(\)\) return NO_APP/.test(apps));
-    check('Android lets Maglev see which apps take a shared link',
+    check('Android lets One Downloader see which apps take a shared link',
       /<queries>[\s\S]*android\.intent\.action\.SEND"[\s\S]*?text\/plain[\s\S]*<\/queries>/.test(read('modules/maglev-engine/android/src/main/AndroidManifest.xml')));
   }
   check('no jargon in any message', Object.values(M).every((m) => !/yt-dlp|python|codec|format|extractor|ffmpeg/i.test(m)));
@@ -476,7 +476,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       keepsKt.includes('VideoSites.READER_FAILED') && keepsKt.includes('VideoSites.RESTORE_PENDING') &&
       /errCode = codeShown\(r\.code, viaPage = via == "page"\)/.test(flow) &&
       /val code = errCode[\s\S]{0,500}VideoErrorSteps\.of\(code\)/.test(flow));
-    check('Add a link titles a blocked read "This site is blocking Maglev", not a bad link', /code === 'SITE_BLOCKS_READER' \|\| \(page && code === 'SITE_FAILED'\) \? videoReadErrorTitle\(code, false, false, page\)/.test(addSrc) && /phase === 'error' && noVideo\)[\s\S]{0,300}title=\{errorView\?\.title \?\? empty\.addDownload\.badLink\.title\}/.test(addSrc));
+    check('Add a link titles a blocked read "This site is blocking One Downloader", not a bad link', /code === 'SITE_BLOCKS_READER' \|\| \(page && code === 'SITE_FAILED'\) \? videoReadErrorTitle\(code, false, false, page\)/.test(addSrc) && /phase === 'error' && noVideo\)[\s\S]{0,300}title=\{errorView\?\.title \?\? empty\.addDownload\.badLink\.title\}/.test(addSrc));
     // An album link from Add a link reads on Choose videos: its error takes the code's title and steps (Browser, no Try again).
     const choose = read('app/choose-videos.tsx');
     const errBlock = choose.slice(choose.indexOf("if (phase === 'error') {"), choose.indexOf('const header = ('));
@@ -562,7 +562,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('media error screens share the Browser label and still open the link',
     ['add-download', 'choose-videos', 'download-options'].every(name =>
       /label: signInCopy\.openInBrowser,\s*accessibilityLabel: BROWSER_ACTION_ACCESSIBILITY_LABEL,\s*onPress:[\s\S]{0,170}openBrowser\(router,/.test(read('app/' + name + '.tsx'))));
-  // "Media" until Maglev knows what a link is: only a video site's link is called a video, and only a music site's a song.
+  // "Media" until One Downloader knows what a link is: only a video site's link is called a video, and only a music site's a song.
   {
     const PIN = 'https://pin.it/abc', PAGE = 'https://example.com/a', CLIP = 'https://youtu.be/dQw4w9WgXcQ', SONG = 'https://www.jiosaavn.com/song/a/b';
     check('the line while a link is read', V.readingLine(CLIP) === 'Reading the video…' && V.readingLine(SONG) === 'Reading the song…' && V.readingLine(PIN) === 'Reading the media…'
@@ -585,15 +585,15 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         && title('SITE_SIGN_IN_REFUSED', true) === "Your account can't see this" && title('SITE_SIGN_IN_REFUSED') === "Your account can't watch this"
         && title('SITE_RATE_LIMITED') === 'Too many downloads for now' && title('SITE_MAY_NEED_LOGIN', true) === 'May need your account' && title('SITE_PHOTOS_REFUSED', true) === "Couldn't read this post");
     check('nothing to save is said as media',
-      M.SITE_NOT_SUPPORTED === "No media Maglev can save here. Open it in Maglev's browser to look there." && M.SITE_NO_VIDEO === "There's no media Maglev can save here. Open it in Maglev's browser to see it."
-        && M.LAN_ADDRESS === "Maglev doesn't read media from addresses on your own network.");
+      M.SITE_NOT_SUPPORTED === "No media One Downloader can save here. Open it in One Downloader's browser to look there." && M.SITE_NO_VIDEO === "There's no media One Downloader can save here. Open it in One Downloader's browser to see it."
+        && M.LAN_ADDRESS === "One Downloader doesn't read media from addresses on your own network.");
     check('a post a site does not show without an account is answered like one that needs it, with the browser beside it',
       V.SIGN_IN_ERROR_CODES.includes('SITE_MAY_NEED_LOGIN') && V.videoSiteErrorAction('SITE_MAY_NEED_LOGIN').primary === 'open'
         && V.videoSiteErrorMessage('SITE_MAY_NEED_LOGIN', { site: 'reddit.com' }, true) === "reddit.com didn't show this post. It may need an account, or it was removed.");
-    check('photos a site refuses to everyone end on the browser', V.videoSiteErrorAction('SITE_PHOTOS_REFUSED').primary === 'browser' && /If it has photos, X doesn't let Maglev read them/.test(M.SITE_PHOTOS_REFUSED));
+    check('photos a site refuses to everyone end on the browser', V.videoSiteErrorAction('SITE_PHOTOS_REFUSED').primary === 'browser' && /If it has photos, X doesn't let One Downloader read them/.test(M.SITE_PHOTOS_REFUSED));
     const S = await import('../utils/signIn.ts');
     const block = S.signInBlock({ code: 'SITE_MAY_NEED_LOGIN', details: { site: 'reddit.com' }, post: true, status: { known: false, browser: { available: true }, file: {} } });
-    check('its block offers signing in and Maglev\'s browser', block.title === 'May need your account' && block.buttons.map((b) => b.id).join() === 'signIn,tryWithAccount,openBrowser', block.buttons.map((b) => b.id).join());
+    check('its block offers signing in and One Downloader\'s browser', block.title === 'May need your account' && block.buttons.map((b) => b.id).join() === 'signIn,tryWithAccount,openBrowser', block.buttons.map((b) => b.id).join());
     const refused = S.signInBlock({ code: 'SITE_SIGN_IN_REFUSED', details: { site: 'x.com' }, post: true, status: null });
     check('a post is seen, not watched', refused.title === "Your account can't see this");
     const R = (await import('../utils/linkRecognised.ts')).recognisedLink;
@@ -813,9 +813,9 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       /VideoSites\.handoffToOptions\(h, options, link, held\)/.test(card) &&
       /if \(read\.mode != SIGN_IN_AUTO \|\| read\.accountOut\) throw e/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/VideoSites.kt')));
     check('every screen the card opens on the link is told that private browsing was open',
-      !/host\.launch\("maglev:\/\/(?:download-options|choose-videos)/.test(card) && (card.match(/launchLink\("(?:download-options|choose-videos)"/g) ?? []).length === 5 &&
+      !/host\.launch\("onedownloader:\/\/(?:download-options|choose-videos)/.test(card) && (card.match(/launchLink\("(?:download-options|choose-videos)"/g) ?? []).length === 5 &&
       /val keepPrivate = \(cardHolder != null && privateRead != false\) \|\| video\?\.privateRead == true/.test(card) &&
-      /val held = keepPrivate \|\| runCatching \{ LinkSignIn\.heldBack\(app\) \}\.getOrDefault\(true\)\s*ui\.post \{ if \(!host\.gone\(\)\) host\.launch\("maglev:\/\/\$screen\?url=" \+ Uri\.encode\(link\) \+ more\(held\) \+ VideoJobs\.privateParam\(held\), link\) \}/.test(card));
+      /val held = keepPrivate \|\| runCatching \{ LinkSignIn\.heldBack\(app\) \}\.getOrDefault\(true\)\s*ui\.post \{ if \(!host\.gone\(\)\) host\.launch\("onedownloader:\/\/\$screen\?url=" \+ Uri\.encode\(link\) \+ more\(held\) \+ VideoJobs\.privateParam\(held\), link\) \}/.test(card));
     check('a video, a sound and a post saved by a private job keep their site out of Stats, and remember a read made with your account',
       (jobs.match(/noSite = hidden, account = account/g) ?? []).length === 3 && /val hidden = j\.optBoolean\("noSession"\)/.test(jobs) &&
       /if \(j\.optBoolean\("noSession"\)\) privateJobPost\(/.test(jobs) && /VideoJobs\.postQueueSpec\(items, link, noSession, v\.accountSite, generation\)/.test(card));
@@ -946,7 +946,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       check('too many requests is never an account matter: no refusal pattern holds 429, and it is read before every sign-in word',
         ['REFUSED', 'PIN_HIDDEN'].every((n) => !bare(n).test('http error 429: too many requests') && bare(n).test('http error 403: forbidden'))
           && /TOO_MANY in m && errorSite != null && \(mediaSite \|\| readerNames\(errors, errorSite\)\)/.test(vs2) && vs2.indexOf('TOO_MANY in m') < vs2.indexOf('m.contains("--cookies") -> signIn'));
-      check('a photo lookup told "too many requests" says that, not that the photos are closed to Maglev',
+      check('a photo lookup told "too many requests" says that, not that the photos are closed to One Downloader',
         /if \(code == 429\) stop\?\.limited = true/.test(pr) && (vs2.match(/read\.photoStop\.limited\) throw tooMany\(/g) || []).length === 2);
       check('a refusal from a page a post links to is not blamed on the post site: only its own reader, or the plain reader opening the shared link itself',
         /val errorSite = extractorSite\(errors\) \?: linkSite\?\.takeIf \{ it !in POSTS_THAT_LINK_OUT \|\| answeredItself\(errors, it, link\) \}/.test(vs2)
@@ -1029,7 +1029,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('unreadable photo posts explain the read failure and keep browser recovery',
       ['https://www.reddit.com/gallery/abc123', 'https://www.instagram.com/p/example/'].every(url =>
         V.isPostLink(url) && CP.videoReadErrorTitle('SITE_NO_VIDEO', true) === "Couldn't read this post" &&
-        V.videoSiteErrorMessage('SITE_NO_VIDEO', null, true) === "Maglev couldn't find any photos or videos to save. Open the post in Maglev's browser." &&
+        V.videoSiteErrorMessage('SITE_NO_VIDEO', null, true) === "One Downloader couldn't find any photos or videos to save. Open the post in One Downloader's browser." &&
         V.videoJobAction('SITE_NO_VIDEO') === 'open_browser') &&
       CP.videoReadErrorTitle('SITE_NO_VIDEO') === 'No media here');
     check('Instagram: a smaller query rendition survives identity normalization',
@@ -1224,9 +1224,9 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     }
     for (const [results, message, label] of [
       [['added','added'], 'Added all 2 photos.', 'All 2 photos added'],
-      [['added','duplicate'], 'Added 1 of 2. 1 already in Maglev.', '1 added, 1 already in Maglev'],
-      [['duplicate','duplicate'], 'Added 0 of 2. 2 already in Maglev.', '2 already in Maglev'],
-      [['duplicate'], 'Added 0 of 1. 1 already in Maglev.', '1 already in Maglev'],
+      [['added','duplicate'], 'Added 1 of 2. 1 already in One Downloader.', '1 added, 1 already in One Downloader'],
+      [['duplicate','duplicate'], 'Added 0 of 2. 2 already in One Downloader.', '2 already in One Downloader'],
+      [['duplicate'], 'Added 0 of 1. 1 already in One Downloader.', '1 already in One Downloader'],
     ]) {
       const {toast, arrival} = finishQueue({...complete, quality:'photo', total:results.length,
         entries:results.map(result => ({result}))});
@@ -1320,7 +1320,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('kotlin queue: a backup restore uses its saved page and has no picker snapshot', read('utils/backup/import.ts').includes('restore-$') &&
       pq.includes('isPhoto(q, e) && eid.startsWith("photo-")'));
     check('kotlin queue: compare the resolved item before adding a photo or video', /!batch && \(isPhoto\(q, e\)[\s\S]{0,500}matchesPostEntry\(eid, position, photo, identity\)[\s\S]{0,250}VIDEO_UNAVAILABLE[\s\S]{0,150}return[\s\S]{0,100}addPhoto\(c/.test(pq));
-    check('kotlin queue: photo entries read the post without the place, then add the photo at the entry\'s place as a plain file', pq.includes('"photo")') && /isPhoto\(q, e\)\) VideoHosts\.postLink\(url\)/.test(pq) && /fun isPhoto\(q: JSONObject, e: JSONObject\): Boolean = q\.optString\("quality"\) == "photo" \|\| e\.optString\("kind"\) == "photo"/.test(pq) && /\(e\["kind"\] as\? String\)\?\.takeIf \{ it == "photo" \|\| it == "video" \}\?\.let \{ entry\.put\("kind", it\) \}/.test(pq) && /fun addPhoto[\s\S]{0,600}photoPosition\(url\) \?: 1[\s\S]{0,300}it\.position == position/.test(pq) && /internal val addLock: Any get\(\) = VideoWork\.lock/.test(pq) && /synchronized\(addLock\)[\s\S]{0,200}"running"\) return[\s\S]{0,200}EngineHost\.addDownload\(photo\.url/.test(pq));
+    check('kotlin queue: photo entries read the post without the place, then add the photo at the entry\'s place as a plain file', pq.includes('"photo")') && /isPhoto\(q, e\)\) VideoHosts\.postLink\(url\)/.test(pq) && /fun isPhoto\(q: JSONObject, e: JSONObject\): Boolean = q\.optString\("quality"\) == "photo" \|\| e\.optString\("kind"\) == "photo"/.test(pq) && /\(e\["kind"\] as\? String\)\?\.takeIf \{ it == "photo" \|\| it == "video" \}\?\.let \{ entry\.put\("kind", it\) \}/.test(pq) && /fun addPhoto[\s\S]{0,600}photoPosition\(url\) \?: 1[\s\S]{0,300}it\.position == position/.test(pq) && /internal val addLock: Any get\(\) = VideoWork\.lock/.test(pq) && /synchronized\(addLock\)[\s\S]{0,200}"running"\) return\s+\/\/ Held by Stop One Downloader[^\n]*\n\s*if \(EngineHost\.videoAddHeld\(c, qid\)\) return[\s\S]{0,200}EngineHost\.addDownload\(photo\.url/.test(pq));
     check('kotlin queue: restored adds use the current hold and skip refresh, and Start all releases only the queue’s own downloads',
       /spec\["paused"\] == true\) q\.put\("paused", true\)/.test(pq) &&
       /private fun holdOf\(q: JSONObject\)[^\n]*optBoolean\("paused", false\)/.test(pq) &&
@@ -1631,7 +1631,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       && spotlightRead.includes('val status = conn.responseCode')
       && spotlightRead.includes('if (status != 200) throw snapchatFailure(status)')
       && /SnapchatSpotlight\.parse\(page, html\)\s*\?: throw VideoSitesException\(NO_VIDEO,/.test(spotlightRead));
-    check('snapchat: both codes end on Close with their own words', ['SITE_SNAPCHAT_DOWN', 'SITE_SNAPCHAT_STORY'].every((c) => V.videoSiteErrorAction(c).primary === 'close' && V.videoSiteErrorAction(c).secondary === null) && M.SITE_SNAPCHAT_DOWN === "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later." && M.SITE_SNAPCHAT_STORY === "Snapchat stories and profiles can't be saved.");
+    check('snapchat: both codes end on Close with their own words', ['SITE_SNAPCHAT_DOWN', 'SITE_SNAPCHAT_STORY'].every((c) => V.videoSiteErrorAction(c).primary === 'close' && V.videoSiteErrorAction(c).secondary === null) && M.SITE_SNAPCHAT_DOWN === "Snapchat isn't working right now. One Downloader updates its video reader on its own, so try again later." && M.SITE_SNAPCHAT_STORY === "Snapchat stories and profiles can't be saved.");
     check('snapchat: public reads use the matching Spotlight page, with guarded redirects and cancellation',
       kt.includes('SnapchatSpotlight.parse(') && kt.includes('VideoHosts.isSnapchatStory(')
       && kt.includes('instanceFollowRedirects = false') && kt.includes('OwnNetwork.isOwn(')
@@ -1679,7 +1679,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   const share = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickShareActivity.kt');
   // 1.3: a shared video page gets the Quick card at once; its More options opens Download options with the link and the read it holds.
   check('shared video-site page opens the Quick card', /WEB_PAGE && VideoHosts\.videoPage\(applicationContext, cls\.source\) != null\)[\s\S]{0,600}startVideo\(link, viaPage = false, fromPage = fromBrowser, viaAlias = aliasLink != null\)/.test(share));
-  check('the Quick card\'s More options opens Download options and hands its read over', /maglev:\/\/download-options\?url=/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickVideoFlow.kt')));
+  check('the Quick card\'s More options opens Download options and hands its read over', /onedownloader:\/\/download-options\?url=/.test(read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickVideoFlow.kt')));
   check('the share card reads the shared host list, not a copy', !/VIDEO_SITE_HOSTS = listOf/.test(share) && read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/VideoHosts.kt').includes('"videoHosts.json"'));
   // On a phone, R8 stripped commons-compress's reflectively registered zip classes and
   // init failed with "class X is not a concrete class" ("Video sites aren't available in this build").
@@ -1750,7 +1750,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
   check('card: says Video sites need an update for a refused video-site download', DC.downloadStatus(dl({})).lead === 'Video sites need an update');
   check('card: the button is Update, then Paste new link', DC.downloadActions(dl({})).map((a) => a.label).join() === 'Update,Paste new link');
   check('card: other sites keep Paste new link', DC.downloadActions(dl({ pageUrl: 'https://example.com/a' })).map((a) => a.label).join() === 'Paste new link');
-  // One you paused before the restart (or Pause all, or Stop Maglev) keeps that pause: the read's link leaves it paused,
+  // One you paused before the restart (or Pause all, or Stop One Downloader) keeps that pause: the read's link leaves it paused,
   // so it never flashes an error no read has shown yet, and Resume takes the pause back.
   const RK = await import('../utils/videoSiteRefresh.ts');
   const kept = (code, id) => dl({ id, keepsPause: true, error: { code } });
@@ -1832,7 +1832,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
 
   // ---- yt-dlp stays current
   // The library's updater trusted a saved tag, deleted the copy in use before the new one was in place and never
-  // checked a checksum. Maglev now fetches yt-dlp's stable release files itself and checks them against SHA2-256SUMS.
+  // checked a checksum. One Downloader now fetches yt-dlp's stable release files itself and checks them against SHA2-256SUMS.
   const rel = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/videosites/YtDlpRelease.kt');
   check('kotlin updates yt-dlp from the stable release files, checked against SHA2-256SUMS, never through the library',
     rel.includes('https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS') && /got != latest\.sha256/.test(kt) && !kt.includes('updateYoutubeDL'));
@@ -1872,12 +1872,12 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('a backup prevents a successful install report until removed',
       install.includes('if (!discardBackup(prev)) return InstallResult(Outcome.FAILED)'));
     check('pending recovery cannot be mistaken for a photo or a retryable site failure',
-      updater.includes('throw VideoSitesException(RESTORE_PENDING,') && /Restart Maglev/.test(M.SITE_RESTORE_PENDING) &&
+      updater.includes('throw VideoSitesException(RESTORE_PENDING,') && /Restart One Downloader/.test(M.SITE_RESTORE_PENDING) &&
       V.videoSiteErrorAction('SITE_RESTORE_PENDING').primary === 'close' && V.videoJobAction('SITE_RESTORE_PENDING') === 'show');
     check('startup repair probes after library init', /YoutubeDL.init\(context\)[\s\S]{0,600}verifyRecovery\(context\)/.test(updater));
     const copy = await import('../constants/selfUpdateCopy.ts');
     const settings = read('components/settings/VideoSiteUpdates.tsx');
-    check('reader help distinguishes the app location from downloads', /Apps.*Maglev.*Storage.*Internal storage/.test(copy.videoSitesCopy.results.unavailable) &&
+    check('reader help distinguishes the app location from downloads', /Apps.*One Downloader.*Storage.*Internal storage/.test(copy.videoSitesCopy.results.unavailable) &&
       /download folder/i.test(copy.videoSitesCopy.results.unavailable) && !read('constants/selfUpdateCopy.ts').includes('the one that works'));
     const addReader = read('app/add-download.tsx');
     const startupGuard = updater.indexOf('readerFailure(t, youtube)');
@@ -2498,9 +2498,9 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       /synchronized\(lock\) \{[\s\S]*?optString\("state"\) != "running"\) return false/.test(fnBody(queueSrc, 'internal fun claimWithStore(')));
     // Adding the same playlist again once made "(1)" copies: the look-up in Transfers before `adding` ran for a batch only.
     const runVideoSrc = fnBody(queueSrc, 'private fun runVideo(');
-    check('queue: a playlist video already in Maglev (same page, however spelled, same kind, not failed) or on its way in a Quick card job is "Already in Maglev", never added again',
+    check('queue: a playlist video already in One Downloader (same page, however spelled, same kind, not failed) or on its way in a Quick card job is "Already in One Downloader", never added again',
       /val marked = claim\(\s*c,\s*qid,\s*eid,[^\n]*\n[^\n]*\n\s*there = \{ snap ->\s*val downloads = Json\.list\(snap\["downloads"\]\)\s*if \(postVideo != null\) postVideo\.hasCopy\(downloads\)\s*else copyInMaglev\(downloads, link, wantsSound\) \|\| VideoJobs\.liveJobFor\(c, link, wantsSound\)\s*\}/.test(runVideoSrc) &&
-      // A failed (or removed) download is not "in Maglev": adding the playlist again gets that video back.
+      // A failed (or removed) download is not "in One Downloader": adding the playlist again gets that video back.
       /private val NOT_IN_MAGLEV = setOf\("error", "gone"\)/.test(queueSrc) && /d\["state"\] !in NOT_IN_MAGLEV && VideoJobs\.isSound\(d\) == sound && link\.matches/.test(queueSrc) &&
       // A restart at `adding` finds the playlist's own add by its mark, and an older entry only by the same kind.
       /"origin" to BatchRules\.mark\(qid, eid\)\) \+ playlistExtra\(q, e\)/.test(runVideoSrc) && /x\.put\("sound", wantsSound\)/.test(runVideoSrc) &&
@@ -2509,11 +2509,11 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       /VideoSites\.read\(c, readUrl, holder, failedCopy,/.test(runVideoSrc) && /else retakeFailed\(c, qid, eid, answer, duplicateSnap\)/.test(runVideoSrc) &&
       /it\["state"\] == "error" \}\) return/.test(fnBody(queueSrc, 'private fun retakeFailed(')) &&
       !/if \(batch\) snapshot\(\)/.test(runVideoSrc) && !/updateAdding\(/.test(runVideoSrc) &&
-      /duplicate: 'Already in Maglev'/.test(copySrc));
+      /duplicate: 'Already in One Downloader'/.test(copySrc));
     // A refusal as a failed download's link once tried that download again outside the lock: a queue added to wait for
-    // Start all started it, and a Stop Maglev tapped meanwhile was passed by.
+    // Start all started it, and a Stop One Downloader tapped meanwhile was passed by.
     const retakeSrc = fnBody(queueSrc, 'private fun retakeFailed(');
-    check('queue: the retry of a failed download found again runs under the lock on the queue as it is now, preserves queued post and restored duplicates, and waits when Stop Maglev holds the queue',
+    check('queue: the retry of a failed download found again runs under the lock on the queue as it is now, preserves queued post and restored duplicates, and waits when Stop One Downloader holds the queue',
       /synchronized\(addLock\) \{\s*val fresh = VideoWork\.load\(c, qid\) \?: return\s*if \(fresh\.optString\("state"\) != "running" \|\| protectsExistingDownload\(fresh\)\) return/.test(retakeSrc) &&
       /EngineHost\.videoAddHeld\(c, qid\) -> update\(c, qid, eid\) \{ _, y -> y\.put\("result", "waiting"\)/.test(retakeSrc) &&
       /fresh\.optBoolean\("paused", false\) -> update\([^\n]*\n[^\n]*put\("preexisting", true\)\.put\("retake", true\)/.test(retakeSrc) &&
@@ -2521,18 +2521,18 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
       retakeSrc.indexOf('videoAddHeld') < retakeSrc.indexOf('retryDownload') && retakeSrc.indexOf('"paused"') < retakeSrc.indexOf('retryDownload') &&
       /target\.retake -> EngineHost\.retryDownload\(id\)/.test(fnBody(queueSrc, 'fun startAll(')) &&
       /e\.optBoolean\("retake"\)/.test(queueSrc));
-    // ...and its results header counts only what the queue added, with what was already in Maglev said apart.
+    // ...and its results header counts only what the queue added, with what was already in One Downloader said apart.
     const PLc = (await import('../utils/videoPlaylist.ts'));
     const Sc = (await import('../constants/copy.ts')).PLAYLIST_COPY.summary;
     const again = Array.from({ length: 11 }, () => ({ result: 'duplicate' }));
-    check('queue: adding a playlist again reads "Added 0 of 11. 11 already in Maglev." on the results, Transfers and the notice',
+    check('queue: adding a playlist again reads "Added 0 of 11. 11 already in One Downloader." on the results, Transfers and the notice',
       PLc.addedCount(again) === 0 && PLc.alreadyCount(again) === 11 &&
-      Sc.done(PLc.addedCount(again), 11, 0, PLc.alreadyCount(again)) === 'Added 0 of 11. 11 already in Maglev.' &&
-      Sc.done(2, 5, 1, 2) === "Added 2 of 5. 2 already in Maglev. 1 couldn't be downloaded." && Sc.done(3, 3, 0) === 'Added 3 of 3.' &&
+      Sc.done(PLc.addedCount(again), 11, 0, PLc.alreadyCount(again)) === 'Added 0 of 11. 11 already in One Downloader.' &&
+      Sc.done(2, 5, 1, 2) === "Added 2 of 5. 2 already in One Downloader. 1 couldn't be downloaded." && Sc.done(3, 3, 0) === 'Added 3 of 3.' &&
       /const requested = queue\.total \+ \(queue\.omittedVideos \?\? 0\);[\s\S]*?C\.summary\.done\(added, requested, notAddedCount\(queue\.entries\), already\)/.test(chooseSrc) &&
       /const requested = q\.total \+ \(q\.omittedVideos \?\? 0\);[\s\S]*?C\.summary\.done\(added, requested, notAddedCount\(q\.entries\), already\)/.test(read('components/transfers/WorkRows.tsx')) &&
       /addedCount\(q\.entries\) \+ alreadyCount\(q\.entries\) === q\.total/.test(read('components/transfers/useVideoWork.ts')) &&
-      /val alreadyLine = if \(!batch && n\.already > 0\) " \$\{n\.already\} already in Maglev\."/.test(read(`${ktDir}videosites/VideoNotices.kt`)));
+      /val alreadyLine = if \(!batch && n\.already > 0\) " \$\{n\.already\} already in One Downloader\."/.test(read(`${ktDir}videosites/VideoNotices.kt`)));
   }
   const mp3Src = read(`${ktDir}storage/Mp3Route.kt`);
   check('mp3: the final name is claimed with an exclusive create just before the rename, so another file is never overwritten', mp3Src.includes('output.createNewFile()') && mp3Src.indexOf('output.createNewFile()') < mp3Src.indexOf('tmp.renameTo(output)'));
@@ -2570,7 +2570,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
     check('a list stopped for a missing account goes on through Try these with my account', PL.unreachedCount(stopped) === 0 && PL.unreachedCount({ ...limited, batch: true }) === 0 && PL.unreachedCount({ ...limited, state: 'running' }) === 0);
     // Whatever stopped the list and whatever became of the entry that failed: a button goes on with what waits.
     const wants = (q) => ({ resume: PL.unreachedCount(q) > 0, account: PL.canTryWithAccount(q) });
-    for (const [what, first] of Object.entries({ failed: { result: 'failed', code: 'SIGN_IN_MISSING' }, 'went in alone': { result: 'added' }, 'already in Maglev': { result: 'duplicate' }, 'took too long': { result: 'timeout' }, 'failed for another reason': { result: 'failed', code: 'SITE_FAILED' } })) {
+    for (const [what, first] of Object.entries({ failed: { result: 'failed', code: 'SIGN_IN_MISSING' }, 'went in alone': { result: 'added' }, 'already in One Downloader': { result: 'duplicate' }, 'took too long': { result: 'timeout' }, 'failed for another reason': { result: 'failed', code: 'SITE_FAILED' } })) {
       const q = { ...stopped, entries: [{ id: 'a', ...first }, ...stopped.entries.slice(1)] };
       check('a stopped list: a button goes on with the rest when the first entry ' + what, wants(q).account && !wants(q).resume && ['SITE_RATE_LIMITED', 'SIGN_IN_PRIVATE', 'SIGN_IN_FILE_UNREADABLE', 'SIGN_IN_BROWSER_UNSUPPORTED'].every((by) => wants({ ...q, listStoppedBy: by, stoppedWhy: 'other' }).resume), wants(q));
     }
@@ -2679,7 +2679,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         && /AsyncFunction\("videoWorkSeen"\)[\s\S]{0,120}VideoNotices\.cancel\(it, id\)/.test(read(`${ktDir}MaglevEngineModule.kt`)));
       check('the screen wires Remove only for a kept, unpaused list after cleanup and removal retry settle', /canRemove=\{keepsWaiting\(queue\) && !queuePaused\(queue\) && !queue\.cleanupPending && !queue\.undoRetryable\}[\s\S]{0,400}onRemove=\{\(\) => void remove\(\)\}/.test(screen));
       check('the header keeps the original Back handler', /<Screen title=\{isBatch \? BC\.detailsTitle : queue\.title \|\| C\.title\} onBack=\{onClose\}>/.test(screen));
-      check('a list Stop Maglev paused is still running for the engine, so its screen offers no Remove', VW.queuePaused({ ...old.rate, state: 'paused' }) && ['done', 'stopped', 'full'].every((state) => !VW.queuePaused({ ...old.rate, state })));
+      check('a list Stop One Downloader paused is still running for the engine, so its screen offers no Remove', VW.queuePaused({ ...old.rate, state: 'paused' }) && ['done', 'stopped', 'full'].every((state) => !VW.queuePaused({ ...old.rate, state })));
       check('a Remove the engine refuses does not close the screen as if it had worked', /const remove = async[\s\S]{0,200}const res = await maglevEngine\.videoWorkDismiss\(id\);\s*if \(res\.ok\) return onClose\(\);[^;]*setBusy\(false\);\s*reload\.current\(\);/.test(screen));
       {
         const start = screen.indexOf('  const done = async () => {');
@@ -2721,7 +2721,7 @@ const fixture = (n) => JSON.parse(read(`scripts/fixtures/video-sites/${n}.json`)
         && /reopen && item\.result === 'listStopped' \? signInCopy\.queueListStopped/.test(screen));
       // The reason holds only while the entry that gave it still has it, and only for a list that ended by itself.
       const why = (q) => VW.listStoppedLine(q), bare = copyModule.signInCopy.queueListStopped;
-      check('a stopped list says why', why(limited) === 'The list stopped. pinterest.com is limiting your account or connection for now.' && why({ ...stopped, listStoppedSite: 'pinterest.com' }) === "The list stopped. Maglev isn't signed in to pinterest.com.");
+      check('a stopped list says why', why(limited) === 'The list stopped. pinterest.com is limiting your account or connection for now.' && why({ ...stopped, listStoppedSite: 'pinterest.com' }) === "The list stopped. One Downloader isn't signed in to pinterest.com.");
       for (const [what, q] of [['a rate limit', limited], ['a missing account', { ...stopped, listStoppedSite: 'pinterest.com' }]]) {
         const inNow = { ...q, entries: q.entries.map((e) => (e.result === 'failed' ? { ...e, result: 'added', code: null } : e)) };
         check('once the entry that failed on ' + what + ' went in, the list no longer gives that reason', why(inNow) === bare, why(inNow));

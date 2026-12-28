@@ -4,7 +4,7 @@ type WindowFocus = (fn: (focused: boolean) => void) => () => void;
 
 /**
  * Calls back when a password on screen has to go: another app is in front, or its window lost the focus. The app state
- * is not enough. The recent apps of newer Android versions keep Maglev running in its card, still "active", for as long
+ * is not enough. The recent apps of newer Android versions keep One Downloader running in its card, still "active", for as long
  * as they are open. The phone's unlock, the notification shade and a dialog take the focus as well. Gives the way to stop.
  */
 export function onLeave(app: Ears, left: () => void, onWindowFocus: WindowFocus): () => void {
@@ -36,9 +36,9 @@ export function watchFocus(onWindowFocus: WindowFocus): Watch {
 }
 
 /**
- * Whether Maglev is in front, for an answer with a password in it. On Android 10 and older the unlock is a screen of the
- * phone, and its answer can come a moment before Maglev is in front again, so that moment is waited for. So is the focus,
- * with `watch`: the unlock had it, and whoever opens the recent apps right after the unlock leaves Maglev "active" without
+ * Whether One Downloader is in front, for an answer with a password in it. On Android 10 and older the unlock is a screen of the
+ * phone, and its answer can come a moment before One Downloader is in front again, so that moment is waited for. So is the focus,
+ * with `watch`: the unlock had it, and whoever opens the recent apps right after the unlock leaves One Downloader "active" without
  * it. False when the person went somewhere else: the answer is out of date once they are back.
  */
 export function backInFront(app: App, now: () => number = Date.now, watch?: Watch): Promise<boolean> {
@@ -47,7 +47,7 @@ export function backInFront(app: App, now: () => number = Date.now, watch?: Watc
   if (here()) return Promise.resolve(true);
   const since = now();
   return new Promise((resolve) => {
-    // No timer: Android stops them while Maglev is behind.
+    // No timer: Android stops them while One Downloader is behind.
     const look = () => {
       if (!here()) return;
       sub.remove();

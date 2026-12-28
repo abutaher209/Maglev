@@ -154,4 +154,4 @@ export const foundHintDue = (count: number, state: FoundHintState, trayOpen: boo
 export const foundNote = (p: { showFilesButton: boolean; sayFilesFound: boolean }): 'spoken' | 'shown' | null =>
   p.showFilesButton ? 'spoken' : p.sayFilesFound ? 'shown' : null;
 
-export const foundHintText = (count: number): string => `Maglev found ${count} ${count === 1 ? 'file' : 'files'} on this page`;
+export const foundHintText = (count: number): string => `One Downloader found ${count} ${count === 1 ? 'file' : 'files'} on this page`;

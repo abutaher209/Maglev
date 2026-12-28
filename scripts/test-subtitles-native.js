@@ -86,18 +86,18 @@ async function main() {
       return e && e.code;
     }
   };
-  const h1 = await mock.subtitleHash('/storage/emulated/0/Download/Maglev/A/a.mkv');
-  const h2 = await mock.subtitleHash('/storage/emulated/0/Download/Maglev/A/a.mkv');
-  const h3 = await mock.subtitleHash('/storage/emulated/0/Download/Maglev/A/b.mkv');
+  const h1 = await mock.subtitleHash('/storage/emulated/0/Download/OneDownloader/A/a.mkv');
+  const h2 = await mock.subtitleHash('/storage/emulated/0/Download/OneDownloader/A/a.mkv');
+  const h3 = await mock.subtitleHash('/storage/emulated/0/Download/OneDownloader/A/b.mkv');
   check('mock hash is 16 lowercase hex', /^[0-9a-f]{16}$/.test(h1.hash), h1.hash);
   check('mock hash is deterministic', h1.hash === h2.hash && h1.bytes === h2.bytes);
   check('mock hash differs by name', h1.hash !== h3.hash);
   check('mock bytes at least 131072', h1.bytes >= 131072);
   check('mock hash of nothing is NOT_FOUND', (await code(mock.subtitleHash(''))) === 'NOT_FOUND');
 
-  const v = '/storage/emulated/0/Download/Maglev/A/a.mkv';
+  const v = '/storage/emulated/0/Download/OneDownloader/A/a.mkv';
   const r1 = await mock.saveSubtitle(v, 'a.en.srt', 'QQ==', false);
-  check('mock save returns a sibling path', r1.path === '/storage/emulated/0/Download/Maglev/A/a.en.srt', r1.path);
+  check('mock save returns a sibling path', r1.path === '/storage/emulated/0/Download/OneDownloader/A/a.en.srt', r1.path);
   check('mock save NAME_TAKEN without replace', (await code(mock.saveSubtitle(v, 'a.en.srt', 'QQ==', false))) === 'NAME_TAKEN');
   check('mock save replaces when asked', (await mock.saveSubtitle(v, 'a.en.srt', 'Qg==', true)).path === r1.path);
   for (const bad of ['', '../x.srt', 'a/b.srt', 'x'.repeat(256)]) {

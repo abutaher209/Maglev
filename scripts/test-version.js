@@ -49,9 +49,9 @@ assert.strictEqual(checkTag('v1.0.1', '1.0'), false);
 const B = 'https://github.com/Kaos599/Maglev/releases/download';
 const table = (t) =>
   ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal']
-    .map((a) => `| \`Maglev-${t}-${a}.apk\` | x | [Download](${B}/${t}/Maglev-${t}-${a}.apk) |`)
+    .map((a) => `| \`OneDownloader-${t}-${a}.apk\` | x | [Download](${B}/${t}/OneDownloader-${t}-${a}.apk) |`)
     .join('\n') + `\nEach release has a [\`SHA256SUMS\`](${B}/${t}/SHA256SUMS) file:\n`;
-const doc = (t) => `# Maglev\n${table(t)}\nSee https://github.com/Kaos599/Maglev/releases/tag/v0.1 for more.\n`;
+const doc = (t) => `# One Downloader\n${table(t)}\nSee https://github.com/Kaos599/Maglev/releases/tag/v0.1 for more.\n`;
 assert.strictEqual(readmeTag(doc('v1.1.3')), 'v1.1.3');
 assert.strictEqual(rewriteReadme(doc('v1.1.3'), 'v1.2'), doc('v1.2'));
 assert.strictEqual(rewriteReadme(doc('v1.1.3'), 'v1.1.4'), doc('v1.1.4'));
