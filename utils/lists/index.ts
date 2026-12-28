@@ -2,7 +2,7 @@
  * Lists that update themselves: wiring. The pure parts live in schema.ts,
  * machine.ts, check.ts and store.ts. This file owns the one store the About screen reads and the triggers: the
  * app becoming active (at most once every 24 h) and the "Check now" buttons. The browser's filter lists also update
- * once a day with Maglev closed (a WorkManager job, ListsUpdateWorker.kt); this file keeps that job's switch in step
+ * once a day with One Downloader closed (a WorkManager job, ListsUpdateWorker.kt); this file keeps that job's switch in step
  * with the settings. Which lists are on goes to native through utils/filters.
  */
 import { useSyncExternalStore } from 'react';

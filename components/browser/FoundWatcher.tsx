@@ -16,7 +16,7 @@ function newsCount({ allDownloads }: EngineTelemetryValue): number {
 /**
  * Keeps what the Found button remembers (specs/found-button). Draws nothing. It is there as long as the browser is, also
  * on a blank tab and with the button turned off, so a download that fails while no button shows still warns later.
- * Nothing is heard while no browser screen is there or Maglev is in the background.
+ * Nothing is heard while no browser screen is there or One Downloader is in the background.
  */
 export function FoundWatcher({ pageUrl, listOpen }: { pageUrl: string | undefined; listOpen: boolean }) {
   const count = useEngineFact(newsCount);

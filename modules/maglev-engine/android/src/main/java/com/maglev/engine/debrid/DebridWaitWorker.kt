@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 import java.util.concurrent.TimeUnit
 
 /**
- * One check of the debrid jobs, with Maglev closed. Enqueued while some job needs the engine's poller, cancelled when
+ * One check of the debrid jobs, with One Downloader closed. Enqueued while some job needs the engine's poller, cancelled when
  * none does ([DebridWait.sync]). WorkManager's shortest period is 15 minutes, which is the period asked for; a job the
  * service fetches with no peers is checked hourly, and the checks stop after [DebridWait.GIVE_UP_MS] without progress.
  *
@@ -96,7 +96,7 @@ object DebridWait {
     }
 
     /**
-     * With no change in any job for this long, the closed-app checks stop. The job stays as it is; opening Maglev starts
+     * With no change in any job for this long, the closed-app checks stop. The job stays as it is; opening One Downloader starts
      * them again. Two days covers a slow torrent the service is still fetching without waking the phone for weeks.
      */
     const val GIVE_UP_MS = 48 * 60 * 60_000L

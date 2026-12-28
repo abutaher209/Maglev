@@ -130,7 +130,7 @@ pub fn move_error(e: &std::io::Error) -> (ErrorCode, String) {
         Some(1) | Some(13) | Some(30) => {
             return (
                 ErrorCode::Permission,
-                "Maglev can't write to that folder. Pick another folder and try again.".to_string(),
+                "One Downloader can't write to that folder. Pick another folder and try again.".to_string(),
             )
         }
         _ => {}
@@ -138,7 +138,7 @@ pub fn move_error(e: &std::io::Error) -> (ErrorCode, String) {
     if e.kind() == std::io::ErrorKind::PermissionDenied {
         return (
             ErrorCode::Permission,
-            "Maglev can't write to that folder. Pick another folder and try again.".to_string(),
+            "One Downloader can't write to that folder. Pick another folder and try again.".to_string(),
         );
     }
     (
@@ -346,10 +346,10 @@ mod tests {
 
     #[test]
     fn destination_follows_the_torrent_layout() {
-        let d = Path::new("/sdcard/Download/Maglev");
+        let d = Path::new("/sdcard/Download/One Downloader");
         assert_eq!(
             destination_folder(d, "Show S01", 3),
-            PathBuf::from("/sdcard/Download/Maglev/Show S01")
+            PathBuf::from("/sdcard/Download/One Downloader/Show S01")
         );
         assert_eq!(destination_folder(d, "movie.mkv", 1), d.to_path_buf());
         // a name that cannot be a folder falls back to the chosen folder itself

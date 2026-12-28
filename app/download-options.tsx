@@ -501,7 +501,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
       const use = privateOpen ? null : res.signIn ?? null;
       setSignInUse(use);
       setAccountOn(privateAccount || accountModeRef.current === 'on' || (accountModeRef.current !== 'off' && !!use?.used));
-      // The Your account row shows when the read used your account, the site is listed, or Maglev knows you're signed
+      // The Your account row shows when the read used your account, the site is listed, or One Downloader knows you're signed
       // in. Once shown it stays, so choosing Don't use doesn't take the row away.
       if (use?.site) {
         void maglevEngine.signInStatus(use.site).then((st) => {
@@ -536,7 +536,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
     setPhase('error');
   }, [cancelRead, startRead]);
 
-  // Back from the sign-in tab with a sign-in Maglev just recorded: read once more with your account, so the person lands
+  // Back from the sign-in tab with a sign-in One Downloader just recorded: read once more with your account, so the person lands
   // on the video instead of on the sign-in block again. A tap on Back that recorded nothing leaves the block as it is.
   // From the Quick card's ticket the screen is idle ('ask') under the tab, so the ticket's site takes the word too; takeSignedInBack is once-only.
   const blockedSite = phase === 'error' && errorCode && isSignInCode(errorCode) ? errorDetails?.site?.trim() || null : null;
@@ -750,7 +750,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
       // An MP3, an Opus file or an M4A carries the video's title, its artist, its album and its thumbnail. The thumbnail
       // is fetched to a cache file the engine copies when the download is added, so the file goes again right after.
       // Best quality converts too when the best file is Opus (the rewrap), so it is the save that says so, not the chip.
-      // With no ladder, an Audio only row taken out of a video or a playlist ends as an M4A Maglev writes, so it is tagged.
+      // With no ladder, an Audio only row taken out of a video or a playlist ends as an M4A One Downloader writes, so it is tagged.
       const rowM4a = !!(picked.extractAudio || picked.stream || picked.ext.toLowerCase() === 'm4a');
       const savedConversion = audioSave ? audioSave.audioFormat : audioFormat === 'mp3' ? 'mp3' : rowM4a ? 'm4a' : null;
       const convertTo = activeMode === 'audio' && !joined ? savedConversion : null;
@@ -776,7 +776,7 @@ function DownloadOptions({ url, holder, since, file, handoff, ticketSite, accoun
           name: `${sanitizeFileName(baseName.trim()) || 'Video'}.${outExt}`,
           ...saveOptions(save.target),
           ...(queued ? { paused: true, queued: true } : {}),
-          // A video Maglev joins (or rewraps from a stream) carries its title, channel, date, description, chapters and
+          // A video One Downloader joins (or rewraps from a stream) carries its title, channel, date, description, chapters and
           // thumbnail inside the file, with the subtitles asked for below, when the Video sites setting says so.
           // VideoEmbed fetches the thumbnail separately, so leave its address out on a private save.
           ...(activeMode === 'video' && (joined || picked.stream) && videoPrefs.embedInVideo ? { videoTags: videoTagsOf(privateOpen ? { ...info, thumbnail: null } : info) } : {}),

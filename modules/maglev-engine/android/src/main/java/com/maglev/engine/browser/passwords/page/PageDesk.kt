@@ -29,7 +29,7 @@ internal class StorePageDesk(private val context: Context) : PageDesk {
     private val desk: PasswordDesk get() = Passwords.desk(context)
 
     override fun pageChanged(tab: Int) = desk.pageChanged(tab)
-    // A page with Maglev in charge never comes from a private tab here: PasswordPage drops what one types.
+    // A page with One Downloader in charge never comes from a private tab here: PasswordPage drops what one types.
     override fun named(tab: Int, page: String, username: String) = desk.formNamed(tab, page, false, username)
     override fun sent(form: SentForm) = desk.formSent(form)
     override fun accepted(tab: Int) = desk.formAccepted(tab)

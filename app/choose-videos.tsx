@@ -414,8 +414,8 @@ function PickerView({ url, playlistRead, privateOpen, onClose, leave, inFront }:
     );
   }
   if (phase === 'error') {
-    // The buttons are the code's own steps, as on Add a link: a site that blocks the reader or a page Maglev can't read
-    // offers Maglev's browser, Try again only shows where a second read can work, and Update now where the message names it.
+    // The buttons are the code's own steps, as on Add a link: a site that blocks the reader or a page One Downloader can't read
+    // offers One Downloader's browser, Try again only shows where a second read can work, and Update now where the message names it.
     const steps = videoSiteErrorAction(errorCode ?? undefined);
     const button = (step: VideoSiteErrorStep) => {
       if (step === 'close' || (step === 'browser' && privatePage && !prefs.privateBrowsing)) {
@@ -836,7 +836,7 @@ function QueueView({ id, onClose }: { id: string; onClose: () => void }) {
   const canRetryStop = settled && (cleanupPending || stopFailed);
 
   const added = isBatch ? queue.counts?.added ?? addedCount(queue.entries) : addedCount(queue.entries);
-  // Already in Maglev is said apart from what this list added (a batch's summary counts it its own way).
+  // Already in One Downloader is said apart from what this list added (a batch's summary counts it its own way).
   const already = isBatch ? 0 : alreadyCount(queue.entries);
   const needAccount = isBatch ? 0 : needAccountCount(queue);
   const sites = Object.keys(queue.stoppedSites ?? {});

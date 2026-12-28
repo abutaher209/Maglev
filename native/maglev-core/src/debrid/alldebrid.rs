@@ -5,7 +5,7 @@
 //! `Authorization: Bearer <apikey>`; 12 calls a second and 600 a minute; endpoints `v4.1/pin/get`, `v4/pin/check`,
 //! `v4/user`, `v4/magnet/upload`, `v4/magnet/upload/file` (multipart `files[]`), `v4.1/magnet/status`,
 //! `v4/magnet/files`, `v4/magnet/delete`, `v4/link/unlock`, `v4/link/delayed`. `agent` is no longer required, but
-//! Maglev still sends `agent=Maglev` so AllDebrid can tell which app called.
+//! One Downloader still sends `agent=One Downloader` so AllDebrid can tell which app called.
 //!
 //! Not in the reference, so parsed leniently and still to be proved on a real account: whether `magnet/status` lists
 //! a `hash`, whether a status asked for by `id` is a list or one object, what `magnet/upload` answers for a magnet
@@ -20,7 +20,7 @@ use super::{AccountInfo, Plan, Service, ServiceFile};
 pub const BASE_V4: &str = "https://api.alldebrid.com/v4";
 pub const BASE_V41: &str = "https://api.alldebrid.com/v4.1";
 const S: Service = Service::AllDebrid;
-const AGENT: &str = "Maglev";
+const AGENT: &str = "One Downloader";
 const BOUNDARY: &str = "----MaglevAllDebridBoundary3b8e61d0f7a2";
 
 fn form(pairs: &[(&str, &str)]) -> Body {
@@ -489,7 +489,7 @@ mod tests {
 
     #[test]
     fn requests_use_documented_paths_and_bearer() {
-        assert_eq!(pin_get().url(), "https://api.alldebrid.com/v4.1/pin/get?agent=Maglev");
+        assert_eq!(pin_get().url(), "https://api.alldebrid.com/v4.1/pin/get?agent=One Downloader");
         let r = upload_magnet("KEY", "magnet:?xt=urn:btih:abc");
         assert_eq!(r.base_url, "https://api.alldebrid.com/v4/magnet/upload");
         assert_eq!(r.bearer.as_deref(), Some("KEY"));

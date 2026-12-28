@@ -12,7 +12,7 @@ export interface TorznabConfig {
   categories: Category[];
 }
 
-// Maglev category -> Torznab category code. 'all' sends no filter.
+// One Downloader category -> Torznab category code. 'all' sends no filter.
 const TORZNAB_CODES: Partial<Record<Category, number>> = {
   movies: 2000,
   tv: 5000,
@@ -133,7 +133,7 @@ function torrentLink(rows: Record<string, string>[], link: string | undefined): 
     .find(url => !!url && /^https?:\/\/[^\s/?#]\S*$/i.test(url));
 }
 
-/** A feed names this link and Maglev opens it. It may lead to the home network only where the user's own indexer is. */
+/** A feed names this link and One Downloader opens it. It may lead to the home network only where the user's own indexer is. */
 function mayOpen(url: string, baseUrl: string | undefined): boolean {
   if (onUserHost(url, baseUrl)) return true;
   try {

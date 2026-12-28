@@ -21,7 +21,7 @@ object CoverFetch {
     /** A thumbnail is never this big; anything larger is skipped rather than held. */
     const val MAX_BYTES = 2 * 1024 * 1024
     private const val TIMEOUT_MS = 5000
-    /** A picture left behind by Android closing Maglev mid-add is swept after this long. */
+    /** A picture left behind by Android closing One Downloader mid-add is swept after this long. */
     private const val STALE_MS = 60 * 60 * 1000L
 
     private fun dir(c: Context) = File(c.cacheDir, DIR)

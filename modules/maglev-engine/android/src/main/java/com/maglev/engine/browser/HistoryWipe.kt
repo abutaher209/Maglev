@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import java.io.File
 
 /**
- * "Clear history when I close Maglev".
+ * "Clear history when I close One Downloader".
  * JS owns the history table (expo-sqlite, `<filesDir>/SQLite/maglev-history.db`); native only keeps the flag and, when the app
  * closes, empties the table. JS also empties it on the next cold start, which covers a kill that has no callback.
  */

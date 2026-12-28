@@ -29,7 +29,7 @@ export function onPasswordBoxFocus(fn: (focused: boolean) => void): () => void {
 }
 
 /**
- * Goes around every name and password box Maglev draws itself. With no `site`, the phone's password app is told nothing
+ * Goes around every name and password box One Downloader draws itself. With no `site`, the phone's password app is told nothing
  * about the boxes inside. With one (a web address), it can offer that site's sign-in: only for a sign-in box a site
  * asked for, and only while the phone's app is in charge. `secure`: a password can be read in it, so Android takes no
  * screenshot of this window, a dialog's window included.

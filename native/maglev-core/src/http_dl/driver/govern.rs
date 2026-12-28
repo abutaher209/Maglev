@@ -4,7 +4,7 @@ use super::dispatch::block_event;
 use super::*;
 
 /// The steps of one pass, which moves many downloads. Each save writes and flushes the whole list, so the pass saves once
-/// when it is done. Killed before that, Maglev finds the list from before the pass, and the next start applies the rules
+/// when it is done. Killed before that, One Downloader finds the list from before the pass, and the next start applies the rules
 /// to it again under its startup hold. Each step still writes its own sidecar, so no bytes are lost.
 struct Pass<'a> {
     list: &'a Arc<Downloads>,

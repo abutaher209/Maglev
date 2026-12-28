@@ -239,7 +239,7 @@ pub fn final_path(folder: &Path, name: &str) -> PathBuf {
     folder.join(name)
 }
 
-/// A sidecar write staged in the download's own folder and never renamed: Android closed Maglev between the flush and
+/// A sidecar write staged in the download's own folder and never renamed: Android closed One Downloader between the flush and
 /// the rename. Deletes `<name>.maglev-dl.json.<process>.<count>.tmp` files in `folder` (not below it) once they are
 /// older than `min_age`, and nothing else: the folder is the user's. Returns how many went.
 pub fn sweep_stale_sidecar_tmp(folder: &Path, min_age: std::time::Duration) -> usize {

@@ -99,7 +99,7 @@ impl Downloads {
                 };
                 if start_paused && state == State::Queued {
                     // The hold ends and the pause by you begins in one lock: with a gap between, a check that ends
-                    // while you pause, or Android closing Maglev, leaves it queued.
+                    // while you pause, or Android closing One Downloader, leaves it queued.
                     self.dispatch_if(&id, None, None, |r, _| {
                         r.start_paused = false;
                         Some(Event::UserPause)
@@ -527,7 +527,7 @@ impl Downloads {
                 }
                 if held > 0 && (status == 200 || crate::http_dl::rules::is_page(headers.content_type.as_deref())) {
                     // A page again (sent as 200 or as 206), from an address read just now: the bytes held stay, and
-                    // the download ends on a page Maglev can't read (Retry reads the share link again).
+                    // the download ends on a page One Downloader can't read (Retry reads the share link again).
                     self.dispatch(&id, Event::ShareRefused(DlError::ShareChanged));
                     return;
                 }
@@ -784,7 +784,7 @@ impl Downloads {
     }
 
     /// A share link's file address for the transfer: the one the probe found, or a fresh read when there is none (a
-    /// download restored after Android closed Maglev, or one whose address was refused).
+    /// download restored after Android closed One Downloader, or one whose address was refused).
     pub(super) async fn ensure_direct(&self, id: &str, client: &Client) -> Result<(), ProbeFail> {
         // With no address held, `from_live` gives the link's own headers: its user agent and the cookies it came with
         // (the in-app browser's sign-in), for the share link's host only.
@@ -1012,7 +1012,7 @@ impl Downloads {
     }
 
     /// Puts a record at 0 beside a new part, in place of whatever is there, before the part gets its size: a sized part is
-    /// full of zeros, and an older record would take them for bytes it holds once Android has closed Maglev in between.
+    /// full of zeros, and an older record would take them for bytes it holds once Android has closed One Downloader in between.
     /// Every download gets one, also from a server that can't go on from the middle: it shows whose the part is. One that
     /// can't be saved stops the start, with the part not yet touched. The count in memory goes to 0 in the same lock: a
     /// pause writes it over the record while the part gets its size.
@@ -1736,7 +1736,7 @@ impl Downloads {
     /// file isn't finished: the older record stays, and the download stops with the storage's error.
     pub(super) fn finish(self: &Arc<Self>, id: &str, file: &File) {
         let synced: Result<(), Event> = tokio::task::block_in_place(|| {
-            // Android can close Maglev at any step from here on. The record then says that every byte is in, which it may
+            // Android can close One Downloader at any step from here on. The record then says that every byte is in, which it may
             // say only once they are on storage.
             if self.sync_bytes(id, || file.sync_all())? == Synced::NoSyncHere {
                 return Ok(());

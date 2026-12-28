@@ -70,10 +70,10 @@ check('a streamed folder is checked by counting its bytes, and a copy that can\'
   && saf.includes('if (!proof.canDelete(torrentDocumentProof(context, uri, proof))) return false')
   && /if \(!written\.unreadable\) \{/.test(saf)
   && /when \(wholeOrNull\(context, done, source\)\)[\s\S]*?null -> return CopyOutcome\(unreadable\(pending\.name\), null, null\)[\s\S]*?StorageManager\.clearPendingFinal/.test(saf));
-// An earlier run's copy is found by the exact document Maglev made and the folder it made it in, never by name, so a
+// An earlier run's copy is found by the exact document One Downloader made and the folder it made it in, never by name, so a
 // file of the user's with the same name, or one in a folder picked since, is never adopted or deleted.
 const storageMgr = read(kt + 'storage/StorageManager.kt');
-check('an earlier run\'s copy is checked only at the document Maglev made, in the same folder',
+check('an earlier run\'s copy is checked only at the document One Downloader made, in the same folder',
   /data class PendingFinal\(val name: String, val folder: String\?, val doc: String\?\)/.test(storageMgr)
   && /pending\.doc\?\.takeIf \{ sameFolder \}/.test(saf)
   && /markPendingFinal\(context, pendingKey, placed\.name \?: first, dir\.uri\.toString\(\), placedUri\.toString\(\)\)/.test(saf)
@@ -314,7 +314,7 @@ const defaultFolder = host.split('suspend fun openDefaultFolder()')[1].split('\n
 check('opening the default folder captures the selection before I/O without creating or probing it',
   /val selected = StorageManager\.customUri\(c\)\s*val location = withContext\(Dispatchers.IO\) \{\s*selected\?\.let[\s\S]*?FolderLocation\.Tree\(it, ""\)[\s\S]*?FolderLocation\.Local\(StorageManager\.publicDownloadDir\(\)\.absolutePath\)[\s\S]*?\n {8}\}\n {8}return revealFolder\(c, location\)/.test(defaultFolder) &&
   !/activeTarget|mkdir|probeWritable/.test(defaultFolder) &&
-  /fun publicDownloadDir\(\): File = File\(Environment\.getExternalStoragePublicDirectory\(Environment\.DIRECTORY_DOWNLOADS\), "Maglev"\)\s*$/m.test(storageMgr));
+  /fun publicDownloadDir\(\): File = File\(Environment\.getExternalStoragePublicDirectory\(Environment\.DIRECTORY_DOWNLOADS\), "One Downloader"\)\s*$/m.test(storageMgr));
 check('old folders never borrow the current transfer receipt, prefix or default',
   host.includes('FileActions.captureFolder(c, folder, id, old)') &&
   /if \(old\) \{[\s\S]{0,260}return stagedFolder\([\s\S]{0,110}outputFolder, receipt,[\s\S]{0,90}defaultTree = \{ null \}, parent = \{ "" \}[\s\S]{0,60}val copied =/.test(files));

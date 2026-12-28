@@ -66,10 +66,10 @@ export const mediaMenuCopy = {
   copyVideoAddress: 'Copy video address',
   showFound: 'Show files found on this page',
   linkOptions: 'Link options',
-  imageInline: "This image is part of the page, so Maglev can't save it from here.",
+  imageInline: "This image is part of the page, so One Downloader can't save it from here.",
   downloadPageVideo: 'Download this video',
-  videoInline: "This video is part of the page, so Maglev can't save it from here.",
-  videoNone: 'This video has no address Maglev can save.',
+  videoInline: "This video is part of the page, so One Downloader can't save it from here.",
+  videoNone: 'This video has no address One Downloader can save.',
 } as const;
 
 const MAX_URL = 4096;

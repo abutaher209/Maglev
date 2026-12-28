@@ -19,7 +19,7 @@ for (const w of ['useUpdatePrefs', 'RadioCard', 'checkListsNow', 'useListPrefs',
   check(`about does not reference ${w}`, !about.includes(w));
 }
 check('about keeps StarTicket', about.includes('StarTicket'));
-check('about keeps Report a bug via updateCopy.report', about.includes('updateCopy.report'));
+check('about has no Report a bug row (fork: no issue tracker configured)', !about.includes('updateCopy.report'));
 check('about keeps REPO_URL', about.includes('REPO_URL'));
 check('about keeps the crash log', about.includes('copyCrashReport') && about.includes('clearCrashLog'));
 check('about links to /settings/updates', about.includes("'/settings/updates'"));

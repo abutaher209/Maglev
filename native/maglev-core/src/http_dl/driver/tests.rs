@@ -217,7 +217,7 @@ fn storage_faults_do_not_become_network_errors() {
 fn new_error_copy_is_plain_english() {
     assert_eq!(
         error_message(DlError::StorageUnavailable, None),
-        "Maglev couldn't save to this folder. Try again. If it's on an SD card, check that the card is in."
+        "One Downloader couldn't save to this folder. Try again. If it's on an SD card, check that the card is in."
     );
     assert_eq!(
         error_message(DlError::FileTooLarge, None),
@@ -225,7 +225,7 @@ fn new_error_copy_is_plain_english() {
     );
     assert_eq!(
         error_message(DlError::LocalRedirect, None),
-        "A redirect tried to send Maglev to a device on your network, so it stopped."
+        "A redirect tried to send One Downloader to a device on your network, so it stopped."
     );
     assert_eq!(error_message(DlError::LanAddress, None), "This address points to a device on your network.");
 }
@@ -1602,7 +1602,7 @@ fn confirmed_links_charge_active_and_unpublished_copy_debt_to_their_own_drive() 
 #[test]
 fn legacy_staged_writer_owes_a_copy_after_switching_to_direct_on_the_same_drive() {
     let (rt, dir) = (rt(), tmp("legacy_staged_debt"));
-    let direct = Path::new("/storage/emulated/0/Download/Maglev");
+    let direct = Path::new("/storage/emulated/0/Download/One Downloader");
     let staging = dir.join("Staging");
     let d = Downloads::build(rt.handle().clone(), None, &dir, direct, None, tags(&[]));
     *d.space_test.lock() = Some(Space { free: 7 * GIB, total: 64 * GIB });
@@ -1842,7 +1842,7 @@ fn a_staging_figure_not_known_yet_holds_a_resume_until_it_comes() {
         r.paused_tag = Some("user".into());
         r.size = Some(GIB);
     });
-    // A new engine doesn't know yet whether Maglev stages: the download folder's own free space may not be the room.
+    // A new engine doesn't know yet whether One Downloader stages: the download folder's own free space may not be the room.
     d.set_target_free(super::TARGET_UNKNOWN);
     assert!(d.resume("dl_a").unwrap().held);
     assert_eq!(d.state_of("dl_a"), Some(State::Paused(PauseReason::Storage)));
@@ -2064,7 +2064,7 @@ fn a_paused_secret_download_asks_for_a_fresh_link_and_stays_paused_after_a_resta
         r.secret_link = true;
         r.debrid_job_id = Some("dj_1".into());
     });
-    // A video-site read's link (signed, with the read's cookies) that Stop Maglev paused: the app reads its page again as
+    // A video-site read's link (signed, with the read's cookies) that Stop One Downloader paused: the app reads its page again as
     // soon as it opens, and the fresh link must not start it.
     let video = |r: &mut DlRecord| {
         r.needs_login = true;
@@ -2095,7 +2095,7 @@ fn a_paused_secret_download_asks_for_a_fresh_link_and_stays_paused_after_a_resta
     assert_eq!(code("dl_v"), "LINK_EXPIRED");
     assert!(mark(&d2, "dl_v"), "the mark is saved");
     assert!(mark(&d2, "dl_p") && mark(&d2, "dl_x") && !mark(&d2, "dl_q"));
-    // A pause while it waits (Stop Maglev's pause owed from a stop that couldn't pause) is that same saved mark.
+    // A pause while it waits (Stop One Downloader's pause owed from a stop that couldn't pause) is that same saved mark.
     d2.pause("dl_w").unwrap();
     assert_eq!(d2.state_of("dl_w"), Some(State::NeedsLink));
     drop(d2);
@@ -2224,7 +2224,7 @@ fn a_download_added_to_the_queue_is_saved_as_queued_until_it_is_started() {
         d.snapshots().into_iter().find(|r| r["id"] == id).map(|r| r["added_queued"] == true)
     };
     drop(d);
-    // Maglev was closed right after the add, before Android wrote its own mark.
+    // One Downloader was closed right after the add, before Android wrote its own mark.
     let d = manager(&rt, &dir, &blocked);
     assert_eq!(d.state_of(&queued), Some(State::Paused(PauseReason::User)));
     assert_eq!(shown(&d, &queued), Some(true));
@@ -2283,7 +2283,7 @@ fn a_retry_held_by_a_rule_or_by_room_pauses_by_you_and_drops_the_hold() {
         r.start_paused = true;
         r.size = Some(3 * GIB);
     });
-    // Maglev's own retry: nobody asked this one to start, so it stays paused by you.
+    // One Downloader's own retry: nobody asked this one to start, so it stays paused by you.
     d.retry_auto("dl_room_auto").unwrap();
     assert_eq!(d.state_of("dl_room_auto"), Some(State::Paused(PauseReason::User)));
     assert_eq!(d.update("dl_room_auto", |r, _| r.start_paused), Some(false));
@@ -2368,7 +2368,7 @@ fn restore_gives_a_kept_link_back_and_waits_for_one_it_cannot_give() {
     let downloads = vec![
         // Paused by you, link kept: it comes back paused on its whole link.
         rec("dl_k1", "https://cdn.test/a.bin", State::Paused(PauseReason::User)),
-        // Running, no link in the store (Maglev closed before Kotlin wrote it, or the Keystore key is gone).
+        // Running, no link in the store (One Downloader closed before Kotlin wrote it, or the Keystore key is gone).
         rec("dl_k2", "https://cdn.test/b.bin", State::Downloading),
         // The store holds a link to another path (one this download had before): never taken.
         rec("dl_k3", "https://cdn.test/c.bin", State::Downloading),
@@ -2826,7 +2826,7 @@ fn the_start_sweeps_stale_sidecar_temp_files_from_download_folders() {
     let _d = manager(&rt, &dir, &[]);
     assert!(!old_default.exists() && !old_other.exists());
     assert!(young.exists(), "a young temp file may be a write still running");
-    assert!(users.exists(), "only staged sidecars are Maglev's to delete");
+    assert!(users.exists(), "only staged sidecars are One Downloader's to delete");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

@@ -75,7 +75,7 @@
             android:name=".service.MaglevTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile_maglev"
-            android:label="Maglev"
+            android:label="One Downloader"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -99,7 +99,7 @@
         </receiver>
 
         <!-- Restarts downloads after a reboot, once the phone is unlocked, or an app update. Never directBootAware: Android
-             would start Maglev before the unlock without androidx.startup's provider, and WorkManager would stay
+             would start One Downloader before the unlock without androidx.startup's provider, and WorkManager would stay
              uninitialised in that process. -->
         <receiver
             android:name=".BootReceiver"
@@ -120,7 +120,7 @@
             android:name=".update.UpdateInstallReceiver"
             android:exported="false" />
 
-        <!-- "Maglev was updated to {version}" after a self-update. MY_PACKAGE_REPLACED is only ever sent to this app. -->
+        <!-- "One Downloader was updated to {version}" after a self-update. MY_PACKAGE_REPLACED is only ever sent to this app. -->
         <receiver
             android:name=".update.UpdateReplacedReceiver"
             android:exported="false">

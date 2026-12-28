@@ -1,4 +1,4 @@
-//! The gate between librqbit's check and the first byte written: files of Maglev's own that were in the torrent's
+//! The gate between librqbit's check and the first byte written: files of One Downloader's own that were in the torrent's
 //! folder when it was added are judged once the check has ended, and the torrent waits for the user's answer when
 //! some of them match nothing. Without it librqbit writes the torrent's pieces over them as soon as it starts.
 

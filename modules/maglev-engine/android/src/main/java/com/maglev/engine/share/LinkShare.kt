@@ -7,7 +7,7 @@ import java.io.File
 import java.io.InputStream
 
 /**
- * Text shared to Maglev that holds more than one link. The share card runs without JS, so it writes the text to
+ * Text shared to One Downloader that holds more than one link. The share card runs without JS, so it writes the text to
  * `files/link-share/<id>.txt` and opens the app's review list with the id; the list takes it once ([take]), which deletes
  * the file. A file nobody took is swept after an hour.
  */

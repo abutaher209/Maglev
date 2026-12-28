@@ -1,4 +1,4 @@
-//! The Maglev engine: one shared Tokio runtime and one librqbit `Session`.
+//! The One Downloader engine: one shared Tokio runtime and one librqbit `Session`.
 //!
 //! Every public method here is blocking and is meant to be called from a Kotlin `Dispatchers.IO` thread.
 //! Torrent ids are lower case 40 character hex info hashes. Queue, seed-limit and governance decisions
@@ -391,7 +391,7 @@ fn peer_timeout_is_never(cfg: &NativeConfig) -> bool {
 
 fn default_meta(h: &Handle20, now: i64) -> TorrentMeta {
     TorrentMeta {
-        // The session's own record still knows a tracker-only torrent when Maglev's was lost.
+        // The session's own record still knows a tracker-only torrent when One Downloader's was lost.
         private_discovery: h.maglev_private().unwrap_or(false),
         added_at: now,
         // A torrent librqbit restored as paused, with no record of why, is treated as user-paused.
@@ -665,7 +665,7 @@ fn free_port_config(cfg: &NativeConfig) -> NativeConfig {
 /// Shown when the saved port is busy and the engine picked a free one (issue #76).
 fn busy_port_warning(port: u16) -> String {
     format!(
-        "Port {port} is used by another app, so Maglev picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one."
+        "Port {port} is used by another app, so One Downloader picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one."
     )
 }
 
@@ -927,7 +927,7 @@ fn picked_dir(dir: &str) -> Result<PathBuf, EngineError> {
 fn foreign_folder_error() -> EngineError {
     EngineError::new(
         ErrorCode::Permission,
-        "Files from an earlier install are in that folder. Maglev can't write to them.",
+        "Files from an earlier install are in that folder. One Downloader can't write to them.",
     )
 }
 
@@ -1028,13 +1028,13 @@ impl MaglevEngine {
         std::fs::create_dir_all(&session_dir).map_err(|_| {
             EngineError::new(
                 ErrorCode::EngineUnavailable,
-                "Maglev can't use its data folder",
+                "One Downloader can't use its data folder",
             )
         })?;
         // The default folder may be unavailable (permission not granted yet); torrents carry their own folder.
         let _ = std::fs::create_dir_all(&default_dir);
 
-        // Half-written temp files of Maglev's own atomic writes that a kill left behind, once they are a day old.
+        // Half-written temp files of One Downloader's own atomic writes that a kill left behind, once they are a day old.
         crate::meta::sweep_stale_tmp(&session_dir, std::time::Duration::from_secs(24 * 60 * 60));
         // A take-over of another app's files cut short by Android: a copy whose original is already deleted is renamed
         // into place before librqbit restores anything, and a half-written copy is deleted (its original is untouched).
@@ -1042,7 +1042,7 @@ impl MaglevEngine {
         // Boost's mobile data count lives next to the session; read before any download may spend from it.
         crate::boost::init(&session_dir);
         let mut meta = MetaStore::load(&session_dir);
-        // The record of a torrent that was removed just before Android closed Maglev: no run will ever come for it. With the
+        // The record of a torrent that was removed just before Android closed One Downloader: no run will ever come for it. With the
         // list unreadable every torrent looks removed, so the records wait for a start that can read it.
         if meta.was_read {
             crate::takeover::forget_removed(&session_dir, |id| meta.contains(id));
@@ -1074,7 +1074,7 @@ impl MaglevEngine {
         for (id, name) in &recovered.aside {
             meta.update(id, |m| m.kept_aside.push(name.clone()));
         }
-        // Files deleted while Maglev was closed: the torrent stops in Needs your choice, and librqbit is told
+        // Files deleted while One Downloader was closed: the torrent stops in Needs your choice, and librqbit is told
         // not to make the files again when it restores the session.
         // Hold unfinished Android adds before librqbit can read their saved start intent.
         let mut hold: HashSet<Id20> = meta.data.torrents.iter()
@@ -1499,7 +1499,7 @@ impl MaglevEngine {
         self.downloads.resume_anyway(id)
     }
 
-    /// `auto`: Maglev's own scheduled retry, not a tap on Try again.
+    /// `auto`: One Downloader's own scheduled retry, not a tap on Try again.
     pub fn retry_download(&self, id: &str, auto: bool) -> Result<control::Admitted, EngineError> {
         if auto { self.downloads.retry_auto(id) } else { self.downloads.retry(id) }
     }

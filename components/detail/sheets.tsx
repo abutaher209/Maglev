@@ -98,7 +98,7 @@ interface FileSheetProps {
   /** Find subtitles…: hidden, disabled with "When this file starts" (nothing on disk yet), or enabled. Default hidden. */
   subtitles?: EntryMode;
   onFindSubtitles?: (file: DetailFile) => void;
-  /** The file health scan found this file deleted outside Maglev: nothing here can open, share or stream it. */
+  /** The file health scan found this file deleted outside One Downloader: nothing here can open, share or stream it. */
   missing?: boolean;
   /** Shows a danger "Remove file" button for a finished file. The caller closes this sheet and confirms. */
   onRemove?: () => void;
@@ -204,7 +204,7 @@ export function FileActionsSheet({ id, file, torrentState, pausedBy, onResume, o
           onPress={() => onFindSubtitles?.(file)}
         />
       ) : null}
-      {file && missing ? <Text style={styles.hint}>This file was deleted outside Maglev. The banner on this page has what to do.</Text> : null}
+      {file && missing ? <Text style={styles.hint}>This file was deleted outside One Downloader. The banner on this page has what to do.</Text> : null}
       {file && !missing && !done && !streamable ? <Text style={styles.hint}>Available once the file finishes downloading.</Text> : null}
       {file && done && onRemove ? (
         <View style={styles.remove}>

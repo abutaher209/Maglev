@@ -264,7 +264,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     /** The first load has gone out with the referrer: the next load of any kind, and the end of this one, drop it. */
     private var referrerSent = false
     /**
-     * The main-frame load in flight was started by Maglev itself (a typed or opened address) and no page link or script
+     * The main-frame load in flight was started by One Downloader itself (a typed or opened address) and no page link or script
      * has navigated since. A download that ends such a load had only [loadReferer] as its Referer, never the page the
      * tab was showing before: sending that one makes anti-hotlink hosts answer with an HTML page.
      */
@@ -447,9 +447,9 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     // That request was a GET, so it may be sent again.
     @Volatile private var mainRequestGet = true
     private val httpAuth = HttpAuthTurn()
-    // Whether the phone's password app or Maglev is in charge of the page on screen.
+    // Whether the phone's password app or One Downloader is in charge of the page on screen.
     internal val pagePasswords = PagePasswords()
-    // The page's sign-in forms, while Maglev is in charge.
+    // The page's sign-in forms, while One Downloader is in charge.
     private val passwordPage = PasswordPage<JavaScriptReplyProxy>(
         desk = StorePageDesk(context.applicationContext),
         post = { page, message -> runCatching { page.postMessage(message) } },
@@ -478,7 +478,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     // What the user typed in the address bar (the url prop and loadUrl). Only those may open blocked or LAN pages.
     private var typedUrl: String? = null
     private var typedHost: String? = null
-    // Where the url prop came from: "link" (a maglev:// deep link or the card) loads through the link-tap refusals and is never typed.
+    // Where the url prop came from: "link" (a onedownloader:// deep link or the card) loads through the link-tap refusals and is never typed.
     private var urlFromLink = false
     // The tab this view shows (prop tabId), '' when unknown. Its page state is saved in TabStates when the view
     // is destroyed and restored instead of the first load when the tab wakes. restoreTried: only before the first load.
@@ -562,7 +562,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     // The injected script that finds media under a long press (prop mediaHitScript), and the dark pages switch.
     private var mediaHitJs = ""
     private var darkPages = false
-    // Maglev's resolved look. The WebView reads dark or light from its own theme, so it is built with this one, not the phone's.
+    // One Downloader's resolved look. The WebView reads dark or light from its own theme, so it is built with this one, not the phone's.
     private var appDark = false
 
     internal var previewDocument = ""
@@ -630,7 +630,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
         if (made == null) {
             // The WebView couldn't be made: Chrome and Android System WebView are off or broken and the screen couldn't know
             // before it mounted this view (on Android 7, say, Android can't be asked without loading the WebView), or
-            // this view's own setup threw. Rather than close Maglev, the view stays empty, counts as destroyed so nothing
+            // this view's own setup threw. Rather than close One Downloader, the view stays empty, counts as destroyed so nothing
             // touches a WebView, and tells the screen (a load failure swaps it to "The browser can't open"). Its views stay
             // in place so [recoverWebView] can fill them again. post: an event sent before the view is attached would be lost.
             destroyed = true
@@ -778,7 +778,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     private fun whoIsInCharge() = PasswordCharge.now(context, appContext.currentActivity).inCharge
 
     /**
-     * A page of [w] starts: it belongs to whoever is in charge now. For Maglev, Android gets no description of it
+     * A page of [w] starts: it belongs to whoever is in charge now. For One Downloader, Android gets no description of it
      * (see [newWebView]) and the view is marked unimportant. The mark alone is not enough: Android 14 and later can
      * describe unimportant views too, and Android 16 can be told to always include a WebView.
      * https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/java/android/view/ViewGroup.java
@@ -846,8 +846,8 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     }
 
     /**
-     * Every main-frame load goes through here so the Sec-GPC header goes out where Maglev controls the request. Links
-     * the page itself follows are not Maglev's requests; the page script covers what those pages can read. The old DNT
+     * Every main-frame load goes through here so the Sec-GPC header goes out where One Downloader controls the request. Links
+     * the page itself follows are not One Downloader's requests; the page script covers what those pages can read. The old DNT
      * header is not sent: it is deprecated and only adds a fingerprinting signal.
      */
     private fun loadMain(url: String, typed: Boolean = true, retry: ArchiveHandoff.Link? = null) {
@@ -1121,7 +1121,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
      * What is behind the page, and whether a light page is darkened. Black hides the white flash before a page paints, but
      * this colour shows through every page without a background of its own, and the text of such a page is black unless
      * WebView darkens the page. So it is black only where that happens: with Dark pages on, and from Android 10 on. Before
-     * that WebView goes by the light or dark mode of the app's own AppCompat theme, which follows the phone, not Maglev.
+     * that WebView goes by the light or dark mode of the app's own AppCompat theme, which follows the phone, not One Downloader.
      * https://chromium.googlesource.com/chromium/src/+/refs/tags/133.0.6943.137/android_webview/java/src/org/chromium/android_webview/DarkModeHelper.java
      *
      * A page on its way to paper is always light. WebView prints this colour under the page unless it is white, while
@@ -1535,7 +1535,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     }
 
     /**
-     * A deep link or card URL (maglev://browser?url=). It is not typed, so it gets the same
+     * A deep link or card URL (onedownloader://browser?url=). It is not typed, so it gets the same
      * main-frame refusals as a link tap (mainFrameRefusal: scheme, ad-blocked host, LAN host) and the refusal
      * notice (onRefused). Any earlier typed allowance of this view is dropped first.
      */
@@ -1557,7 +1557,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     }
 
     /**
-     * The load itself, shared by typed and link loads. The caller has already checked the URL. A load Maglev starts with
+     * The load itself, shared by typed and link loads. The caller has already checked the URL. A load One Downloader starts with
      * loadUrl never passes shouldOverrideUrlLoading, so the tracking parameters a `$removeparam` rule strips are taken
      * off here, before the https try: the page, the address bar and history all get the clean address. Right after a
      * cold start the lists may not be ready yet; the load then waits for them off the main thread, as the page's own
@@ -1689,7 +1689,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
                 intent.selector = null
                 intent.clipData = null
                 intent.removeExtra("browser_fallback_url")
-                // Never aim a page's intent at Maglev itself.
+                // Never aim a page's intent at One Downloader itself.
                 if (intent.`package` == context.packageName) return Pair(false, fallback)
                 val dataScheme = intent.data?.scheme?.lowercase()
                 if (dataScheme != null && (dataScheme in DANGEROUS_SCHEMES || dataScheme == "maglev")) return Pair(false, fallback)
@@ -1890,7 +1890,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
                 return super.dispatchKeyEvent(event)
             }
 
-            // While Maglev is in charge of sign-ins, the phone's password app is told nothing about the page and what it
+            // While One Downloader is in charge of sign-ins, the phone's password app is told nothing about the page and what it
             // still sends is dropped. https://developer.android.com/reference/android/webkit/WebView#onProvideAutofillVirtualStructure(android.view.ViewStructure,%20int)
             override fun onProvideAutofillVirtualStructure(structure: ViewStructure, flags: Int) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !pagePasswords.silent) super.onProvideAutofillVirtualStructure(structure, flags)
@@ -1902,7 +1902,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
 
             override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
                 val base = super.onCreateInputConnection(outAttrs) ?: return null
-                // No script of Maglev's is in a page the phone's app is in charge of. WebView names a password box here itself.
+                // No script of One Downloader's is in a page the phone's app is in charge of. WebView names a password box here itself.
                 // https://chromium.googlesource.com/chromium/src/+/refs/heads/main/content/public/android/java/src/org/chromium/content/browser/input/ImeUtils.java
                 val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
                 if (pagePasswords.inCharge == InCharge.PHONE && outAttrs.inputType and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION) == password) sayInCharge(InCharge.PHONE)
@@ -2604,7 +2604,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
 
     /**
      * A file the page lists as loaded by a video or audio element, which may never have been part of the page. The
-     * request Maglev saw decides: a blocked request, a poster (no Range header) or an address the page made up has none.
+     * request One Downloader saw decides: a blocked request, a poster (no Range header) or an address the page made up has none.
      */
     private fun onMediaLoaded(url: String, media: String) {
         if (tracker.loadedAlone(url)) scheduleFlush()
@@ -2621,7 +2621,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
 
     /**
      * A whole film or song a script loaded for a player, from an address with no ending, told by its first bytes. The
-     * GET request Maglev saw is what makes it a row. The first piece of a stream can look the same, so one whose [size] is
+     * GET request One Downloader saw is what makes it a row. The first piece of a stream can look the same, so one whose [size] is
      * not certain (0) counts only when the player asked for everything. With a playlist on the page it is a piece, and on
      * a page that plays something protected it could not be watched.
      */
@@ -2642,7 +2642,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     /** A PDF that a viewer in the page fetched. Its address may not end in .pdf; the type is what the server answered. */
     private fun onPdfLoaded(url: String) {
         // The page sent something to get it (a form). Asking again without that gives another file, so it is no download.
-        // A request Maglev never saw (a service worker's) could be one of those too.
+        // A request One Downloader never saw (a service worker's) could be one of those too.
         if (loadFailed || url in posted) return
         val seen = recentHeaders.get(url) ?: return
         val ua = seen.userAgent ?: currentUserAgent.takeIf { it.isNotEmpty() }
@@ -2694,7 +2694,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
         // Runs on a WebView bridge thread. The report is untrusted: parse() checks nonce, size and fields.
         val page = nonce
         val report = PageScan.parse(json, page, docUrl) ?: return
-        // A failed load shows Maglev's error page: nothing the last page still reports belongs to it.
+        // A failed load shows One Downloader's error page: nothing the last page still reports belongs to it.
         if (loadFailed) return
         // Do the expensive classification off the tracker lock. A navigation during it invalidates the batch.
         val url = curUrl
@@ -2863,7 +2863,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     /**
      * The refusal reason for a main-frame navigation to [uri], or null when it may load. A page the filter lists block is
      * refused only when nobody asked for it ([asked] false: a script's jump, a new window); a tapped link or a link
-     * handed to Maglev loads, and shouldInterceptRequest shows the blocked page in its place.
+     * handed to One Downloader loads, and shouldInterceptRequest shows the blocked page in its place.
      */
     private fun mainFrameRefusal(uri: Uri, asked: Boolean): String? {
         val scheme = uri.scheme?.lowercase()
@@ -3249,7 +3249,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
     // region Clients
 
     private class PendingAuth(val id: Int, val url: String, val realm: String?, val handler: HttpAuthHandler) {
-        /** An answer is on its way, perhaps behind Maglev's own unlock. */
+        /** An answer is on its way, perhaps behind One Downloader's own unlock. */
         @Volatile var answering = false
     }
 
@@ -3337,7 +3337,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
 
     /**
      * True once the site let the person in. The unlock took a while, so this looks again whether the request is still
-     * open. Not at [active]: the unlock of Android 10 and older is a screen of its own, and Maglev was away behind it.
+     * open. Not at [active]: the unlock of Android 10 and older is a screen of its own, and One Downloader was away behind it.
      * A tab change ends the request itself.
      */
     private suspend fun sendAuth(request: PendingAuth, username: String, password: String): Boolean = withContext(Dispatchers.Main) {
@@ -3373,7 +3373,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
         return page.whileLoading(Uri.parse(url).host?.lowercase(), url)
     }
 
-    /** Where a main-frame load is going: the last address requested or redirected to, and the last one Maglev asked for. */
+    /** Where a main-frame load is going: the last address requested or redirected to, and the last one One Downloader asked for. */
     private fun loadingHosts(): List<String> =
         listOfNotNull(mainRequestUrl, navigationUrl).mapNotNull { Uri.parse(FoundClassifier.navigationAddress(it)).host?.lowercase() }
 
@@ -4243,7 +4243,7 @@ class MaglevBrowserView(context: Context, appContext: AppContext) : ExpoView(con
         private const val PRIVACY_TAG = "MaglevBrowserView"
 
         /** The pull request build's app id (plugins/withPrBuild.js). The released app is com.maglev and never matches. */
-        private const val PR_PACKAGE = "com.maglev.pr"
+        private const val PR_PACKAGE = "com.onedownloader.pr"
         /** Set once a view of a pull request build is made: only then are blocked requests logged ([logBlocked]). */
         @Volatile private var prBuild = false
         /** The logcat tag for files a page builds (blob: and data:), shared with [PageFileJobs] so one filter shows both. */

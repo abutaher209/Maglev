@@ -7,7 +7,7 @@ import android.os.Build
 import java.security.MessageDigest
 
 /**
- * Whether this copy of Maglev is signed with the key the GitHub releases are signed with.
+ * Whether this copy of One Downloader is signed with the key the GitHub releases are signed with.
  *
  * Android installs an update only when it is signed with the same key as the installed app. A copy signed with any
  * other key (a CI or pull request build, a fork, an F-Droid build installed by hand, an old debug build) can never
@@ -15,7 +15,7 @@ import java.security.MessageDigest
  * 115 MB.
  *
  * The digest is SHA-256 over the DER-encoded signing certificate, lowercase hex without colons: the
- * "Signer #1 certificate SHA-256 digest" line of `apksigner verify --print-certs Maglev-vX.Y-arm64-v8a.apk`, and the
+ * "Signer #1 certificate SHA-256 digest" line of `apksigner verify --print-certs OneDownloader-vX.Y-arm64-v8a.apk`, and the
  * same value [AppUpdater.verify] compares (SHA-256 of `Signature.toByteArray()`). If the release key is ever rotated,
  * add the new certificate here as well; a rotated app still lists the old one in its signing history, so either one
  * matches.

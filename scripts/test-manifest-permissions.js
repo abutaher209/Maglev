@@ -1,8 +1,8 @@
-// Contract: the release manifest declares only the permissions Maglev uses on purpose.
+// Contract: the release manifest declares only the permissions One Downloader uses on purpose.
 // SYSTEM_ALERT_WINDOW comes from Expo's base manifest template (prebuild-config), USE_FINGERPRINT from the
-// androidx.biometric AAR that expo-secure-store depends on. Maglev uses neither overlays nor the old fingerprint
+// androidx.biometric AAR that expo-secure-store depends on. One Downloader uses neither overlays nor the old fingerprint
 // screen, so app.json must block them (android.blockedPermissions).
-// USE_BIOMETRIC is declared on purpose: Android's own prompt before Maglev opens a saved password needs it on Android 11
+// USE_BIOMETRIC is declared on purpose: Android's own prompt before One Downloader opens a saved password needs it on Android 11
 // and later (browser/passwords/PhoneUnlock.kt). It is granted at install and asks nothing.
 const assert = require('assert');
 const fs = require('fs');
@@ -15,7 +15,7 @@ const MUST_BLOCK = [
   'android.permission.USE_FINGERPRINT',
 ];
 
-// Permissions Maglev declares on purpose (short names, as written in app.json android.permissions).
+// Permissions One Downloader declares on purpose (short names, as written in app.json android.permissions).
 const ALLOWED = [
   'INTERNET',
   'ACCESS_NETWORK_STATE',

@@ -153,7 +153,7 @@ interface TorrentMeta {
   moveDest?: string;
   /** While set the torrent stays paused. */
   health?: HealthTag | null;
-  /** Dev only: files the simulator treats as deleted or changed outside Maglev. */
+  /** Dev only: files the simulator treats as deleted or changed outside One Downloader. */
   fileStates?: Map<number, 'missing' | 'changed'>;
   /** Timing: milliseconds downloading, first finish (unix seconds, 0 = not yet) and bytes by network. */
   activeMs?: number;
@@ -176,7 +176,7 @@ const HEALTH_RESUME_REFUSAL: Partial<Record<HealthTag, { code: EngineErrorCode; 
 const MOCK_RESOLVE_MS = 7000;
 const STEP_MS = 500; // one stepSimulation tick
 const MOVE_STEPS = 6; // stepSimulation runs twice a second, so about 3 s
-const DEFAULT_MOVE_DIR = '/storage/emulated/0/Download/Maglev';
+const DEFAULT_MOVE_DIR = '/storage/emulated/0/Download/One Downloader';
 const MAX_LIMIT_BPS = 4_294_967_295; // u32::MAX, larger values are clamped
 
 const MIME: Record<string, string> = {
@@ -1141,11 +1141,11 @@ export class MaglevMockEngine implements MaglevEngineApi {
   }
   /** Dev and web only. The simulator can't fetch playlists, so it says so instead of inventing qualities. */
   public probeStream(_url: string, _options: DownloadOptions = {}, _timeoutMs = 15_000): Promise<EngineResult<StreamProbe>> {
-    return Promise.resolve({ ok: false, code: 'STREAM_UNSUPPORTED', debugMessage: "Maglev can't save this kind of stream yet." });
+    return Promise.resolve({ ok: false, code: 'STREAM_UNSUPPORTED', debugMessage: "One Downloader can't save this kind of stream yet." });
   }
   /** Dev and web only. The simulator has no browser page to read. */
   public resolveFreshStreamLink(_frameUrl: string, _foundUrl: string, _userAgent: string, _options: { cookie?: string | null; referer?: string | null } = {}, _timeoutMs = 12_000): Promise<EngineResult<{ url: string; userAgent: string }>> {
-    return Promise.resolve({ ok: false, code: 'NOT_FOUND', debugMessage: "Maglev can't read that page here." });
+    return Promise.resolve({ ok: false, code: 'NOT_FOUND', debugMessage: "One Downloader can't read that page here." });
   }
   public addDownload(url: string, options: DownloadOptions = {}): Promise<EngineResult<{ id: string }>> {
     return this.downloads.add(url, options);
@@ -1411,7 +1411,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
     return fail('UNSUPPORTED', 'Sharing files requires Android.');
   }
   public async moveToPhoneStorage(id: string): Promise<EngineResult<{ folder: string; name?: string }>> {
-    return this.downloads.snapshots().some((d) => d.id === id) ? { ok: true, folder: 'Download/Maglev' } : { ok: false, code: 'NOT_FOUND', debugMessage: 'No such download.' };
+    return this.downloads.snapshots().some((d) => d.id === id) ? { ok: true, folder: 'Download/One Downloader' } : { ok: false, code: 'NOT_FOUND', debugMessage: 'No such download.' };
   }
   public async getNetworkState(): Promise<EngineResult<NetworkState>> {
     return { ok: true, metered: false, connected: true };
@@ -1641,7 +1641,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
   // or "changed" only after `simulateFileChange` says so.
   // ---------------------------------------------------------------------------
 
-  /** Dev only: pretend files were deleted or changed outside Maglev. The next scan sets the tag. */
+  /** Dev only: pretend files were deleted or changed outside One Downloader. The next scan sets the tag. */
   public simulateFileChange(id: string, kind: 'missing' | 'changed', indices: number[]): boolean {
     const t = this.torrents.get(id);
     if (!t) return false;
@@ -1780,7 +1780,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
       // The mock never holds a torrent for files that match nothing; the answer just clears the tag.
       if (m.health !== 'files_mismatch') return fail('INVALID_STATE', 'Nothing here is waiting for a choice.');
     } else {
-      return fail('INVALID_ARGUMENT', "That isn't something Maglev can do with these files");
+      return fail('INVALID_ARGUMENT', "That isn't something One Downloader can do with these files");
     }
     const left = this.hasFileStates(m, 'missing') ? 'files_missing' : this.hasFileStates(m, 'changed') ? 'files_changed' : null;
     if (left) this.applyHealth(t, left);
@@ -1845,7 +1845,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
     const t = this.torrents.get(id);
     if (!t) return fail('NOT_FOUND', 'Torrent not found.');
     if (t.state === 'INITIALIZING') {
-      return fail('NOT_READY', "Maglev is still getting this torrent's details. Try again in a moment.");
+      return fail('NOT_READY', "One Downloader is still getting this torrent's details. Try again in a moment.");
     }
     if (t.state === 'MOVING') return fail('UNSUPPORTED', 'Wait for the move to finish.');
     const cleaned = t.name
@@ -1855,7 +1855,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
       .slice(0, 120)
       .trim();
     const name = `${cleaned || 'torrent'}.torrent`;
-    return { ok: true, path: `/storage/emulated/0/Download/Maglev/${name}`, name, folder: 'Download/Maglev', bytes: 4096 };
+    return { ok: true, path: `/storage/emulated/0/Download/One Downloader/${name}`, name, folder: 'Download/One Downloader', bytes: 4096 };
   }
 
   public async shareExportedTorrent(path: string): Promise<EngineResult> {
@@ -1970,7 +1970,7 @@ export class MaglevMockEngine implements MaglevEngineApi {
     }
     let dest = DEFAULT_MOVE_DIR;
     if (target.kind === 'tree') {
-      if (!target.uri) return fail('PERMISSION', 'Maglev does not have permission to write to that folder.');
+      if (!target.uri) return fail('PERMISSION', 'One Downloader does not have permission to write to that folder.');
       dest = `/storage/emulated/0/${decodeURIComponent(target.uri.split('/').pop() ?? '').replace(/^primary:/, '')}`;
     }
     if (dest === t.savePath) return fail('UNSUPPORTED', 'This torrent is already in that folder.');

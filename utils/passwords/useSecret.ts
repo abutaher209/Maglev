@@ -6,7 +6,7 @@ import { onWindowFocus } from './windowFocus';
 
 /**
  * One password a person asked to see, in this component's state and nowhere else. It goes when the component closes,
- * when another screen covers this one and when Maglev is left. An answer that arrives after that is dropped.
+ * when another screen covers this one and when One Downloader is left. An answer that arrives after that is dropped.
  * `key` is what the password belongs to: a new one starts with nothing shown.
  */
 export function useSecret(key: string, onDrop?: () => void) {
@@ -19,7 +19,7 @@ export function useSecret(key: string, onDrop?: () => void) {
     setSecret(null);
     dropRef.current?.();
   }, []);
-  /** Asks for it. The unlock takes the focus, and on older phones it covers Maglev, so a leave counts once the answer is there. */
+  /** Asks for it. The unlock takes the focus, and on older phones it covers One Downloader, so a leave counts once the answer is there. */
   const ask = useCallback(async (read: () => Promise<string | null>) => {
     const mine = ++turn.current;
     const watch = watchFocus(onWindowFocus);

@@ -276,7 +276,7 @@ class SafCopyTempTest {
         }
     }
 
-    /** An empty file whose name was not saved yet would stay in Download/Maglev after a kill. */
+    /** An empty file whose name was not saved yet would stay in Download/One Downloader after a kill. */
     @Test fun aReservedNameIsSavedBeforeItsFileExists() {
         val dir = java.nio.file.Files.createTempDirectory("reserve").toFile()
         try {

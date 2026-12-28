@@ -39,7 +39,7 @@ class MaglevTorrentService : Service() {
         const val ACTION_SCHEDULE_RESUME = "com.maglev.engine.action.SCHEDULE_RESUME"
         /** Worker or notification tap: add queued feed matches. */
         const val ACTION_DRAIN_FEED_ADDS = "com.maglev.engine.action.DRAIN_FEED_ADDS"
-        /** On a drain: the user tapped the matches' "Tap to download" notice, which starts Maglev again after Stop Maglev. */
+        /** On a drain: the user tapped the matches' "Tap to download" notice, which starts One Downloader again after Stop One Downloader. */
         const val EXTRA_BY_USER = "com.maglev.engine.extra.BY_USER"
         /** Boot, package update or app-open check: start the engine headless. */
         const val ACTION_RESTART = "com.maglev.engine.action.RESTART"
@@ -151,7 +151,7 @@ class MaglevTorrentService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Stop Maglev arrives through a plain getService intent, so it owes no startForeground(). Entering the
+        // Stop One Downloader arrives through a plain getService intent, so it owes no startForeground(). Entering the
         // foreground just to stop would post the notification again: a second tap brought it back after the first stop.
         if (intent?.action == ACTION_SHUTDOWN) {
             com.maglev.engine.debug.PrDebugHooks.stopLog(this, "service: start action=$ACTION_SHUTDOWN")
@@ -207,7 +207,7 @@ class MaglevTorrentService : Service() {
 
     private fun enterForeground(): Boolean {
         return try {
-            // The last content the engine worked out, else a plain "Maglev": it has to be on screen at once.
+            // The last content the engine worked out, else a plain "One Downloader": it has to be on screen at once.
             val n = Notifications.ongoing(this, EngineHost.foregroundNotice())
             ServiceCompat.startForeground(this, Notifications.ID_ONGOING, n, foregroundType())
             // That post isn't the poster's: it counts towards its budget and the first poll's content must still go out.
@@ -246,14 +246,14 @@ class MaglevTorrentService : Service() {
         if (active) {
             if (wakeLock == null) {
                 val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Maglev:transfer").apply { setReferenceCounted(false) }
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "One Downloader:transfer").apply { setReferenceCounted(false) }
             }
             // API 34+ remaps WIFI_MODE_FULL_HIGH_PERF to LOW_LATENCY, which only works with the screen on and the app in
             // front, and can lower throughput. A background transfer gains nothing from it, so no Wi-Fi lock there.
             // https://developer.android.com/reference/android/net/wifi/WifiManager#WIFI_MODE_FULL_LOW_LATENCY
             if (wifiLock == null && Build.VERSION.SDK_INT < 34) {
                 val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-                wifiLock = wm?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Maglev:wifi")?.apply { setReferenceCounted(false) }
+                wifiLock = wm?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "One Downloader:wifi")?.apply { setReferenceCounted(false) }
             }
             val stale = now - lockAcquiredAt >= LOCK_REFRESH_MS
             if (wakeLock?.isHeld != true || stale) {

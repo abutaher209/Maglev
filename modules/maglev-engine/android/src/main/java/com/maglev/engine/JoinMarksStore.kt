@@ -42,10 +42,10 @@ internal class JoinMarksStore(private val context: () -> Context?) {
             c.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, p.getInt(PID, 0), 1)
                 .firstOrNull { it.timestamp >= savedAt }?.reason
         } catch (t: Throwable) {
-            Log.w("JoinMarksStore", "join: couldn't read how Maglev ended (${t.javaClass.simpleName})")
+            Log.w("JoinMarksStore", "join: couldn't read how One Downloader ended (${t.javaClass.simpleName})")
             null
         }
-        Log.i("JoinMarksStore", "join: Maglev ended while joining, reason $reason, phone restarted $restarted")
+        Log.i("JoinMarksStore", "join: One Downloader ended while joining, reason $reason, phone restarted $restarted")
         return endedByItself(reason, restarted)
     }
 
@@ -58,7 +58,7 @@ internal class JoinMarksStore(private val context: () -> Context?) {
         /**
          * True for a crash, a freeze or using too much. [reason] is Android's note of how the process ended (Android 11 and
          * newer), null when there is none. Low memory isn't the join's doing: a join needs little of it. Without a note only
-         * a phone that restarted is known to be innocent; anything else counts, or a join that closes Maglev on an older
+         * a phone that restarted is known to be innocent; anything else counts, or a join that closes One Downloader on an older
          * Android would never be stopped.
          */
         fun endedByItself(reason: Int?, phoneRestarted: Boolean): Boolean = when (reason) {

@@ -48,7 +48,7 @@ first; the script only opens the card and presses Back, so nothing is added.
 
     scripts/device/test-share-handoffs.sh
 
-Every row must end on a card except an unreadable `maglev://` route, the only hand-off allowed to close without a
+Every row must end on a card except an unreadable `onedownloader://` route, the only hand-off allowed to close without a
 word. When a report's Copy details shows a new shape, add it as a row. Run it before a release; it takes under a minute.
 
 ## interrupted-download-server.js

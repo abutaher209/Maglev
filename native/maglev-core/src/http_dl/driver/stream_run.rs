@@ -565,7 +565,7 @@ impl Downloads {
         // An estimate larger than the whole volume is no size at all: it is not stored, so no space check refuses on it.
         let est = plan::usable_est(resolved.est_bytes, self.estimate_volume_total());
         self.finalize_pending_sort(id, &wanted, None, auto_extract)?;
-        // Maglev's own parts or finished file of this same video, when the add came from a site read.
+        // One Downloader's own parts or finished file of this same video, when the add came from a site read.
         let shape: Vec<(String, usize)> = resolved
             .tracks
             .iter()
@@ -708,7 +708,7 @@ impl Downloads {
     ///
     /// Two steps, because the rename and the save of the list can't be one: first the `.ts` name is chosen and saved
     /// while the download still waits, then `<name>.part` is renamed to it and the download finishes under one lock.
-    /// Android closing Maglev between the rename and the next save leaves the saved wait with the part gone; the next
+    /// Android closing One Downloader between the rename and the next save leaves the saved wait with the part gone; the next
     /// start rewraps again, finds no part, reports a failure, and lands here, where the saved name points at the file
     /// already in place. False when this download is not a rewrap, or when neither its part nor that file is there
     /// (then it fails like a join with a missing part).
@@ -1257,7 +1257,7 @@ impl Downloads {
             runs.push(TrackRun { needs_sync: true, file: Arc::new(file), done, bytes, last_len });
         }
         let c = StreamCtx { id: &id, ctx: &ctx, folder: &folder, name: &name, url: &url, est, tracks };
-        // A track that starts over loses its saved position before its bytes: with Maglev closed in between, that
+        // A track that starts over loses its saved position before its bytes: with One Downloader closed in between, that
         // position would later count for whatever the part holds by then.
         let behind = side.as_ref().is_some_and(|s| {
             s.tracks.iter().enumerate().any(|(i, t)| runs.get(i).map_or(true, |r| r.bytes < t.bytes))
@@ -2153,7 +2153,7 @@ mod tests {
         assert_eq!(stream_dl_error(StreamError::Unsupported), DlError::StreamUnsupported);
         assert_eq!(
             error_message(DlError::StreamProtected, None),
-            "This stream is protected. Maglev can't save it."
+            "This stream is protected. One Downloader can't save it."
         );
         assert_eq!(error_message(DlError::MuxFailed, None), "Couldn't join the video and audio. Try again.");
     }
@@ -2352,7 +2352,7 @@ mod tests {
         let part = d.join("Film 1080p.mp4.part");
         std::fs::write(&part, b"transport stream").unwrap();
         let m = manager_with(&rt, &d, vec![rewrap_record("dl_r", &d)]);
-        let words = "Maglev closed 3 times while finishing this file. What was downloaded is kept. Try again.";
+        let words = "One Downloader closed 3 times while finishing this file. What was downloaded is kept. Try again.";
         m.stop_mux("dl_r", words).unwrap();
         assert_eq!(m.state_of("dl_r"), Some(State::Error(DlError::MuxFailed)));
         let snap = m.snapshots();
@@ -4204,7 +4204,7 @@ index.m3u8
         (m, part)
     }
 
-    // The part taken over holds another rendition. Android closes Maglev right after it is emptied: a record that still
+    // The part taken over holds another rendition. Android closes One Downloader right after it is emptied: a record that still
     // names the old position would later go on behind the new rendition's bytes.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_refused_track_loses_its_saved_position_before_its_bytes() {

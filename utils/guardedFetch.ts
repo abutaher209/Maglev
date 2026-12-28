@@ -4,7 +4,7 @@
  * A start the user set up themselves (a search mirror they typed, a self-hosted indexer, a feed on a NAS) may be on the own
  * network, and only the caller knows it is one: it says so with allowOwnStart. Any address read from a site's answer (a
  * detail page, a download link, a scraped file) is judged like an outside one. No outside host, the start or a later hop,
- * may send Maglev to the own network or to this phone. The Kotlin side keeps the same rule for feeds and .torrent links
+ * may send One Downloader to the own network or to this phone. The Kotlin side keeps the same rule for feeds and .torrent links
  * (OwnNetwork.kt).
  *
  * Only the written host is judged: JavaScript has no name lookup, so a public name that answers with a home address is
@@ -14,7 +14,7 @@
 import { hostOf, isOwnNetworkHost } from './ownNetwork.ts';
 
 /** Same words as the Kotlin side, so a refused link reads the same wherever it was fetched. */
-export const OWN_NETWORK_REFUSED = 'That link sent Maglev to a device on your own network or to this phone, so it was not followed.';
+export const OWN_NETWORK_REFUSED = 'That link sent One Downloader to a device on your own network or to this phone, so it was not followed.';
 export const UNCLEAR_LINK = 'That link is not valid.';
 
 /** A link refused by the own-network rule, or one whose host two parsers could read differently. */

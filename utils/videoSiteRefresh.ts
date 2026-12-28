@@ -217,7 +217,7 @@ export function shouldRefresh(d: DownloadSnapshot, lastTryMs: number | undefined
 /**
  * How a link pasted on a video-site download's page is used: `read` reads it as the video's page first (a listed
  * video-site link, such as the TikTok link the TikTok app shares), `file` gives it to the download as it is (a media
- * link someone copied). Only a download whose page Maglev can read again (`canReadPageAgain`) ever reads: the pasted
+ * link someone copied). Only a download whose page One Downloader can read again (`canReadPageAgain`) ever reads: the pasted
  * page must give the same quality, which only a read can find.
  */
 export function pastedLinkUse(d: Pick<DownloadSnapshot, 'pageUrl' | 'fromRead'>, link: string): 'read' | 'file' {

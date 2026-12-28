@@ -1,11 +1,12 @@
 /**
- * The app's links into the user docs at https://harshdayal.dev/maglev/docs.
+ * The app's links into the user docs. One Downloader fork: no docs site is configured yet, so DOCS_URL is empty
+ * and the About screen hides the help row until Boss publishes one.
  *
  * One map for every docs URL, so a link is written once and checked: the docs build runs
  * docs-site/scripts/check-app-links.mjs, which proves each page and anchor here exists in the built site.
  * The slugs are a contract: do not rename a docs page without updating this map.
  */
-export const DOCS_URL = 'https://harshdayal.dev/maglev/docs';
+export const DOCS_URL = '';
 
 export const HELP_LINKS = {
   /** The docs home: install, first download, torrents, troubleshooting. */

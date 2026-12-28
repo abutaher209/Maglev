@@ -1,4 +1,4 @@
-//! Maglev Core: the native BitTorrent engine behind the Android app.
+//! One Downloader Core: the native BitTorrent engine behind the Android app.
 //!
 //! The engine wraps librqbit 9.x. Everything the app sees goes through JSON
 //! shapes defined in `types.rs` and `config.rs`, with error codes from `error.rs`.

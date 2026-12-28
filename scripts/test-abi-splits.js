@@ -97,7 +97,7 @@ const l1 = applyPrDebugHooks(manifestOf());
 assert.deepStrictEqual(names(l1, 'meta-data'), ['other', 'com.maglev.engine.PR_DEBUG_HOOKS']);
 assert.deepStrictEqual(names(l1, 'receiver'), ['com.maglev.engine.debug.DebugDumpReceiver', 'com.maglev.engine.debug.DebugActionReceiver']);
 // Both receivers are shell-only (DUMP) and carry their own broadcast action; the action receiver never lacks the lock.
-for (const [cls, act] of [['DebugDumpReceiver', 'com.maglev.pr.DEBUG_DUMP'], ['DebugActionReceiver', 'com.maglev.pr.DEBUG_ACTION']]) {
+for (const [cls, act] of [['DebugDumpReceiver', 'com.onedownloader.pr.DEBUG_DUMP'], ['DebugActionReceiver', 'com.onedownloader.pr.DEBUG_ACTION']]) {
   const r = l1.manifest.application[0].receiver.find((x) => x.$['android:name'].endsWith(cls));
   assert.strictEqual(r.$['android:permission'], 'android.permission.DUMP', cls + ' needs the DUMP permission');
   assert.strictEqual(r['intent-filter'][0].action[0].$['android:name'], act);
@@ -124,12 +124,12 @@ for (const variant of [undefined, '', 'release']) {
 const saved = { v: process.env.MAGLEV_APP_VARIANT, l: process.env.MAGLEV_DEBUG_LEVEL };
 process.env.MAGLEV_APP_VARIANT = 'release';
 process.env.MAGLEV_DEBUG_LEVEL = 'trace';
-const releaseConfig = { name: 'Maglev' };
+const releaseConfig = { name: 'One Downloader' };
 assert.strictEqual(withPrBuild(releaseConfig), releaseConfig, 'a release build is not touched');
-assert(!releaseConfig.mods && releaseConfig.name === 'Maglev');
+assert(!releaseConfig.mods && releaseConfig.name === 'One Downloader');
 process.env.MAGLEV_APP_VARIANT = 'pr';
-assert(withPrBuild({ name: 'Maglev' }).name === 'Maglev PR', 'a pull request build is renamed');
-assert.strictEqual(withPrBuild({ name: 'Maglev', extra: { homepage: 'h' } }).extra.defaultListenPort, withPrBuild.PR_LISTEN_PORT, 'a pull request build gets its own default port');
+assert(withPrBuild({ name: 'One Downloader' }).name === 'One Downloader PR', 'a pull request build is renamed');
+assert.strictEqual(withPrBuild({ name: 'One Downloader', extra: { homepage: 'h' } }).extra.defaultListenPort, withPrBuild.PR_LISTEN_PORT, 'a pull request build gets its own default port');
 assert.notStrictEqual(withPrBuild.PR_LISTEN_PORT, 6881, 'and it is not the real app\'s 6881');
 for (const [k, v] of [['MAGLEV_APP_VARIANT', saved.v], ['MAGLEV_DEBUG_LEVEL', saved.l]]) {
   if (v === undefined) delete process.env[k];

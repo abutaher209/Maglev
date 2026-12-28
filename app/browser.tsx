@@ -237,7 +237,7 @@ function normalSite(raw: string): string | null {
 
 /**
  * The browser route. A phone with no working WebView gets a plain screen instead: the native view can't be made there,
- * and mounting it would close Maglev.
+ * and mounting it would close One Downloader.
  */
 export default function BrowserRoute({ inTab = false }: { inTab?: boolean }) {
   const hasWebView = useWebViewAvailable();
@@ -516,7 +516,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
   const blockedPage = data.blockedPage;
   const loadError = blockedPage ? null : data.loadError;
   const pageCovered = !!data.crashed || (hasPage && (!!blockedPage || !!loadError));
-  // A one-line "Maglev found N files" note, once per page, until the tray opens or a few seconds pass. With the
+  // A one-line "One Downloader found N files" note, once per page, until the tray opens or a few seconds pass. With the
   // Found button on screen, which shows the count, screen readers hear the sentence and nothing is drawn.
   const note = pageCovered ? null : foundNote(prefs);
   const [hintTab, setHintTab] = useState<string | null>(null);
@@ -791,7 +791,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
   );
 
   // "Open page" and "Sign in" on a download the site stopped: the download asks its own link again with the session its
-  // page gives you here. Only a screen of Maglev's own opens one, never a link from outside. Before the effect below, so
+  // page gives you here. Only a screen of One Downloader's own opens one, never a link from outside. Before the effect below, so
   // an earlier one has closed its tab when the new page opens.
   const sessionId = params.session === '1' && params.source !== 'link' && !params.signInFor && typeof params.relink === 'string' && params.relink ? params.relink : null;
   // The sheets' own words for a check that never reached the site.
@@ -1195,7 +1195,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         // The blocked page stays over the empty page it replaced, and goes once the tab is somewhere else.
         if (d.blockedPage && e.url && ((e.visitExempt && committedNow) ||
             navigationAddress(e.url) !== navigationAddress(d.blockedPage.url))) d.blockedPage = null;
-        // A blocked page is the empty page Maglev put in its place: what you were kept from doesn't belong in History.
+        // A blocked page is the empty page One Downloader put in its place: what you were kept from doesn't belong in History.
         skipRecord = d.crashed || d.refused != null || d.blockedPage != null || d.loadError != null || e.loadFailed === true;
         if (replaced || e.url !== d.lastUrl) {
           const movedDocument = replaced || isNewDocument(d.lastUrl, e.url);
@@ -1635,7 +1635,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
   const pickFile = (item: FoundItem) => {
     setTrayOpen(false);
     // A found stream (HLS or DASH) always opens the stream sheet, whatever site the page is on. Sending it back to a read
-    // of the page would loop: a site that only streams answers that read with "Save this one from Maglev's browser".
+    // of the page would loop: a site that only streams answers that read with "Save this one from One Downloader's browser".
     if (item.stream) {
       pickTrayStream(item);
       return;

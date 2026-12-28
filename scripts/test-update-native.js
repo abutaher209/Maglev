@@ -53,8 +53,8 @@ check('module exposes getInstallSource with managedBy', /AsyncFunction\("getInst
 for (const id of ['app.accrescent.client']) check(`${id} is accrescent`, src.includes(`"${id}"`) && /installer == ACCRESCENT -> "accrescent"/.test(src));
 for (const id of ['com.aurora.store', 'com.sec.android.app.samsungapps', 'com.amazon.venezia', 'com.xiaomi.market', 'com.huawei.appmarket', 'com.heytap.market', 'com.oppo.market']) check(`${id} is store`, src.includes(`"${id}"`));
 check('store installers map to "store"', /installer in STORES -> "store"/.test(src));
-check('a sideload installer (system installer, browser, shell, Maglev) stays unmanaged', !/"com\.android\.packageinstaller"|"com\.android\.shell"|"com\.maglev"/.test(src) && /else -> null/.test(src));
-check('the bridge type and the copy know accrescent and store', /'accrescent' \| 'store'/.test(read('modules/maglev-engine/src/MaglevEngine.types.ts')) && /Updates come from Accrescent\./.test(read('constants/copy.ts')) && /the app store you installed Maglev from/.test(read('constants/copy.ts')));
+check('a sideload installer (system installer, browser, shell, One Downloader) stays unmanaged', !/"com\.android\.packageinstaller"|"com\.android\.shell"|"com\.maglev"/.test(src) && /else -> null/.test(src));
+check('the bridge type and the copy know accrescent and store', /'accrescent' \| 'store'/.test(read('modules/maglev-engine/src/MaglevEngine.types.ts')) && /Updates come from Accrescent\./.test(read('constants/copy.ts')) && /the app store you installed One Downloader from/.test(read('constants/copy.ts')));
 
 console.log('\n[no updater code when managed]');
 check('download refuses with MANAGED first', /fun download\([^)]*\)[^{]*\{\s*managed\(context\)\?\.let \{ return it \}/.test(upd));
@@ -83,7 +83,7 @@ check('cleanup deletes everything but the pending file', /fun cleanup\(context: 
 console.log('\n[verify before every install]');
 const verify = body(upd, /fun verify\(/);
 check('SHA-256 and size of the file equal the offer\'s', /sha256Hex\(file\) != expect\.sha256\.lowercase\(\)/.test(verify) && /file\.length\(\) != expect\.size/.test(verify) && /MessageDigest\.getInstance\("SHA-256"\)/.test(upd));
-check('package name is com.maglev', /PACKAGE = "com\.maglev"/.test(upd) && /archive\.packageName != PACKAGE/.test(verify));
+check('package name is com.onedownloader', /PACKAGE = "com\.onedownloader"/.test(upd) && /archive\.packageName != PACKAGE/.test(verify));
 check('versionCode equals the manifest\'s and is greater than the installed one; minSdk and ABI suit this phone', /code <= versionOf\(installed\)/.test(verify) && /code != expect\.versionCode/.test(verify) && /longVersionCode/.test(upd) && /minSdk > Build\.VERSION\.SDK_INT/.test(verify) && /Build\.SUPPORTED_ABIS/.test(verify));
 check('the archive\'s signer lineage holds the installed signer, a pinned release copy', /apkContentsSigners/.test(upd) && /own = signers\(installed\)/.test(verify) && /own\.intersect\(lineage\)\.isEmpty\(\)/.test(verify) && /lineage\.isEmpty\(\)/.test(verify) && /ReleaseSigner\.check\(context\) != ReleaseSigner\.RELEASE/.test(verify));
 check('lineage: signingCertificateHistory, else apkContentsSigners, else GET_SIGNATURES (below API 28 or a null signingInfo)', /signingCertificateHistory/.test(upd) && /fun archiveLineage/.test(upd) && /archiveInfo\(pm, path, PackageManager\.GET_SIGNATURES\)/.test(upd));
@@ -92,7 +92,7 @@ check('download verifies after the rename and deletes a bad file', /val bad = ve
 const install = body(upd, /fun install\(/);
 check('install rechecks the release, then verifies again, before opening a session', install.indexOf('UpdatePicker.recheck(context, sha)') > -1 && install.indexOf('UpdatePicker.recheck(context, sha)') < install.indexOf('verify(context, file, expect)') && install.indexOf('verify(context, file, expect)') < install.indexOf('createSession'));
 check('install only reads files inside cacheDir/updates', /inUpdatesDir\(context, path\) \?: return failure\("UPDATE_INVALID"/.test(install));
-check('the message for a failed check is the contract one', /This update didn't pass Maglev's checks, so it wasn't installed\./.test(upd));
+check('the message for a failed check is the contract one', /This update didn't pass One Downloader's checks, so it wasn't installed\./.test(upd));
 
 check('download() also refuses with BLOCKED when VPN only is set and no VPN is up', /requireVpn: Boolean = false/.test(upd) && /requireVpn && network\(context\)\["vpn"\] != true\) return failure\("BLOCKED"/.test(upd) && /requireVpn: Boolean, promise/.test(mod) && /size\.toLong\(\), requireVpn\)/.test(mod));
 check('cleanup keeps the .apk and .apk.part of the pending or available sha', /keepSha: String\? = null/.test(upd) && /"\$sha\.apk\.part"/.test(upd) && /keepSha: String\?, promise/.test(mod));
@@ -115,7 +115,7 @@ check('handles STATUS_PENDING_USER_ACTION, SUCCESS, and failures', ['STATUS_PEND
 check('starts the confirm intent in the foreground, else posts the Install notification', /if \(AppUpdater\.inForeground\)/.test(rcv) && /startActivity\(confirm\)/.test(rcv) && /UpdateNotices\.showConfirm/.test(rcv));
 check('failures reach JS as onUpdateResult {ok:false, code, message}', /"onUpdateResult"/.test(rcv) && /linkedMapOf\("ok" to false, "code" to code, "message" to message\)/.test(rcv));
 check('the receiver is declared and not exported', /<receiver\s+android:name="\.update\.UpdateInstallReceiver"\s+android:exported="false"/.test(manifest));
-check('MY_PACKAGE_REPLACED posts the updated notice only for an install Maglev started', /<receiver\s+android:name="\.update\.UpdateReplacedReceiver"\s+android:exported="false">[\s\S]*?MY_PACKAGE_REPLACED/.test(manifest) && /installingVersion\(app\) \?: return/.test(rep) && /UpdateNotices\.show\(app, "updated", version\)/.test(rep));
+check('MY_PACKAGE_REPLACED posts the updated notice only for an install One Downloader started', /<receiver\s+android:name="\.update\.UpdateReplacedReceiver"\s+android:exported="false">[\s\S]*?MY_PACKAGE_REPLACED/.test(manifest) && /installingVersion\(app\) \?: return/.test(rep) && /UpdateNotices\.show\(app, "updated", version\)/.test(rep));
 const notices = read(dir + 'UpdateNotices.kt');
 check('the ready notice Install action broadcasts to the receiver, which starts the install', /ACTION_INSTALL/.test(notices) && /PendingIntent\.getBroadcast/.test(notices) && /intent\.action == ACTION_INSTALL/.test(rcv) && /AppUpdater\.install\(app, path, false, sha\)/.test(rcv) && /goAsync\(\)/.test(rcv));
 check('the Install action falls back to About when the install did not start', /UpdateNotices\.show\(app, "ready", version\)/.test(rcv) && /val action = if \(path != null && sha256 != null\) installAction\(context, version, path, sha256\) else about/.test(notices));
@@ -147,7 +147,7 @@ const layout = read('app/_layout.tsx');
 check('_layout starts the updater once the engine is ready', /startUpdates\(\)/.test(layout));
 const about = read('app/settings/about.tsx');
 const updates = read('app/settings/updates.tsx');
-check('Updates has the check, mode picker and auto-check toggle; About has Report a bug', /updateCopy\.check\.title/.test(updates) && /updateCopy\.modes\.map/.test(updates) && /updateAutoCheck/.test(updates) && /updateCopy\.report\.title/.test(about) && /openBugReport/.test(about));
+check('Updates has the check, mode picker and auto-check toggle; fork About has no Report a bug', /updateCopy\.check\.title/.test(updates) && /updateCopy\.modes\.map/.test(updates) && /updateAutoCheck/.test(updates) && !/openBugReport/.test(about));
 const reportBug = read('utils/update/reportBug.ts');
 check('Report a bug sends version, Android release and device', /Platform\.constants/.test(reportBug) && /buildIssueUrl\(\{ version: Constants\.expoConfig\?\.version \?\? '', android, device \}\)/.test(reportBug));
 check('the device name goes through deviceLabel (no repeated maker)', /deviceLabel\(c\.Manufacturer, c\.Model\)/.test(reportBug));
@@ -172,7 +172,7 @@ check('there is no in-app player screen to call it from (playback goes to anothe
 check('checkNow returns whether a check started, and Updates opens the card only for that', /Promise<boolean>/.test(idx) && /checkNow\(\{ manual: true \}\)\.then\(\(started\) =>/.test(updates) && /if \(!started\) return;/.test(updates) && !/pending\.current/.test(updates));
 
 console.log('\n[hardening: github.com fallback, recheck, install way out, audit]');
-check('REPO_SLUG sits beside REPO_ID, and release pages use it', /const val REPO_ID = \d+L\s+[^\n]*\n\s*const val REPO_SLUG = "Kaos599\/Maglev"/.test(pick) && /RELEASES_BASE = "https:\/\/github\.com\/\$REPO_SLUG\/releases"/.test(pick));
+check('fork: REPO_SLUG/REPO_ID are empty so self-update is disabled', /const val REPO_ID = 0L/.test(pick) && /const val REPO_SLUG = ""/.test(pick) && /RELEASES_BASE = "https:\/\/github\.com\/\$REPO_SLUG\/releases"/.test(pick));
 const viaGithub = body(pick, /private fun checkViaGithub\(/);
 const fbManifest = body(pick, /private fun fallbackManifest\(/);
 check('the fallback reads releases/latest/download for the manifest and its signature, never api.github.com', /latest\/download\/\$\{UpdateManifest\.FILE\}/.test(fbManifest) && /latest\/download\/\$\{UpdateManifest\.SIG_FILE\}/.test(fbManifest) && !/api\.github\.com/.test(viaGithub + fbManifest) && /getSmall\(/.test(fbManifest));

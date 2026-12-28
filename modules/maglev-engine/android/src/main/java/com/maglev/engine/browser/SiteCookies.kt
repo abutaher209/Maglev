@@ -47,7 +47,7 @@ internal class SiteCookies(
     /** Whether the page at [url] itself may use other sites' cookies, whatever the tab is on its way to. Any thread. */
     fun lets(url: String?): Boolean = !blockAll || allowed(HttpsFirst.hostOf(url))
 
-    /** A navigation Maglev approved is about to start. */
+    /** A navigation One Downloader approved is about to start. */
     fun begin(url: String?) {
         lastAddress = url?.let(FoundClassifier::navigationAddress)
         going = Going(lastAddress, HttpsFirst.hostOf(lastAddress))
@@ -78,7 +78,7 @@ internal class SiteCookies(
     }
 
     /**
-     * Maglev refused the address the server sent the tab on to. WebView reports that end under the refused address, which
+     * One Downloader refused the address the server sent the tab on to. WebView reports that end under the refused address, which
      * [ended] doesn't know. Current WebViews report a page start only for a page that came, so the page shown is still
      * the last one [shows] named. Older ones report it before the server answers: there the page that stayed keeps the
      * rule of the site that was refused, without the ten second limit, until the next navigation.

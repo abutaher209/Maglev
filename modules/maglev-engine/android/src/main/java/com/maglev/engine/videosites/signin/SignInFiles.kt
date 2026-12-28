@@ -66,7 +66,7 @@ object SignInFiles {
         try { Os.chmod(d.path, MODE_DIR) } catch (_: Throwable) { }
     }
 
-    /** Writes [bytes] to a temp name, syncs, then renames, so Android closing Maglev leaves the old file or the new one. */
+    /** Writes [bytes] to a temp name, syncs, then renames, so Android closing One Downloader leaves the old file or the new one. */
     internal fun writeAtomic(target: File, bytes: ByteArray) {
         val tmp = File(target.parentFile, target.name + ".tmp")
         FileOutputStream(tmp).use { out ->

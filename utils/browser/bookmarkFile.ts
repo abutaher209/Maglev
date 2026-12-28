@@ -1,7 +1,7 @@
 /**
  * Bookmarks as a file: reads the Netscape bookmark HTML that Chrome, Firefox, Edge, Brave, Vivaldi, Opera, DuckDuckGo
  * and Safari export, and writes the same format back. Pure functions, no DOM: the file is scanned once, so work stays
- * linear in its size however broken it is. Maglev has one level of folders, so a link keeps the name of its innermost
+ * linear in its size however broken it is. One Downloader has one level of folders, so a link keeps the name of its innermost
  * folder. Links keep file order.
  */
 import { cleanFolderName, folderOf, normalizeUrl, type Bookmark } from './bookmarks.ts';

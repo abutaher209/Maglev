@@ -10,19 +10,19 @@ export const videoSitesCopy = {
   results: {
     blocked: 'Your network settings block this download right now.',
     rolledBack: 'The last recorded check restored the previous video reader. Tap Check now to try again.',
-    unavailable: "The video reader failed its startup check. Go to Android Settings → Apps → Maglev → Storage. If Maglev is on an SD card, tap Change → Internal storage. Leave your download folder as it is. Then try again.",
+    unavailable: "The video reader failed its startup check. Go to Android Settings → Apps → One Downloader → Storage. If One Downloader is on an SD card, tap Change → Internal storage. Leave your download folder as it is. Then try again.",
     slowStart: 'The video reader took too long to start. Tap Check now to try again.',
     waiting: 'The check is taking too long. It may still finish. Tap Check now to check again.',
     /** Under the rolled-back line: which kind of failure it was. The run's own text stays in the debug log. */
     rolledBackError: 'It stopped with an error.',
     rolledBackTimeout: 'It took too long.',
-    failed: (why: string | null) => (why ? `The last check didn't finish: ${why}` : "The last check didn't finish. Maglev tries again later."),
+    failed: (why: string | null) => (why ? `The last check didn't finish: ${why}` : "The last check didn't finish. One Downloader tries again later."),
   },
   notices: {
     updated: (version: string | null) => `Updated the video reader to ${version ?? 'the newest version'}`,
     current: (version: string | null) => `The video reader is up to date${version ? ` (${version})` : ''}`,
     blocked: 'Your network settings block this download right now.',
-    unavailable: "The video reader failed its startup check. Check where Maglev is installed.",
+    unavailable: "The video reader failed its startup check. Check where One Downloader is installed.",
     failed: "Couldn't check the video reader. Try again.",
   },
   /** The add screen, after a read failed on the copy that came with the app. */

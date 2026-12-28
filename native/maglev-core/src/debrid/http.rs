@@ -214,14 +214,14 @@ impl HttpReply {
 }
 
 /// The client every debrid call uses: no redirects (the APIs never redirect), short connect timeout, a plain
-/// `Maglev` user agent. HTTP/1.1 only, as before reqwest's `http2` feature was on for link downloads: this client has
+/// `One Downloader` user agent. HTTP/1.1 only, as before reqwest's `http2` feature was on for link downloads: this client has
 /// no way back when a host refuses HTTP/2 (see `http_dl::client`).
 pub fn build_client() -> Result<reqwest::Client, String> {
     librqbit::maglev_tls::client_builder()
         .http1_only()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(CONNECT_TIMEOUT)
-        .user_agent("Maglev")
+        .user_agent("One Downloader")
         .build()
         .map_err(|e| e.to_string())
 }
@@ -276,12 +276,12 @@ impl Limiter {
         Limiter { windows: windows.to_vec(), stamps: VecDeque::new() }
     }
 
-    /// Maglev's own cap for ordinary TorBox calls: 120 a minute (the service allows 300).
+    /// One Downloader's own cap for ordinary TorBox calls: 120 a minute (the service allows 300).
     pub fn torbox_calls() -> Self {
         Limiter::new(&[(120, 60_000)])
     }
 
-    /// `createtorrent`: 20 a minute. Maglev's cap for uncached adds (40 an hour) is a separate limiter, because a
+    /// `createtorrent`: 20 a minute. One Downloader's cap for uncached adds (40 an hour) is a separate limiter, because a
     /// cached add does not count against the service's hourly limit.
     pub fn torbox_adds() -> Self {
         Limiter::new(&[(20, 60_000)])
@@ -302,7 +302,7 @@ impl Limiter {
         Limiter::new(&[(200, 60_000)])
     }
 
-    /// Offcloud publishes no limit, so Maglev keeps to 10 a second and 60 a minute.
+    /// Offcloud publishes no limit, so One Downloader keeps to 10 a second and 60 a minute.
     pub fn offcloud_calls() -> Self {
         Limiter::new(&[(10, 1_000), (60, 60_000)])
     }

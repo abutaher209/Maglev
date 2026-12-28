@@ -22,7 +22,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * What Maglev keeps about sign-in, in `noBackupFilesDir/signin/`: `sites.json` (the list, the "signed in here" records,
+ * What One Downloader keeps about sign-in, in `noBackupFilesDir/signin/`: `sites.json` (the list, the "signed in here" records,
  * the sites you answered No for, YouTube's stale flag) and the imported cookies file (`cookies.enc`, `cookies.json`).
  * Every mutator runs under [SignInFiles.lock] and does disk work only.
  *
@@ -488,7 +488,7 @@ object SignInStore {
         if (bytes.size > MAX_BYTES) throw SignInException(SignInCodes.FILE_TOO_BIG)
         val parsed = parseNetscape(String(bytes, Charsets.UTF_8), System.currentTimeMillis() / 1000)
         if (parsed.cookies.isEmpty()) throw SignInException(SignInCodes.FILE_EMPTY)
-        // Maglev stores only lines it built itself.
+        // One Downloader stores only lines it built itself.
         val plain = ("# Netscape HTTP Cookie File\n" + parsed.cookies.joinToString("") { SignInCookies.toNetscapeLine(it) + "\n" })
             .toByteArray(Charsets.UTF_8)
         val sites = parsed.cookies.mapNotNull { SignInSites.siteOf(it.domain) }.distinct().sorted()

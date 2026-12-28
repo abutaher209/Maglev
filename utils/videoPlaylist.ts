@@ -227,7 +227,7 @@ export function reselectPost(queue: VideoQueue) {
 }
 
 /**
- * What a queue entry's result says: "Added", "Already in Maglev", the read's error, and so on. [failedByKind] gives a
+ * What a queue entry's result says: "Added", "Already in One Downloader", the read's error, and so on. [failedByKind] gives a
  * batch's words for a link that isn't a video page: its failure carries a download or engine code, or none, and a
  * video read's "Couldn't read this video" would be wrong for a file or a torrent. A video code keeps its own words, and
  * they name the entry's own site.
@@ -320,7 +320,7 @@ export function unreachedCount(q: VideoQueue): number {
   return q.state !== 'done' || q.stoppedWhy === 'account' ? 0 : waitingCount(q);
 }
 
-/** A failure a second read can't fix: the site blocks Maglev's reader, so the entry offers no Try again. */
+/** A failure a second read can't fix: the site blocks One Downloader's reader, so the entry offers no Try again. */
 export function blocksRetry(code: string | null | undefined): boolean {
   return code === 'SITE_BLOCKS_READER';
 }
@@ -353,12 +353,12 @@ export function canTryWithAccount(q: VideoQueue): boolean {
   return !q.listStoppedBy || q.stoppedWhy === 'account';
 }
 
-/** How many entries this queue really added. One that was already in Maglev is counted by `alreadyCount`, not here. */
+/** How many entries this queue really added. One that was already in One Downloader is counted by `alreadyCount`, not here. */
 export function addedCount(entries: QueueEntryLike[]): number {
   return entries.filter((e) => e.result === 'added').length;
 }
 
-/** How many entries were already in Maglev, so the queue left them alone. They are in Transfers, but not added by it. */
+/** How many entries were already in One Downloader, so the queue left them alone. They are in Transfers, but not added by it. */
 export function alreadyCount(entries: QueueEntryLike[]): number {
   return entries.filter((e) => e.result === 'duplicate').length;
 }

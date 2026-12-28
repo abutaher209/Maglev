@@ -3,10 +3,10 @@
 //! with the lyrics tag added or replaced and everything else kept; Kotlin checks the song did not change meanwhile and
 //! renames the copy over it.
 //!
-//! - MP3: the ID3v2.3 tag Maglev writes (`mp3.rs`) is rebuilt with its frames kept in order, any `USLT` dropped and the
+//! - MP3: the ID3v2.3 tag One Downloader writes (`mp3.rs`) is rebuilt with its frames kept in order, any `USLT` dropped and the
 //!   new `USLT` added at the end; the MP3 frames after the tag are copied as they are. A file with no tag gets one that
 //!   holds only the lyrics. Any other ID3 version, or a tag with flags (unsynchronisation, an extended header), is
-//!   refused: Maglev never writes one, so it is not Maglev's file.
+//!   refused: One Downloader never writes one, so it is not One Downloader's file.
 //! - Opus: the `OpusTags` packet (RFC 7845 section 5.2) is rebuilt with its vendor, its comments and anything after them
 //!   kept, any `LYRICS=` comment dropped and the new one added, and laid out on fresh pages after the `OpusHead` page.
 //!   The audio pages after it are copied byte for byte when the tags take as many pages as before; otherwise each gets
@@ -31,7 +31,7 @@ const MAX_TAG_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LyricsTagError {
-    /// Not a file this module adds lyrics to: another format, a tag layout Maglev never writes, or a broken file.
+    /// Not a file this module adds lyrics to: another format, a tag layout One Downloader never writes, or a broken file.
     Unsupported,
     /// The lyrics are empty or longer than [`MAX_LYRICS_BYTES`].
     BadLyrics,

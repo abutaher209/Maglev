@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
  */
 internal fun ModuleDefinitionBuilder.selfUpdatingFunctions(context: () -> Context?) {
 
-    // The daily background filter list job: on or off. The job runs with Maglev closed and reads which lists are on
+    // The daily background filter list job: on or off. The job runs with One Downloader closed and reads which lists are on
     // from FilterStore, which filtersConfigure keeps.
     AsyncFunction("listsConfigure") { enabled: Boolean ->
         context()?.let { ListsUpdater.apply(it, enabled) }

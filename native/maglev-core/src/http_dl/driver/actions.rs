@@ -275,7 +275,7 @@ impl Downloads {
             }
             match r.state {
                 // Nothing runs while it waits for its link, so the pause is a saved mark (`resume_paused`): the link it
-                // takes next leaves it paused, as for one you paused before a restart. Pause all and Stop Maglev reach the
+                // takes next leaves it paused, as for one you paused before a restart. Pause all and Stop One Downloader reach the
                 // rows waiting for their link this way, whose page the app reads again as soon as it opens.
                 State::NeedsLink => {
                     marked |= !std::mem::replace(&mut r.resume_paused, true);
@@ -305,8 +305,8 @@ impl Downloads {
         Event::UserPause
     }
 
-    /// You started it, so a later start of Maglev must not mark it Not started again. The save that follows the start
-    /// writes this too. Android closing Maglev before that save also undoes the start, and then the mark is right.
+    /// You started it, so a later start of One Downloader must not mark it Not started again. The save that follows the start
+    /// writes this too. Android closing One Downloader before that save also undoes the start, and then the mark is right.
     pub(super) fn started_by_hand(&self, id: &str) {
         self.update(id, |r, _| r.queued = false);
     }
@@ -371,7 +371,7 @@ impl Downloads {
     fn resume_target(self: &Arc<Self>, id: &str) -> Result<ResumeReceipt, EngineError> {
         self.state_of(id).ok_or_else(EngineError::not_found)?;
         self.started_by_hand(id);
-        // A wait for its link that keeps a pause (`resume_paused`, from Pause all, Stop Maglev or a pause before the
+        // A wait for its link that keeps a pause (`resume_paused`, from Pause all, Stop One Downloader or a pause before the
         // restart that lost its link): Resume takes the mark away and saves that, so the link it takes next runs it.
         // Nothing runs before that link. Under the lock `refresh_url` reads the mark in, so a link either finds it or not.
         if self.update(id, |r, _| r.state == State::NeedsLink && std::mem::take(&mut r.resume_paused)) == Some(true) {
@@ -435,7 +435,7 @@ impl Downloads {
         self.retry_as(id, false)
     }
 
-    /// The retry Maglev schedules itself, with nobody tapping. It is the same as `retry` except for a download added
+    /// The retry One Downloader schedules itself, with nobody tapping. It is the same as `retry` except for a download added
     /// to wait for you: without room that one stays paused by you, because no one asked it to start.
     pub fn retry_auto(self: &Arc<Self>, id: &str) -> Result<Admitted, EngineError> {
         self.retry_as(id, true)
@@ -556,7 +556,7 @@ impl Downloads {
         }
     }
 
-    /// Download again: a finished download whose file was deleted outside Maglev. Kotlin looked at the file before
+    /// Download again: a finished download whose file was deleted outside One Downloader. Kotlin looked at the file before
     /// calling (it also checks the copy in a custom folder, which Rust can't see). Every byte the record held belongs
     /// to the deleted file, so the download starts from 0. The name stays: the old file is gone, so the finish takes
     /// the same name, and only a file that came back meanwhile makes it pick a free one.

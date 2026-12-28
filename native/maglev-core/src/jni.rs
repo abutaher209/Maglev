@@ -1899,7 +1899,7 @@ const LYRICS_REFUSED: jint = 4;
 /// Writes a copy of the saved MP3, Opus or M4A at `src` to `dst` (which must not exist) with `lyrics` (plain text) as its
 /// lyrics tag, every other tag and all the sound kept (see `lyrics_tags.rs`): for lyrics found after the file was
 /// written. Returns 0 done; 1 the storage is full and 2 a read or write failed (both worth trying again later); 3 not a
-/// file it can add lyrics to (another format, a tag layout Maglev never writes, a cut-off file); 4 refused for good
+/// file it can add lyrics to (another format, a tag layout One Downloader never writes, a cut-off file); 4 refused for good
 /// (empty or too long lyrics, an argument that doesn't read, a crash). A failed copy is deleted here. Not synced.
 #[no_mangle]
 pub extern "system" fn Java_com_maglev_engine_NativeCore_nativeAddLyrics(

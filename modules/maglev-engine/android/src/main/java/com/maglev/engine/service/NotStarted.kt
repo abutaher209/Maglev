@@ -10,7 +10,7 @@ import com.maglev.engine.util.Json
  * `d:<id>`) in SharedPreferences, put on the list rows as `not_started`.
  *
  * It is set after an add that asked for it, and cleared when the item is started by hand or removed. Android can close
- * Maglev between the add and the save. For a link download the engine saves `queued` with the row, and [repair] puts the
+ * One Downloader between the add and the save. For a link download the engine saves `queued` with the row, and [repair] puts the
  * mark back at the next start. A torrent is an ordinary paused row then, which is safe: nothing starts by itself.
  *
  * Adds, taps and the poll run on different threads, so every read and write of the set holds [lock].
@@ -43,7 +43,7 @@ object NotStarted {
     private fun save(c: Context, next: Set<String>, durable: Boolean = false) {
         keys = next
         val edit = prefs(c).edit().putStringSet(KEY, HashSet(next))
-        // `apply()` writes a moment later, and Android may close Maglev first.
+        // `apply()` writes a moment later, and Android may close One Downloader first.
         if (durable) edit.commit() else edit.apply()
     }
 
@@ -80,7 +80,7 @@ object NotStarted {
 
     /**
      * Once at every start, before anything else reads the list: marks again what was added with Add to queue just before
-     * Android closed Maglev, when the engine had saved the row and the mark was not on disk yet.
+     * Android closed One Downloader, when the engine had saved the row and the mark was not on disk yet.
      */
     fun repair(c: Context, downloads: List<Map<String, Any?>>) {
         synchronized(lock) {
@@ -92,7 +92,7 @@ object NotStarted {
 
     /**
      * [key] is about to be started by hand or removed: the clear is on disk before this returns, so the engine is
-     * asked only after the mark is gone for good. Cleared with `apply()` after Rust's start, Android closing Maglev
+     * asked only after the mark is gone for good. Cleared with `apply()` after Rust's start, Android closing One Downloader
      * in between brought the mark back, and a paused item that had run showed under Not started again. True when it
      * was marked.
      */

@@ -258,7 +258,7 @@ object PhotoReader {
     private val REFUSALS = setOf(401, 403, 429)
 
     /**
-     * A page that wants to see a browser before it shows the post. Maglev never answers one: it only says so, and offers
+     * A page that wants to see a browser before it shows the post. One Downloader never answers one: it only says so, and offers
      * its browser. Reddit sends its page with a plain 200, so the status alone doesn't tell.
      */
     internal fun isCheckPage(html: String): Boolean {

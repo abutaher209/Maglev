@@ -33,7 +33,7 @@ export const SORT_LABELS: Record<SortKey, string> = {
   ratio: 'Ratio',
 };
 
-/** True when files were deleted outside Maglev: the health tag, the pause reason or a counted file says so. */
+/** True when files were deleted outside One Downloader: the health tag, the pause reason or a counted file says so. */
 export function hasMissingFiles(t: { health?: string | null; pausedBy?: string | null; missingFiles?: number }): boolean {
   return t.health === 'files_missing' || t.pausedBy === 'files_missing' || (t.missingFiles ?? 0) > 0;
 }
@@ -71,7 +71,7 @@ export function pauseKey(t: { pausedBy?: string | null; finished?: boolean; heal
 
 /** Done means the files are all here: completed, seeding, finished seeding (`seed_limit`) or seeding that waits for Wi-Fi (`seed_metered`). */
 export function matchesFilter(t: TorrentTelemetry, f: TransferFilter): boolean {
-  // Files deleted outside Maglev: never Done, whatever state or pause reason the engine kept (a seed-limit stop
+  // Files deleted outside One Downloader: never Done, whatever state or pause reason the engine kept (a seed-limit stop
   // stays COMPLETED). It waits under Paused for the fix, and Clear finished never touches it.
   if (hasMissingFiles(t) && (t.state === 'SEEDING' || t.state === 'COMPLETED' || t.state === 'PAUSED')) {
     return f === 'all' || f === 'paused';
@@ -367,7 +367,7 @@ export function torrentStatus(t: StatusRow, etaLabel: string, ctx: BlockContext 
   const total = t.totalSizeBytes > 0 ? formatBytes(t.totalSizeBytes) : '—';
   const right = amountOrSize(t, opts.shortAmount);
   const held = (lead: string, tone: StatusTone) => line(lead, tone, startedPct(t), right.value, right.slot, right.full);
-  // Deleted outside Maglev after the torrent finished: say how many files are gone instead of "Done", whatever the
+  // Deleted outside One Downloader after the torrent finished: say how many files are gone instead of "Done", whatever the
   // pause reason (a seed-limit stop stays COMPLETED, and a seeding row is stopped a tick later).
   if (missingAfterFinish(t)) {
     return line(filesMissingCopy.lead(t.missingFiles ?? 0), 'warning', null, total, 'size');
@@ -422,7 +422,7 @@ export function torrentStatus(t: StatusRow, etaLabel: string, ctx: BlockContext 
       return held(pausedReason(displayHold(t.pausedBy, ctx.blocks), ctx), 'muted');
     case 'COMPLETED':
       return line(
-        t.sortFallback ? sortByTypeCopy.transferRow.savedToRoot(opts.rootName || 'Maglev') : doneLead(t.activeSecs, t.finishedAt),
+        t.sortFallback ? sortByTypeCopy.transferRow.savedToRoot(opts.rootName || 'One Downloader') : doneLead(t.activeSecs, t.finishedAt),
         'accent',
         null,
         total,

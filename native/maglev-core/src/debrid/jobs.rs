@@ -158,10 +158,10 @@ struct Inner {
 const NO_KEY_GRACE_MS: i64 = 20_000;
 /// Removal answers that are not a "no": the copy comes off after this many tries, or the job says it stays.
 const REMOVE_TRIES: u32 = 5;
-/// Pages from something between Maglev and the service before a removal is given up: about two hours of trying.
+/// Pages from something between One Downloader and the service before a removal is given up: about two hours of trying.
 const REMOVE_PAGE_TRIES: u32 = 24;
-/// A job waiting on the service with no progress for this long fails, and a copy Maglev added comes off. A status
-/// word Maglev doesn't know, a magnet nobody shares or a finished torrent the service never lists links for would
+/// A job waiting on the service with no progress for this long fails, and a copy One Downloader added comes off. A status
+/// word One Downloader doesn't know, a magnet nobody shares or a finished torrent the service never lists links for would
 /// otherwise be polled forever. Two days matches how long the closed-app checks keep going without progress.
 const STALL_MS: i64 = 48 * 3600 * 1000;
 /// How long a create with no answer gets before its torrent is looked up by hash. The service may still be making the
@@ -632,7 +632,7 @@ impl DebridJobs {
     pub(super) fn no_key_error(&self, svc: Service) -> EngineError {
         if self.is_checking(svc) {
             let n = svc.display();
-            return EngineError::new(ErrorCode::InvalidState, format!("Maglev is still checking your {n} account. Try again in a moment."));
+            return EngineError::new(ErrorCode::InvalidState, format!("One Downloader is still checking your {n} account. Try again in a moment."));
         }
         sign_in_error(svc)
     }
@@ -651,7 +651,7 @@ impl DebridJobs {
             return Err(sign_in_error(svc));
         }
         if !save_credential() {
-            return Err(EngineError::internal("Maglev couldn't keep the key safe on this phone"));
+            return Err(EngineError::internal("One Downloader couldn't keep the key safe on this phone"));
         }
         self.install(svc, key, true, account_id, Some(plan));
         Ok(())
@@ -837,7 +837,7 @@ impl DebridJobs {
     /// cancelled instead, because the torrent now downloads the same files and the job must not download them twice.
     pub fn hand_to_torrent(&self, id: &str) -> Result<String, EngineError> {
         // The poller leaves the job alone meanwhile (it skips a busy job), so the job cannot start its own downloads
-        // between the add and the step to `cancelling`. When the poller itself hands over (the "Use Maglev" setting),
+        // between the add and the step to `cancelling`. When the poller itself hands over (the "Use One Downloader" setting),
         // the job is already marked busy by it.
         if !self.busy.lock().insert(id.to_string()) {
             return Err(EngineError::new(ErrorCode::InvalidState, "Try again when the transfer stops"));
@@ -1260,7 +1260,7 @@ impl DebridJobs {
     }
 
     /// The service said that it has the torrent, but its list doesn't show it: TorBox holds it back until a slot frees.
-    /// From then on a full account, a used allowance or an answer Maglev doesn't know says nothing new, so the job waits
+    /// From then on a full account, a used allowance or an answer One Downloader doesn't know says nothing new, so the job waits
     /// and looks again. `sent` stays, so the list is read before the next create. A longer `Retry-After` replaces the
     /// wait, and with "already there" it holds the service's other jobs too. False when `e` is no such answer.
     fn waits_in_queue(&self, j: &mut Job, e: &DebridError, now_ms: i64) -> bool {
@@ -1456,7 +1456,7 @@ impl DebridJobs {
                 job.phase = Phase::Downloading;
             }
         }
-        // A removal with nothing Maglev may take off the service needs no key and no connection: the row goes at once.
+        // A removal with nothing One Downloader may take off the service needs no key and no connection: the row goes at once.
         // Neither does one for a restricted source, whose copy stays (see `step_remove`).
         if matches!(job.phase, Phase::Cancelling | Phase::Cleaning) && (restricted || !Self::has_removal_proof(&job)) {
             return self.step_remove(&job, now_ms).await;
@@ -1674,7 +1674,7 @@ impl DebridJobs {
             return;
         }
         // A Free TorBox plan is refused every app call, so nothing is sent for it. The plan is read again first: an
-        // upgrade lifts the gate, and a plan Maglev has not read yet is read before the first add.
+        // upgrade lifts the gate, and a plan One Downloader has not read yet is read before the first add.
         if svc == Service::TorBox && self.plan_of(svc) != Some(Plan::Paid) {
             self.refresh_plan(svc, &tok).await;
             if self.no_apps(svc) {
@@ -1745,7 +1745,7 @@ impl DebridJobs {
         let result = self.client.add(svc, &tok, &source, &job.infohash, only_if_cached, &current, &reserve).await;
         let sent = reserved.load(Ordering::SeqCst);
         match result {
-            // Maglev stopped it: no create left, or the only one that did was refused for its key.
+            // One Downloader stopped it: no create left, or the only one that did was refused for its key.
             Err(e) if e.code == DebridCode::OtherAccount && vetoed.load(Ordering::SeqCst) => {
                 if sent {
                     self.forget_unsent_add(&job.id);
@@ -1753,7 +1753,7 @@ impl DebridJobs {
             }
             Ok(AddOutcome::Added(c)) => {
                 self.ok_call(&job.id, &tok);
-                // Premiumize's answer never says whether the transfer is new, so Maglev doesn't take it off again.
+                // Premiumize's answer never says whether the transfer is new, so One Downloader doesn't take it off again.
                 self.on_added(&job.id, c, svc != Service::Premiumize, creator, &tok);
             }
             Ok(AddOutcome::Existing(c)) => {
@@ -1890,7 +1890,7 @@ impl DebridJobs {
                     }
                 });
             }
-            // Real-Debrid waits for a file choice. Maglev picks every file of a copy it added; a copy the user already
+            // Real-Debrid waits for a file choice. One Downloader picks every file of a copy it added; a copy the user already
             // had is theirs, so the job waits and says where to pick.
             Ok(Status::NeedsSelection { name, size }) if job.added_by_maglev => {
                 self.ok_call(&job.id, &tok);
@@ -1939,7 +1939,7 @@ impl DebridJobs {
     }
 
     /// The no-progress cap for a job that waits on the service. The first look starts the clock; after `STALL_MS`
-    /// with no progress the job fails, and a copy Maglev added is taken off first (one try: if it stays, the job
+    /// with no progress the job fails, and a copy One Downloader added is taken off first (one try: if it stays, the job
     /// says so). True when the job gave up.
     async fn gave_up_waiting(&self, job: &Job, tok: &Token, copy_id: &str, now: i64) -> bool {
         if job.waiting_since_ms == 0 {
@@ -2386,7 +2386,7 @@ impl DebridJobs {
             && Self::job_owner(live) == Some(owner)
     }
 
-    /// RemoveCopy. A copy Maglev did not add stays. Without a usable key nothing is sent.
+    /// RemoveCopy. A copy One Downloader did not add stays. Without a usable key nothing is sent.
     async fn step_remove(&self, job: &Job, now: i64) {
         if job.phase == Phase::Cancelling {
             for c in &job.children {
@@ -3043,7 +3043,7 @@ mod tests {
                 j.service_id = Some("t".into());
                 j.account_id = None;
                 j.premiumize_account = Some("101".into());
-                j.folder = "/storage/emulated/0/Download/Maglev".into();
+                j.folder = "/storage/emulated/0/Download/One Downloader".into();
             });
             let resumed = rig_in(r.dir, Settings::default());
             resumed.jobs.restore_account(Service::Premiumize, KEY, "101").unwrap();
@@ -3417,7 +3417,7 @@ mod tests {
         // Exercise cleanup of an already persisted, independently confirmed receipt.
         r.jobs.with(&id, |j, _| {
             j.added_by_maglev = true;
-            j.folder = "/storage/emulated/0/Download/Maglev".into();
+            j.folder = "/storage/emulated/0/Download/One Downloader".into();
             j.phase = phase;
             j.waiting_since_ms = 1;
         });
@@ -4809,7 +4809,7 @@ mod tests {
             ("/storage/emulated/0/Android/data/app/files/Download/Staging/.picked/a", false),
             ("/data/user/0/app/files/Staging", false),
             ("", false),
-            ("/storage/emulated/0/Download/Maglev", true),
+            ("/storage/emulated/0/Download/One Downloader", true),
         ] {
             for phase in [Phase::Downloading, Phase::Cleaning] {
                 let r = rig("pm-delivery");
@@ -5438,7 +5438,7 @@ mod tests {
         assert_eq!((r.net.count("realdebrid.add_magnet"), r.net.count("realdebrid.delete")), (1, 0));
     }
 
-    // A torrent the user already had on Real-Debrid, waiting for a file pick: theirs to pick, so Maglev doesn't.
+    // A torrent the user already had on Real-Debrid, waiting for a file pick: theirs to pick, so One Downloader doesn't.
     #[tokio::test]
     async fn realdebrid_never_picks_the_files_of_the_users_own_copy() {
         let r = rig("rd-theirs");
@@ -5477,7 +5477,7 @@ mod tests {
     }
 
     // A job the service never finishes (here a status word nobody knows) fails after two days without progress, and
-    // the copy Maglev added comes off.
+    // the copy One Downloader added comes off.
     #[tokio::test]
     async fn a_job_with_no_progress_for_two_days_fails_and_removes_its_copy() {
         for confirmed in [false, true] {
@@ -5561,7 +5561,7 @@ mod tests {
         assert_eq!(r.net.count("alldebrid.magnet_delete"), 1);
     }
 
-    // The same on Offcloud. "Fetch it on Offcloud" then sends it again, and that copy is Maglev's too.
+    // The same on Offcloud. "Fetch it on Offcloud" then sends it again, and that copy is One Downloader's too.
     #[tokio::test]
     async fn offcloud_look_only_copy_is_deleted_before_asking() {
         let r = rig("oc-ask");
@@ -6328,7 +6328,7 @@ mod tests {
         assert!(!only_job(&r).still_on_service);
     }
 
-    // A copy added only to look is still on the account when Maglev closes. The saved sign-in is enough to remove it.
+    // A copy added only to look is still on the account when One Downloader closes. The saved sign-in is enough to remove it.
     #[tokio::test]
     async fn a_look_only_copy_comes_off_after_a_restart_without_a_new_sign_in() {
         let old = saved_restore_job("drop-restart", Some("u1"), Phase::Dropping);
@@ -6995,7 +6995,7 @@ mod tests {
         assert_eq!(child_folder(&j, r"Show\B\clip.mkv"), PathBuf::from("/d/Show/B"));
     }
 
-    // H1: a copy the user already had is still not Maglev's after "Sign in again" sends the job back to look it up.
+    // H1: a copy the user already had is still not One Downloader's after "Sign in again" sends the job back to look it up.
     #[tokio::test]
     async fn a_copy_the_user_had_survives_a_sign_in_round_trip() {
         let r = rig("h1-roundtrip");
@@ -7112,7 +7112,7 @@ mod tests {
         assert_eq!((j.phase, j.sent), (Phase::Limit, false));
     }
 
-    // A code Maglev doesn't know proves nothing, so the copy is looked up. A service that says it each time is not asked
+    // A code One Downloader doesn't know proves nothing, so the copy is looked up. A service that says it each time is not asked
     // once a minute for good, also not after a restart.
     #[tokio::test]
     async fn a_create_refused_with_an_unknown_code_ends_after_three_tries() {
@@ -7140,7 +7140,7 @@ mod tests {
     }
 
     // The service has the torrent, but its list doesn't show it yet: TorBox holds it back until a slot frees, and
-    // Real-Debrid's older copies are past the pages Maglev reads. No number of such answers ends the job.
+    // Real-Debrid's older copies are past the pages One Downloader reads. No number of such answers ends the job.
     #[tokio::test]
     async fn a_torrent_the_service_already_has_is_never_given_up() {
         let queued = r#"{"success":true,"detail":"Queued","data":{"queued_id":7}}"#;
@@ -7182,7 +7182,7 @@ mod tests {
         assert_eq!(r.net.count("realdebrid.add_magnet"), 4);
     }
 
-    // A slot can take days to free. The creates thin out to one in 15 minutes, the row says when Maglev looks, and the
+    // A slot can take days to free. The creates thin out to one in 15 minutes, the row says when One Downloader looks, and the
     // other torrents on TorBox don't wait.
     #[tokio::test]
     async fn a_queued_torrent_is_asked_about_at_a_growing_wait() {
@@ -7277,7 +7277,7 @@ mod tests {
         let j = r.jobs.get(&known).unwrap();
         assert_eq!((r.net.count("torbox.createtorrent"), r.net.count("torbox.mylist")), (0, 2), "{:?}", r.net.log.lock());
         assert_eq!((j.phase, j.there_answers), (Phase::Adding, 5));
-        // The row still says when Maglev looks.
+        // The row still says when One Downloader looks.
         assert!(j.retry_at_ms > Some(3_400_000));
         assert_eq!(r.jobs.snapshots(3_400_000)[0]["add_check_at_ms"], json!(j.retry_at_ms));
 
@@ -7381,8 +7381,8 @@ mod tests {
         }
     }
 
-    // A copy past the pages Maglev reads, or listed without its hash, is still there: no second one, and it stays
-    // Maglev's to remove.
+    // A copy past the pages One Downloader reads, or listed without its hash, is still there: no second one, and it stays
+    // One Downloader's to remove.
     #[tokio::test]
     async fn try_again_asks_about_the_copy_it_knows_before_it_looks_by_hash() {
         let failed = |svc: Service| {
@@ -8054,7 +8054,7 @@ mod tests {
         let known = "0123456789abcdef0123456789abcdef01234567";
         let e = crate::debrid::host::refuse_if_in_maglev(MAGNET, |id| id == known).unwrap_err();
         assert_eq!(e.code, ErrorCode::Duplicate);
-        assert_eq!(e.message, "This torrent is already in Maglev.");
+        assert_eq!(e.message, "This torrent is already in One Downloader.");
         assert!(crate::debrid::host::refuse_if_in_maglev(MAGNET, |_| false).is_ok());
     }
 
@@ -8223,7 +8223,7 @@ mod tests {
                 r.jobs.with(&id, |j, _| { j.phase = Phase::Adding; j.looked_up = true; });
                 assert!(r.jobs.begin_add(&id, &tok, 1_060_000).is_some());
                 let r = if case == "restart" {
-                    // Android closed Maglev with the create on its way.
+                    // Android closed One Downloader with the create on its way.
                     let cold = rig_in(r.dir, Settings::default());
                     cold.jobs.restore_account(svc, KEY, "owner").unwrap();
                     cold
@@ -8350,7 +8350,7 @@ mod tests {
         r.jobs.tick(1_000_000).await;
         assert_eq!(*seen.lock(), vec![(Value::Null, json!(false)), (Value::Null, json!(true))]);
         let row = r.jobs.snapshots(1_010_000).remove(0);
-        let at = row["add_check_at_ms"].as_i64().expect("the row must say when Maglev checks");
+        let at = row["add_check_at_ms"].as_i64().expect("the row must say when One Downloader checks");
         assert!((1_060_000..1_070_000).contains(&at), "{at}");
         assert_eq!(r.jobs.snapshots(1_100_000)[0]["add_check_at_ms"], Value::Null);
     }

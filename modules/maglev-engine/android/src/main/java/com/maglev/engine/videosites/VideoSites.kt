@@ -29,7 +29,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Video sites. yt-dlp, through youtubedl-android, only finds the file addresses of a video page. Maglev's own
+ * Video sites. yt-dlp, through youtubedl-android, only finds the file addresses of a video page. One Downloader's own
  * downloader fetches them. The library is initialised on the first resolve, never on the main thread (the caller runs
  * [resolve] on an IO thread).
  *
@@ -212,7 +212,7 @@ object VideoSites {
     /** A read failed while the library's built-in copy still runs: the sites refuse that copy. The screen offers Update now. */
     const val OUTDATED = "VIDEO_SITES_OUTDATED"
     private const val OUTDATED_MESSAGE =
-        "Video support still runs the version that came with the app, and sites refuse it. Maglev gets the new one by itself on Wi-Fi, or tap Update now."
+        "Video support still runs the version that came with the app, and sites refuse it. One Downloader gets the new one by itself on Wi-Fi, or tap Update now."
     /**
      * A YouTube read failed while the JavaScript engine (`libqjs.so`, [JsEngine]) doesn't run on this phone. A newer yt-dlp
      * can't fix that, so it is never reported as [OUTDATED].
@@ -222,13 +222,13 @@ object VideoSites {
     const val READER_FAILED = "SITE_READER_FAILED"
     /**
      * The site answered with a check page meant to keep programs out (Bandcamp's "Client Challenge", a Cloudflare
-     * anti-bot page), and yt-dlp could only get past it by posing as a desktop browser, which Maglev's yt-dlp can't do.
+     * anti-bot page), and yt-dlp could only get past it by posing as a desktop browser, which One Downloader's yt-dlp can't do.
      * A second read gets the same page and a newer yt-dlp doesn't change that, so it is never [FAILED] or [OUTDATED].
      */
     const val BLOCKS_READER = "SITE_BLOCKS_READER"
-    private const val BLOCKS_READER_MESSAGE = "This site isn't letting Maglev read this page right now. Open it in Maglev's browser instead."
-    private const val READER_FAILED_MESSAGE = "The video reader couldn't start. In Android Settings, open Apps → Maglev → Storage. If Maglev is on an SD card, move the app to internal storage. Leave your download folder as it is. Then try again."
-    private const val JS_ENGINE_FAILED_MESSAGE = "The YouTube helper failed its check. If Maglev is on an SD card, move the app to internal storage and try again. Leave your download folder as it is."
+    private const val BLOCKS_READER_MESSAGE = "This site isn't letting One Downloader read this page right now. Open it in One Downloader's browser instead."
+    private const val READER_FAILED_MESSAGE = "The video reader couldn't start. In Android Settings, open Apps → One Downloader → Storage. If One Downloader is on an SD card, move the app to internal storage. Leave your download folder as it is. Then try again."
+    private const val JS_ENGINE_FAILED_MESSAGE = "The YouTube helper failed its check. If One Downloader is on an SD card, move the app to internal storage and try again. Leave your download folder as it is."
 
     @Volatile
     private var ready = false
@@ -310,7 +310,7 @@ object VideoSites {
 
     /**
      * True while the yt-dlp that runs is not one this app checked and saw run: a fresh install still on the library's
-     * built-in copy (a year behind the sites), or a copy left by an older Maglev. [VideoSitesUpdater] then asks for one
+     * built-in copy (a year behind the sites), or a copy left by an older One Downloader. [VideoSitesUpdater] then asks for one
      * update soon instead of waiting for the daily one.
      */
     fun needsUpdateSoon(context: Context): Boolean = try {
@@ -753,7 +753,7 @@ object VideoSites {
     const val LAN_ADDRESS = "LAN_ADDRESS"
     /** Older queued failures still carry this code. New reads report the specific failure. */
     const val SNAPCHAT_DOWN = "SITE_SNAPCHAT_DOWN"
-    private const val SNAPCHAT_DOWN_MESSAGE = "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later."
+    private const val SNAPCHAT_DOWN_MESSAGE = "Snapchat isn't working right now. One Downloader updates its video reader on its own, so try again later."
     /** A Snapchat story, profile or Discover page: no reader saves these. */
     const val SNAPCHAT_STORY = "SITE_SNAPCHAT_STORY"
     private const val SNAPCHAT_STORY_MESSAGE = "Snapchat stories and profiles can't be saved."
@@ -812,9 +812,9 @@ object VideoSites {
             null
         }
         if (host.isNullOrBlank()) throw VideoSitesException(FAILED, "Couldn't read this video. Try again.")
-        // The same guard the browser uses for a typed address: a page must not make Maglev read a phone on the network.
+        // The same guard the browser uses for a typed address: a page must not make One Downloader read a phone on the network.
         if (com.maglev.engine.browser.LocalHost.isLanHost(host)) {
-            throw VideoSitesException(LAN_ADDRESS, "Maglev doesn't read media from addresses on your own network.")
+            throw VideoSitesException(LAN_ADDRESS, "One Downloader doesn't read media from addresses on your own network.")
         }
         // A VK video opened over a feed (`?z=video-1_2`) is not a page yt-dlp can read: it reads the video's own page.
         // A pin on a country site, or with words in its link, is read at its plain address.
@@ -1367,7 +1367,7 @@ object VideoSites {
             }
         } catch (e: YtDlpInstall.RestorePending) {
             if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
-            throw VideoSitesException(RESTORE_PENDING, "Restart Maglev to restore the previous video reader. Then open the link again.")
+            throw VideoSitesException(RESTORE_PENDING, "Restart One Downloader to restore the previous video reader. Then open the link again.")
         } catch (e: YoutubeDL.CanceledException) {
             throw VideoSitesException(CANCELLED, "Stopped.")
         } catch (t: Throwable) {
@@ -1402,7 +1402,7 @@ object VideoSites {
 
     /**
      * The `--extractor-args` value for a read of [url], or null. With a working JavaScript engine ([engine]) yt-dlp's
-     * default YouTube clients include `tv_samsung`, which makes a read about three times slower and adds nothing Maglev
+     * default YouTube clients include `tv_samsung`, which makes a read about three times slower and adds nothing One Downloader
      * uses: only the muxed 360p format 18 (the same 360p comes as separate picture and sound), 5.1 sound (the sound list
      * prefers stereo) and dubbed kids audio. A read without your account leaves that client out. A signed-in read keeps
      * yt-dlp's full default, because the account's own formats come through those clients, and so does any read without
@@ -1482,7 +1482,7 @@ object VideoSites {
      */
     internal fun refusedPhotos(site: String, e: VideoSitesException, signedIn: Boolean): VideoSitesException = when {
         site == "X" && e.code in setOf(NO_VIDEO, NOT_SUPPORTED, "SITE_NO_FORMAT") ->
-            VideoSitesException(PHOTOS_REFUSED, "There's no video in this post. If it has photos, X doesn't let Maglev read them. Open it in Maglev's browser to see them.", "x.com")
+            VideoSitesException(PHOTOS_REFUSED, "There's no video in this post. If it has photos, X doesn't let One Downloader read them. Open it in One Downloader's browser to see them.", "x.com")
         site == "Tumblr" && e.code in setOf(NO_VIDEO, NOT_SUPPORTED, FAILED, "SITE_NO_FORMAT") ->
             if (signedIn) VideoSitesException(BLOCKS_READER, BLOCKS_READER_MESSAGE)
             else VideoSitesException(MAY_NEED_LOGIN, MAY_NEED_LOGIN_MESSAGE, "tumblr.com")
@@ -1522,7 +1522,7 @@ object VideoSites {
         if (VideoHosts.isPinterest(read.url) && boardTooLarge(raw)) {
             throw VideoSitesException(FAILED, "This board has more than $MAX_IMAGES items. Open a smaller board or a pin.")
         }
-        // An Instagram link with `img_index` (a carousel item Maglev saved by its place) reads the video at that place.
+        // An Instagram link with `img_index` (a carousel item One Downloader saved by its place) reads the video at that place.
         val position = if (keepsPhotos(read.url)) VideoHosts.photoPosition(read.url) else null
         // A queue entry asked for one video; if that one is gone on this read, saving the first video under its name is wrong.
         // Only a queue read is that strict: a link someone pasted with a place that holds a photo still opens the post's choices.
@@ -1533,7 +1533,7 @@ object VideoSites {
         ReadTiming.mark(id, host, "trim", trimBegan)
         // A post with neither a video nor a photo: what yt-dlp would have said without --ignore-no-formats-error.
         if ((trimmed.optJSONArray("formats")?.length() ?: 0) == 0 && !trimmed.has("images") && keepsPhotos(read.url)) {
-            throw VideoSitesException(NO_VIDEO, "Maglev couldn't find any photos or videos to save. Open the post in Maglev's browser.")
+            throw VideoSitesException(NO_VIDEO, "One Downloader couldn't find any photos or videos to save. Open the post in One Downloader's browser.")
         }
         checkReadable(trimmed)?.let { throw it }
         // yt-dlp gives only the cover of a pin with several pictures. The answer's own page is asked, so a pin.it link works too.
@@ -1542,7 +1542,7 @@ object VideoSites {
             if (read.killing) throw VideoSitesException(CANCELLED, "Stopped.")
         }
         // Says the answer came from a read with your account, so nothing from it goes to a lyrics service. Only ever
-        // set here, by Maglev: yt-dlp has no such key.
+        // set here, by One Downloader: yt-dlp has no such key.
         if (acct != null) trimmed.put(READ_WITH_ACCOUNT, true)
         // Some sites (TikTok) only serve a link with the cookies its page set: the downloader gets them from here. Only a
         // read that is answered takes one of the kept reads, so failed reads never push out a good read's cookies.
@@ -1870,7 +1870,7 @@ object VideoSites {
      * yt-dlp line); its `WARNING:` lines only say whether YouTube rotated the account cookies. [use] is null for a read
      * without your account; [linkSite] is the link's site, the answer for a sign-in error whose extractor isn't known, and
      * [link] the link itself, which tells its own refusal from that of a page it leads to. [mediaSite] is true when the link
-     * is on Maglev's list of media sites.
+     * is on One Downloader's list of media sites.
      *
      * Unavailable is checked before the bare login words ("private video" is not a sign-in), but after yt-dlp's own
      * `--cookies` hint, so a private video offers your sign-in.
@@ -1889,7 +1889,7 @@ object VideoSites {
             val site = extractorSite(listOf(asking)) ?: extractorSite(errors) ?: linkSite
             if (use == null) {
                 return VideoSitesException(
-                    NEEDS_LOGIN, "This site only shows the video to signed-in people. Open it in Maglev's browser, sign in and play it.",
+                    NEEDS_LOGIN, "This site only shows the video to signed-in people. Open it in One Downloader's browser, sign in and play it.",
                     site,
                 )
             }
@@ -1903,9 +1903,9 @@ object VideoSites {
         }
         return when {
             m.contains("unsupported url") ->
-                failed(NOT_SUPPORTED, "No media Maglev can save here. Open it in Maglev's browser to look there.")
-            NO_VIDEO_HINTS.any { m.contains(it) } -> failed(NO_VIDEO, "There's no media Maglev can save here. Open it in Maglev's browser to see it.")
-            DRM_HINTS.any { m.contains(it) } -> failed(PROTECTED, "The site locks this video, so Maglev can't save it.")
+                failed(NOT_SUPPORTED, "No media One Downloader can save here. Open it in One Downloader's browser to look there.")
+            NO_VIDEO_HINTS.any { m.contains(it) } -> failed(NO_VIDEO, "There's no media One Downloader can save here. Open it in One Downloader's browser to see it.")
+            DRM_HINTS.any { m.contains(it) } -> failed(PROTECTED, "The site locks this video, so One Downloader can't save it.")
             m.contains("rate-limited by youtube") ->
                 VideoSitesException(RATE_LIMITED, "YouTube is limiting this connection or account for up to an hour.", SignInSites.YOUTUBE, null, stale)
             // The site is limiting this phone or account, which signing in doesn't change. Any page can answer "too many
@@ -2029,7 +2029,7 @@ object VideoSites {
     }
 
     /**
-     * A read that answered but holds nothing Maglev can save: a live or upcoming stream, a video locked on every format,
+     * A read that answered but holds nothing One Downloader can save: a live or upcoming stream, a video locked on every format,
      * or one sent only in small pieces (HLS or DASH) that the stream path can't save. Null when it has a plain file or a
      * stream it can save, or no formats at all (the
      * screen then says what it says for no video). Pure: works on the trimmed JSON.
@@ -2038,7 +2038,7 @@ object VideoSites {
         val liveStatus = trimmed.optString("live_status", "")
         if (liveStatus == "is_upcoming") return VideoSitesException(UPCOMING, "Try again once it's out.")
         if (trimmed.optBoolean("is_live", false) || liveStatus == "is_live") {
-            return VideoSitesException(LIVE, "Maglev can save it once the stream has ended.")
+            return VideoSitesException(LIVE, "One Downloader can save it once the stream has ended.")
         }
         val formats = trimmed.optJSONArray("formats") ?: return null
         if (formats.length() == 0) return null
@@ -2056,12 +2056,12 @@ object VideoSites {
                 if (VideoSiteInfo.streamSavable(f)) savable++
             }
         }
-        if (locked == formats.length()) return VideoSitesException(PROTECTED, "The site locks this video, so Maglev can't save it.")
-        // Pieces Maglev can save through the stream path are a readable page (SoundCloud); only the rest is stream-only.
+        if (locked == formats.length()) return VideoSitesException(PROTECTED, "The site locks this video, so One Downloader can't save it.")
+        // Pieces One Downloader can save through the stream path are a readable page (SoundCloud); only the rest is stream-only.
         if (plain == 0 && pieces > 0 && savable == 0) {
             return VideoSitesException(
                 STREAM_ONLY,
-                "This site sends the video in small pieces. Open it in Maglev's browser, play it, then tap the video in Found.",
+                "This site sends the video in small pieces. Open it in One Downloader's browser, play it, then tap the video in Found.",
             )
         }
         return null
@@ -2433,7 +2433,7 @@ object VideoSites {
                         if (first == 1 && out.getJSONArray("entries").length() == 0) {
                             // Songs were there but came without an address: "private or removed" would be untrue.
                             if (out.getInt("no_link") > 0) {
-                                throw VideoSitesException(NOT_SUPPORTED, "No media Maglev can save here. Open it in Maglev's browser to look there.")
+                                throw VideoSitesException(NOT_SUPPORTED, "No media One Downloader can save here. Open it in One Downloader's browser to look there.")
                             }
                             throw VideoSitesException(PLAYLIST_EMPTY, "It's empty, or every video in it is private or removed.")
                         }

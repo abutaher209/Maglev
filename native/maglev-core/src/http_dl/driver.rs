@@ -62,7 +62,7 @@ use crate::types::StatsTag;
 /// How many link downloads transfer at once until the engine passes `max_active_downloads` (0 = no limit).
 /// Torrents have their own plan (`scheduler.rs`).
 pub const DEFAULT_MAX_ACTIVE_DOWNLOADS: u32 = 3;
-/// `nativeSetTargetFree`: a folder's own free space is all a resume counts. Maglev isn't staging, or it stages into a
+/// `nativeSetTargetFree`: a folder's own free space is all a resume counts. One Downloader isn't staging, or it stages into a
 /// SAF tree whose free space can't be read, where the storage guard counts the folder's own free space too.
 pub const TARGET_NOT_STAGING: i64 = -1;
 /// The engine doesn't know how full the target is: the value a new engine starts with, until Kotlin's first figure, and
@@ -77,7 +77,7 @@ const SHUTDOWN_SYNC_WAIT: Duration = Duration::from_secs(5);
 /// How long a look for the same file waits for a download that has just stopped to save where it stopped.
 const LOOKUP_SYNC_WAIT: Duration = Duration::from_secs(2);
 const REPORT_EVERY: Duration = Duration::from_millis(250);
-const USER_AGENT_DEFAULT: &str = "Maglev";
+const USER_AGENT_DEFAULT: &str = "One Downloader";
 const WHOLE_FILE_NOTICE: &str = "Server sent the whole file again; starting over.";
 const NO_RESUME_NOTICE: &str = "This server can't resume. Starting over.";
 /// Governance tag Kotlin sends while the phone has no validated network. It pauses URL downloads only.
@@ -88,7 +88,7 @@ const BLOCKED_MSG: &str = "Blocked by your Wi-Fi-only or VPN setting.";
 const AUTH_AGAIN_COPY: &str = "Sign in again: paste the link again.";
 const REFUSED_COPY: &str = "The site refused this link. Open its page again, then retry.";
 const REFUSED_PROBE_COPY: &str =
-    "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link.";
+    "The site refused this link. Open the page in One Downloader's browser and start the download from there, or paste a fresh link.";
 const EXPIRED_COPY: &str = "This link has expired. Paste a new one.";
 /// A link whose only secret was its query (`keep_link`) came back from a restart without it: the phone's store had no
 /// whole link for it, couldn't open it (its Keystore key is gone), or held one for another path. Nobody has to sign in.
@@ -97,7 +97,7 @@ const NOT_KEPT_COPY: &str = "Paste the link again to continue.";
 /// offers Update, or Paste new link once an unlisted page gave none, so the words name no button.
 const READ_EXPIRED_COPY: &str = "This link expired. It needs a fresh one to continue.";
 const STALLED_COPY: &str = "The server stopped sending data. Try again later.";
-const LOCAL_REDIRECT_COPY: &str = "A redirect tried to send Maglev to a device on your network, so it stopped.";
+const LOCAL_REDIRECT_COPY: &str = "A redirect tried to send One Downloader to a device on your network, so it stopped.";
 const LAN_ADDRESS_COPY: &str = "This address points to a device on your network.";
 
 /// HLS and DASH downloads: probe, transfer, join and refresh live in this child module.
@@ -376,7 +376,7 @@ fn account_settle(rec: &mut DlRecord, live: &mut Live, now: i64) {
 /// `scheme://host[:port]/path` with no user name, password, query or fragment. Safe to show and to log. A share link
 /// whose file is named in its query (`drive.google.com/uc?id=`, MediaFire's `/?KEY`) keeps that part
 /// (`share_link::file_id_query`, as the resume file does): without it two files there would look like one download, and
-/// the share card would call a new file "Already in Maglev".
+/// the share card would call a new file "Already in One Downloader".
 pub fn display_url(url: &str) -> String {
     match reqwest::Url::parse(url) {
         Ok(u) => {
@@ -651,10 +651,10 @@ fn error_message(e: DlError, status: Option<u16>) -> String {
         DlError::ChangedWhileDownloading => "The file changed on the server while downloading.".to_string(),
         DlError::NotAFile => "This link opens a web page, not a file.".to_string(),
         DlError::ChecksumMismatch => "File doesn't match the checksum.".to_string(),
-        DlError::Permission => "Maglev can't write to that folder.".to_string(),
+        DlError::Permission => "One Downloader can't write to that folder.".to_string(),
         DlError::LocalRedirect => LOCAL_REDIRECT_COPY.to_string(),
         DlError::LanAddress => LAN_ADDRESS_COPY.to_string(),
-        DlError::StorageUnavailable => "Maglev couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.".to_string(),
+        DlError::StorageUnavailable => "One Downloader couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.".to_string(),
         DlError::FileTooLarge => {
             "This file is bigger than the card's format allows (4 GB). Use phone storage.".to_string()
         }
@@ -2321,7 +2321,7 @@ fn probe_error(f: ProbeFail) -> EngineError {
 }
 
 /// Reads a share link to its file's own address (`share_link::resolve`), with the link's user agent and the cookies it
-/// came with (a download started in Maglev's browser carries the page's sign-in, which a file shared only with that
+/// came with (a download started in One Downloader's browser carries the page's sign-in, which a file shared only with that
 /// account needs). The probe, Change link and the transfer all come here, so each request for bytes starts from a
 /// fresh read.
 async fn read_share(client: &Client, link: &share_link::ShareLink, typed: &str, hdrs: &LinkHeaders) -> Result<Resolved, ProbeFail> {

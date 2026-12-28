@@ -24,7 +24,7 @@ pub enum DebridCode {
     Limit,
     /// The download allowance is used.
     Quota,
-    /// The service is down, busy, rate limiting, or Maglev could not reach it. Retried by itself.
+    /// The service is down, busy, rate limiting, or One Downloader could not reach it. Retried by itself.
     Unavailable,
     /// The service gave up on the torrent.
     Failed,
@@ -36,7 +36,7 @@ pub enum DebridCode {
     OtherAccount,
     /// The job was saved without the account it was sent with, so nothing shows that it was this one.
     AccountUnknown,
-    /// The service answered in a way Maglev does not understand.
+    /// The service answered in a way One Downloader does not understand.
     Unknown,
     /// The magnet or torrent is not valid. Sent as the existing `INVALID_SOURCE` code.
     InvalidSource,
@@ -92,8 +92,8 @@ impl DebridCode {
             DebridCode::NetworkRefused => format!("{n} doesn't allow this network"),
             DebridCode::Gone => format!("This torrent is no longer on {n}"),
             DebridCode::OtherAccount => format!("This was sent with another {n} account"),
-            DebridCode::AccountUnknown => format!("Maglev can't tell which {n} account this was sent with"),
-            DebridCode::Unknown => format!("{n} answered in a way Maglev doesn't understand"),
+            DebridCode::AccountUnknown => format!("One Downloader can't tell which {n} account this was sent with"),
+            DebridCode::Unknown => format!("{n} answered in a way One Downloader doesn't understand"),
             DebridCode::InvalidSource => "This magnet link isn't valid".to_string(),
             DebridCode::AlreadyOnService => format!("This torrent is already on {n}"),
             DebridCode::NotCached => format!("{n} doesn't have this yet"),
@@ -146,14 +146,14 @@ impl DebridError {
         DebridError::new(service, DebridCode::Unavailable, None, None)
     }
 
-    /// The answer came from something between Maglev and the service (a firewall's page, a network's own sign-in page),
+    /// The answer came from something between One Downloader and the service (a firewall's page, a network's own sign-in page),
     /// see `HttpReply::not_json`. No answer at all, a rate limit or a 5xx is the service being away instead.
     pub fn is_from_between(&self) -> bool {
         self.code == DebridCode::Unavailable && self.service_code.is_none() && self.http_status.is_some_and(|s| s < 500 && s != 429)
     }
 
     /// The service looked at the request and said no for good: trying the same thing again will not change the answer.
-    /// A rejected key, a busy service and an answer Maglev could not read are not refusals.
+    /// A rejected key, a busy service and an answer One Downloader could not read are not refusals.
     pub fn refuses_add(&self) -> bool {
         match self.code {
             DebridCode::Limit

@@ -80,7 +80,7 @@ scroll() {
 
 # ---- Transfers (the first tab after launch)
 adb shell am start -W -n "$ACT" >/dev/null
-adb shell am start -a android.intent.action.VIEW -d "maglev:///" "$PKG" >/dev/null 2>&1
+adb shell am start -a android.intent.action.VIEW -d "onedownloader:///" "$PKG" >/dev/null 2>&1
 sleep 3
 transfers=$(scroll)
 
@@ -98,7 +98,7 @@ idle=$(adb shell top -H -b -d 10 -n 2 -p "$PID" | tr -d '\r' | awk -v pkg="$PKG"
   END {printf "{\"js_cpu_pct\":%.1f,\"ui_cpu_pct\":%.1f,\"render_cpu_pct\":%.1f,\"process_cpu_pct\":%.1f}", js, ui, rt, all}')
 
 # ---- Search: deep link a small public-domain title, wait for sources, scroll the results
-adb shell am start -W -a android.intent.action.VIEW -d "maglev://search?q=big%20buck%20bunny" "$PKG" >/dev/null
+adb shell am start -W -a android.intent.action.VIEW -d "onedownloader://search?q=big%20buck%20bunny" "$PKG" >/dev/null
 sleep 10
 search=$(scroll)
 

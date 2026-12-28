@@ -19,7 +19,7 @@ export function shortfallBytes(out: AdmissionOutcome): number {
 
 /**
  * What to do when a selection doesn't fit, in one line. It names one number, the space to free, and not a "free"
- * figure: Maglev keeps part of the phone's free space for the phone, so any "free" number here would disagree with
+ * figure: One Downloader keeps part of the phone's free space for the phone, so any "free" number here would disagree with
  * the one in Android's Settings. With other downloads pending, it says they hold the rest.
  */
 export function freeUpLine(out: AdmissionOutcome, pendingNeed: number): string {

@@ -19,7 +19,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * The debrid services Maglev can sign in to. [wire] is the name Rust and the bridge use; [label] is the name people see.
+ * The debrid services One Downloader can sign in to. [wire] is the name Rust and the bridge use; [label] is the name people see.
  * Only TorBox has been tried on a real account; the app marks the others Experimental.
  */
 enum class DebridService(val wire: String, val label: String) {

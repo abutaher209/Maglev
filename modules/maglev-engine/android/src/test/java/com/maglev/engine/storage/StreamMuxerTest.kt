@@ -320,7 +320,7 @@ class StreamMuxerTest {
     }
 
     @Test fun vp9SetupDataStatesItsProfileAndDepthInBothForms() {
-        // The WebM form Maglev fills in for a file with none.
+        // The WebM form One Downloader fills in for a file with none.
         assertEquals(0 to 8, StreamMuxer.vp9ProfileAndDepth(StreamMuxer.vp9Setup(1920, 1080)))
         assertEquals(2 to 10, StreamMuxer.vp9ProfileAndDepth(StreamMuxer.vp9Setup(3840, 2160, 60f, 10)))
         // The mp4 form (vpcC: version 1, flags, profile 2, level 51, 10 bit with 4:2:0 and limited range, then colour codes).

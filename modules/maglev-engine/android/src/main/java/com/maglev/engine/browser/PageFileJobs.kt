@@ -11,7 +11,7 @@ import java.io.OutputStream
 import java.util.UUID
 import kotlin.concurrent.thread
 
-/** A file the page built that now sits in Maglev's hands, ready for the download sheet. */
+/** A file the page built that now sits in One Downloader's hands, ready for the download sheet. */
 class ReadyFile(val url: String, val name: String, val mime: String, val size: Long, val installer: Boolean)
 
 /** What [PageFileJobs] needs from the browser view. The calls marked main thread are only made there. */

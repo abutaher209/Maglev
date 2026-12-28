@@ -13,7 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.util.Random
 
-/** The mp4 Maglev writes is the one Media3 writes, and stays right past the sizes and lengths Media3 is used for. */
+/** The mp4 One Downloader writes is the one Media3 writes, and stays right past the sizes and lengths Media3 is used for. */
 class Mp4FileWriterTest {
     private class Sample(val track: Int, val us: Long, val key: Boolean, val bytes: ByteArray)
 
@@ -246,7 +246,7 @@ class Mp4FileWriterTest {
     }
 
     @Test fun aClockThatStartsOverKeepsEveryPictureAtItsOwnTime() {
-        // Longer than the window that sorts picture times: Maglev must not fail on it.
+        // Longer than the window that sorts picture times: One Downloader must not fail on it.
         val first = pictures(20, 0)
         val b = ours(listOf(vp9), first + first.map { Sample(0, it.us, it.key, it.bytes) })
         assertTrue(at(b, "ctts") > 0)

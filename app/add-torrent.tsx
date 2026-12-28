@@ -109,7 +109,7 @@ export default function AddTorrentScreen() {
   const [meta, setMeta] = useState<Metadata | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [dupId, setDupId] = useState<string | null>(null);
-  /** The duplicate is a job already on a service, not a torrent in Maglev. */
+  /** The duplicate is a job already on a service, not a torrent in One Downloader. */
   const [dupIsJob, setDupIsJob] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   /** The add failed because the engine is stopped: the banner offers "Start engine" and retries `lastAdd`. */
@@ -210,7 +210,7 @@ export default function AddTorrentScreen() {
       leftRef.current = true;
     };
   }, []);
-  // A choice that is no longer possible (signed out, disconnected) reads as Maglev.
+  // A choice that is no longer possible (signed out, disconnected) reads as One Downloader.
   const effChoice: DownloadChoice = choice !== 'maglev' && !usable.includes(choice) ? 'maglev' : choice;
   const chosenService: DebridService | null = effChoice && effChoice !== 'maglev' ? effChoice : null;
   // Read again whenever the screen is in front: coming back from signing in must see the new state.
@@ -236,7 +236,7 @@ export default function AddTorrentScreen() {
   const tempTorrents = useRef<Set<string>>(new Set());
   const rawSource = params.source ? cachedTorrentSource(params.source) : undefined;
   if (params.source && rawSource) tempTorrents.current.add(params.source);
-  // Opened by Android's share or open-with and still on the link that came in: Stats files it under "Shared to Maglev".
+  // Opened by Android's share or open-with and still on the link that came in: Stats files it under "Shared to One Downloader".
   const shareStats = () =>
     params.from === 'share' && sourceRef.current === (params.source || params.uri || params.magnet || '').trim() ? statsOption({ via: 'share' }) : {};
   useEffect(
@@ -479,7 +479,7 @@ export default function AddTorrentScreen() {
           setPhase('error');
           break;
         case 'PERMISSION':
-          // A file Maglev may not read (a file:// path under scoped storage, an expired grant) can't be fixed by Retry
+          // A file One Downloader may not read (a file:// path under scoped storage, an expired grant) can't be fixed by Retry
           // either: picking the file again is what gives access, so it gets the same answer as an unreadable one.
           if (/^(file|content):\/\//i.test(source)) {
             setFileUnreadable(true);
@@ -580,7 +580,7 @@ export default function AddTorrentScreen() {
       setSending(false);
       setPhase('validating');
       // A .torrent file is read on this phone, but the engine only sends magnets to a service for now: the choice stays,
-      // a line says why, Send is off, and Maglev can download the file instead.
+      // a line says why, Send is off, and One Downloader can download the file instead.
       const fileOnly = (source: string) => {
         if (!service) return false;
         sourceRef.current = source;
@@ -605,7 +605,7 @@ export default function AddTorrentScreen() {
         void resolve(local);
         return;
       }
-      // A private search result's own .torrent link, whatever its address looks like. Maglev reads it, never a service.
+      // A private search result's own .torrent link, whatever its address looks like. One Downloader reads it, never a service.
       const fileHash = privateFileHash(input);
       if (fileHash) {
         if (inTransfers(fileHash)) showDuplicate(fileHash);
@@ -613,7 +613,7 @@ export default function AddTorrentScreen() {
         return;
       }
       // A plain web link (not a .torrent) is a download from a link: hand it to that flow. The marker lets that
-      // screen run Get info at once, so the user doesn't tap it twice (an outside maglev:// link can't send it).
+      // screen run Get info at once, so the user doesn't tap it twice (an outside onedownloader:// link can't send it).
       if (isDownloadLink(input)) {
         router.replace({ pathname: '/add-download', params: { url: input, from: 'add-torrent' } });
         return;

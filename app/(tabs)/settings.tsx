@@ -186,7 +186,7 @@ export default function SettingsIndex() {
   const [query, setQuery] = useState('');
   const [stopOpen, setStopOpen] = useState(false);
   const router = useRouter();
-  // A search result that points at a row on this tab (Stop Maglev) arrives as a focus param.
+  // A search result that points at a row on this tab (Stop One Downloader) arrives as a focus param.
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const focusTarget = useMemo(() => {
     const entry = focus ? SETTINGS_INDEX.find((e) => e.id === focus) : null;

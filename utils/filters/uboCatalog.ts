@@ -1,32 +1,32 @@
 /**
- * uBlock Origin's catalog of filter lists (its assets.json), as Maglev reads it. Pure: no React, no native module, so
- * Node tests and the snapshot script run it. A list from here is switched on by the user (or by Maglev's own rule for
+ * uBlock Origin's catalog of filter lists (its assets.json), as One Downloader reads it. Pure: no React, no native module, so
+ * Node tests and the snapshot script run it. A list from here is switched on by the user (or by One Downloader's own rule for
  * the defaults and the phone's region) and is downloaded onto that phone only then; the APK carries just the names.
  *
  * Everything in the file comes from a third party, so it is read strictly: a size cap, https addresses only, ids of a
- * fixed shape under a prefix no Maglev list can have, known groups only, and never an entry that stands for one of
- * Maglev's own lists.
+ * fixed shape under a prefix no One Downloader list can have, known groups only, and never an entry that stands for one of
+ * One Downloader's own lists.
  */
 import { utf8Length } from '../lists/schema.ts';
 
-/** Every id from the catalog starts with this, so it can never be one of Maglev's own ids or a `custom-` address. */
+/** Every id from the catalog starts with this, so it can never be one of One Downloader's own ids or a `custom-` address. */
 export const UBO_PREFIX = 'ubo:';
 
 /** The catalog file is capped at 512 KB (UTF-8 bytes). */
 export const MAX_CATALOG_BYTES = 512 * 1024;
 const MAX_LISTS = 200;
 const TITLE_MAX = 80;
-/** uBlock Origin writes some ids in capitals (`IND-0`); Maglev lower-cases them, so its own ids are `[a-z0-9_-]`. */
+/** uBlock Origin writes some ids in capitals (`IND-0`); One Downloader lower-cases them, so its own ids are `[a-z0-9_-]`. */
 const KEY_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const ID_RE = /^[a-z0-9_-]{1,64}$/;
 
-/** uBlock Origin's groups, in its order. `default` is its own built-in group; Maglev shows it with its own lists. */
+/** uBlock Origin's groups, in its order. `default` is its own built-in group; One Downloader shows it with its own lists. */
 export const UBO_GROUPS = ['default', 'ads', 'privacy', 'malware', 'annoyances', 'multipurpose', 'regions'] as const;
 export type UboGroup = (typeof UBO_GROUPS)[number];
 
 /**
- * uBlock Origin's own entries for lists Maglev already has as its own rows (the same texts), so they are shown once.
- * Maglev's own id wins: these are skipped, never added a second time under `ubo:`.
+ * uBlock Origin's own entries for lists One Downloader already has as its own rows (the same texts), so they are shown once.
+ * One Downloader's own id wins: these are skipped, never added a second time under `ubo:`.
  */
 const MAGLEV_EQUIVALENTS = new Set([
   'easylist',
@@ -88,7 +88,7 @@ export function isPublicHttpsAddress(u: unknown): u is string {
 const isHttps = isPublicHttpsAddress;
 
 /**
- * Addresses Maglev uses instead of the one uBlock Origin lists, by list id. uBO's URLhaus list is the 13.7 MB Vivaldi
+ * Addresses One Downloader uses instead of the one uBlock Origin lists, by list id. uBO's URLhaus list is the 13.7 MB Vivaldi
  * build, over the phone's 10 MiB download cap, so it could never be downloaded. The AdGuard Home build is the same
  * project and the same online threats in `||domain^` syntax, about 41 KB. Applied wherever the catalog is read (the
  * shipped snapshot, the stored copy and a fresh fetch) so no path can bring the big address back.
@@ -97,11 +97,11 @@ export const URL_OVERRIDES: Readonly<Record<string, string>> = {
   'ubo:urlhaus-1': 'https://malware-filter.gitlab.io/urlhaus-filter/urlhaus-filter-agh-online.txt',
 };
 
-/** The address to download [id] from: Maglev's own choice when it has one, else [url]. */
+/** The address to download [id] from: One Downloader's own choice when it has one, else [url]. */
 export const addressFor = (id: string, url: string): string => URL_OVERRIDES[id] ?? url;
 
 /**
- * Plain text: no control characters or pictures (uBlock Origin puts flag emoji in its regional titles; Maglev shows the
+ * Plain text: no control characters or pictures (uBlock Origin puts flag emoji in its regional titles; One Downloader shows the
  * country codes as text instead), collapsed spaces, at most [TITLE_MAX] characters; null when nothing is left.
  */
 function plainTitle(v: unknown): string | null {
@@ -131,7 +131,7 @@ export function pickAddress(contentUrls: readonly string[], cdnUrls: readonly st
 
 /**
  * The addresses of one field: a string or an array of strings. uBlock Origin also lists copies bundled inside its own
- * package (`assets/thirdparties/...`), which mean nothing to Maglev and are left out; any other kind of address is kept
+ * package (`assets/thirdparties/...`), which mean nothing to One Downloader and are left out; any other kind of address is kept
  * so the https check below drops the entry.
  */
 function strings(v: unknown): string[] | null {
@@ -199,7 +199,7 @@ export function normalizeList(v: unknown): UboList | null {
   return { id, title, group, langs, url: addressFor(id, e.url), format: e.format === 'hosts' ? 'hosts' : 'standard' };
 }
 
-/** A catalog without any entry that shadows one of Maglev's own ids (they win) and without repeats. */
+/** A catalog without any entry that shadows one of One Downloader's own ids (they win) and without repeats. */
 export function withoutBuiltIns(lists: readonly UboList[], builtInIds: ReadonlySet<string>): UboList[] {
   const seen = new Set<string>();
   const out: UboList[] = [];
@@ -212,7 +212,7 @@ export function withoutBuiltIns(lists: readonly UboList[], builtInIds: ReadonlyS
   return out;
 }
 
-// region The lists Maglev turns on by itself
+// region The lists One Downloader turns on by itself
 
 /** On for everyone, downloaded on first run (not shipped). A user who turns one off keeps it off. */
 export const DEFAULT_CATALOG_LISTS: readonly string[] = [
@@ -254,7 +254,7 @@ const regionKey = (id: string): string => id.slice(UBO_PREFIX.length).split('-')
 /**
  * The regional lists to turn on for a phone, the way uBlock Origin does it (a list whose `lang` holds the phone's
  * language), plus the phone's country, so an English phone in India still gets IndianList. Where uBlock Origin would
- * turn on every list for a language, Maglev takes one family: the country's, else the most specific list for the
+ * turn on every list for a language, One Downloader takes one family: the country's, else the most specific list for the
  * language (the fewest languages), with its sibling lists (`spa-0` and `spa-1`), two at most. A list with no
  * language, which uBlock Origin never picks by itself, is never taken.
  */
@@ -273,7 +273,7 @@ export function regionPicks(lists: readonly UboList[], locale: PhoneLocale): str
 }
 
 /**
- * What to switch on now: the defaults, and the lists for the phone's language or country, that Maglev has not
+ * What to switch on now: the defaults, and the lists for the phone's language or country, that One Downloader has not
  * switched on before. "Before" means a list is in `applied`, which is written only once the list is on the phone
  * (see [markApplied]) or the user decided about it ([withToggle]). So a list whose first download failed and was
  * switched back is tried again next session, and a user who turned one off keeps it off through updates and restarts.
@@ -302,7 +302,7 @@ export function markApplied(applied: readonly string[], ids: readonly string[]):
 
 /**
  * The prefs after the user switches [id] on or off. The list is also recorded as applied: the user has decided, so
- * Maglev's own rule never switches it on again.
+ * One Downloader's own rule never switches it on again.
  */
 export function withToggle(
   state: { filterLists: readonly string[]; filterAutoApplied: readonly string[] },
@@ -327,7 +327,7 @@ export const FEED_TIMEOUT_MS = 15_000;
 export const FEED_MAX_BYTES = 512 * 1024;
 
 /**
- * [base] (React Native's fetch) made fit for the feed: `User-Agent: Maglev` on every request, an abort after 15 s that
+ * [base] (React Native's fetch) made fit for the feed: `User-Agent: OneDownloader` on every request, an abort after 15 s that
  * covers reading the body too, and a refusal of any body over 512 KB (by its stated length first, then its size).
  * A failure ends the request and rejects, which the caller takes as "no new copy".
  */
@@ -349,7 +349,7 @@ export function limitedFeed(base: FeedFetch, timeoutMs: number = FEED_TIMEOUT_MS
       reading = true;
       try {
         const res = await base(url, {
-          headers: { 'User-Agent': 'Maglev', ...init?.headers },
+          headers: { 'User-Agent': 'OneDownloader', ...init?.headers },
           signal: ctl.signal,
           beforeRequest: async hop => {
             if (hop > 0 && init?.allowed && !await init.allowed()) throw new Error('catalog unavailable');
@@ -385,7 +385,7 @@ const CATALOG_PATH = 'assets/assets.json';
 /**
  * uBlock Origin's assets.json the safe way, like the list texts: jsDelivr's copy at the newest commit of that file that
  * is at least a day old (GitHub names the commit), never the raw address, so a fresh commit gets a day's wait before
- * Maglev reads it. Null when GitHub can't name such a commit or a step fails; the copy in use stays.
+ * One Downloader reads it. Null when GitHub can't name such a commit or a step fails; the copy in use stays.
  */
 export async function fetchCatalogText(fetchFn: FeedFetch, now: number): Promise<string | null> {
   try {

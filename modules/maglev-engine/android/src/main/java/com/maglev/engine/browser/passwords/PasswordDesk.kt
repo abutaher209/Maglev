@@ -22,9 +22,9 @@ internal interface PasswordSettings {
 
 /**
  * A form the page script saw being sent. The view fills in [page], [privateTab] and [certError] itself, because a page could
- * lie about them. [typed]: the person typed the password or Maglev filled it in, not a script of the page. [filled]: the page
+ * lie about them. [typed]: the person typed the password or One Downloader filled it in, not a script of the page. [filled]: the page
  * has had text in a password box that the person didn't type, so this may be a saved password. Only for a page that loaded
- * with Maglev in charge ([PagePasswords]), else both apps could ask.
+ * with One Downloader in charge ([PagePasswords]), else both apps could ask.
  */
 internal class SentForm(
     val tab: Int,
@@ -79,7 +79,7 @@ internal class PasswordDesk(
 
     // The list
 
-    /** Without the fields of [PasswordCharge.Now]. [pagesWork]: this WebView can run Maglev's script apart from the page. */
+    /** Without the fields of [PasswordCharge.Now]. [pagesWork]: this WebView can run One Downloader's script apart from the page. */
     suspend fun status(pagesWork: Boolean): Map<String, Any?> = withContext(io) {
         var wrong: PwCode? = null
         val (summary, pending, review) = try {
@@ -194,8 +194,8 @@ internal class PasswordDesk(
     // Who is in charge
 
     /**
-     * [choose] stores the choice and tells the tabs. Once the phone's app is in charge, all that Maglev has open ends. With
-     * Maglev in charge it stays: a tap that only confirms Maglev must not close a question about a new password.
+     * [choose] stores the choice and tells the tabs. Once the phone's app is in charge, all that One Downloader has open ends. With
+     * One Downloader in charge it stays: a tap that only confirms One Downloader must not close a question about a new password.
      */
     fun setCharge(choose: () -> Unit) {
         choose()
@@ -216,7 +216,7 @@ internal class PasswordDesk(
     /** The activity is finishing. The next fill asks again. */
     fun closed() = session.end()
 
-    /** Maglev came on screen or left it. */
+    /** One Downloader came on screen or left it. */
     fun front(on: Boolean) = offers.front(on)
 
     // Asking to save. Any thread; nothing here waits for the store.
@@ -258,7 +258,7 @@ internal class PasswordDesk(
 
     /**
      * Without an unlock only what the person has just typed. The question can stay open for hours behind another app, and by
-     * then somebody else may have the phone. Where Maglev filled in a password this may be that one, and a fill within the
+     * then somebody else may have the phone. Where One Downloader filled in a password this may be that one, and a fill within the
      * five minutes asked nobody.
      */
     suspend fun offerShow(offerId: String): Map<String, Any?> {

@@ -57,11 +57,11 @@ const FOLDER_GONE_TEXT = "The folder isn't available. Is the SD card in?";
 const STORAGE_FAILED_CARD = "Couldn't save the file";
 const STORAGE_FAILED_TEXT = RELINK.storageFailed;
 const TOO_BIG_TEXT = "This file is bigger than the card's format allows (4 GB). Use phone storage.";
-const LOCAL_BLOCKED_TEXT = 'A redirect tried to send Maglev to a device on your network, so it stopped.';
+const LOCAL_BLOCKED_TEXT = 'A redirect tried to send One Downloader to a device on your network, so it stopped.';
 const LAN_ADDRESS_TEXT = 'This address points to a device on your network.';
 const LAN_ADDRESS_BODY = "If it's your own server, allow this device. Only do this for devices you trust.";
 const POLICY_BLOCKED_TEXT = 'Blocked by your Wi-Fi-only or VPN setting.';
-export const PERMISSION_TEXT = "Maglev can't write to that folder.";
+export const PERMISSION_TEXT = "One Downloader can't write to that folder.";
 /** The card line for it: the full sentence is wider than the row once the amount sits beside it. */
 const PERMISSION_CARD = "Can't write to folder";
 export const WIFI_ANYWAY_NOTE = 'Just this one. Wi-Fi only stays on.';
@@ -72,25 +72,25 @@ const CONNECTING_SERVER_TEXT = 'Connecting to the server';
 const STALLED_ERROR_TEXT = 'The server stopped sending data.';
 const AUTH_REQUIRED_TEXT = 'This link needs you to sign in again. Paste the link again.';
 const NO_APP_TEXT = 'No app on this phone can open this file.';
-/** Open on a file in a folder Maglev can't read any more (the grant was withdrawn or the folder moved). */
-export const FOLDER_UNREADABLE_TEXT = "Maglev can't open that folder any more.";
+/** Open on a file in a folder One Downloader can't read any more (the grant was withdrawn or the folder moved). */
+export const FOLDER_UNREADABLE_TEXT = "One Downloader can't open that folder any more.";
 export const NO_APP_HELP_TEXT = 'No app can open this file.';
 /** Open on a file whose folder lost its grant, when picking the download folder again would not bring it back. */
-export const FOLDER_ACCESS_LOST_TEXT = "Maglev lost access to the folder this file is in.";
-/** A finished download whose file a check found gone. Same words as the torrent banner ("1 file was deleted outside Maglev."). */
-export const FILE_MISSING_LEAD = 'File deleted outside Maglev';
+export const FOLDER_ACCESS_LOST_TEXT = "One Downloader lost access to the folder this file is in.";
+/** A finished download whose file a check found gone. Same words as the torrent banner ("1 file was deleted outside One Downloader."). */
+export const FILE_MISSING_LEAD = 'File deleted outside One Downloader';
 /** A finished download whose move into the chosen folder failed. The file is safe in app storage and the move is tried again. */
 export const COPY_FAILED_LEAD = "Couldn't save to your folder";
-export const COPY_FAILED_TEXT = "Maglev couldn't move this file into your download folder. It is kept safe in the app. Pick the folder again in Storage settings and Maglev tries again.";
+export const COPY_FAILED_TEXT = "One Downloader couldn't move this file into your download folder. It is kept safe in the app. Pick the folder again in Storage settings and One Downloader tries again.";
 /** The move failed because the SD card is full (Kotlin's `copy_failed_reason: card_full`). It is tried again. */
-const CARD_FULL_TEXT = 'Your SD card is full. Free up space on it and Maglev tries again.';
+const CARD_FULL_TEXT = 'Your SD card is full. Free up space on it and One Downloader tries again.';
 /**
  * The move failed because the file is over 4 GB and the card's format (FAT32) can't hold it (`too_big`). It is never
  * tried again in that folder; the file stays in app storage, where Open and Share still work, until Move to phone
- * storage (the row's button; Move to… on a torrent's page) puts it in Download/Maglev. Picking another folder copies it
+ * storage (the row's button; Move to… on a torrent's page) puts it in Download/One Downloader. Picking another folder copies it
  * there instead. The saved mark survives a restart (Kotlin `StorageManager.markCopyTooBig`).
  */
-const COPY_TOO_BIG_TEXT = "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in Maglev. Move it to phone storage to put it in Download/Maglev.";
+const COPY_TOO_BIG_TEXT = "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in One Downloader. Move it to phone storage to put it in Download/One Downloader.";
 /**
  * A selection with a file over 4 GB for a folder on a FAT32 SD card, refused before it starts. The same words as the
  * engine's FILE_TOO_LARGE (`TOO_BIG_TEXT`) and the share card (QuickShareText.kt TOO_BIG_FOR_CARD).
@@ -101,25 +101,25 @@ export const CARD_TOO_BIG_TEXT = TOO_BIG_TEXT;
 export const MOVING_TO_PHONE_TEXT = 'Moving to phone storage…';
 /** After Move to phone storage: where the file is now. */
 export const MOVED_TO_PHONE_TEXT = (folder: string) => `Moved to ${folder} on your phone.`;
-export const MOVE_TO_PHONE_FAILED_TEXT = "Couldn't move the file. It's still in Maglev.";
+export const MOVE_TO_PHONE_FAILED_TEXT = "Couldn't move the file. It's still in One Downloader.";
 /** Short leads for a torrent row whose move failed because of the card. */
 export const COPY_TOO_BIG_LEAD = 'Too big for the SD card';
 export const CARD_FULL_LEAD = 'SD card is full';
 
 /**
  * What a failed move says. The card's own limits get their own words: a file over 4 GB on a FAT32 card (not tried
- * again in that folder; it stays in Maglev) and a full card. Anything else: COPY_FAILED_TEXT.
+ * again in that folder; it stays in One Downloader) and a full card. Anything else: COPY_FAILED_TEXT.
  */
 export function copyFailedText(d: Pick<DownloadSnapshot, 'copyFailedReason' | 'folder'>): string {
   if (d.copyFailedReason === 'too_big') return COPY_TOO_BIG_TEXT;
   if (d.copyFailedReason === 'card_full') return CARD_FULL_TEXT;
   // A debrid download keeps the folder it was added with, so a new pick in Settings wouldn't reach it either.
   if (d.folder?.includes('/Staging/.picked/') || d.folder?.includes('/Staging/.debrid/')) {
-    return 'Your file is safe in Maglev. In Save to, pick the same folder again to restore access. Maglev will retry the copy.';
+    return 'Your file is safe in One Downloader. In Save to, pick the same folder again to restore access. One Downloader will retry the copy.';
   }
   return COPY_FAILED_TEXT;
 }
-const FILE_MISSING_TEXT = 'The file was deleted or moved outside Maglev. Download it again, or remove it from the list.';
+const FILE_MISSING_TEXT = 'The file was deleted or moved outside One Downloader. Download it again, or remove it from the list.';
 const PROBE_BLOCKED_BODY =
   'Your network settings block downloads right now. Open settings to change that, or add it anyway and it starts when downloads are allowed.';
 const AUTH_BODY =
@@ -134,7 +134,7 @@ const VIDEO_SITES_UPDATE_TEXT = 'Video sites need an update. Tap Update to get t
 /** A 403 with no sign-in details (LINK_REFUSED): the site refused the link itself. */
 const LINK_REFUSED_TEXT = 'The site refused this link. Open its page again, then retry.';
 const LINK_REFUSED_PROBE_BODY =
-  "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link.";
+  "The site refused this link. Open the page in One Downloader's browser and start the download from there, or paste a fresh link.";
 
 /** The phone has no usable network (Kotlin's `offline` block). A card that is not flowing says so instead of "Waiting for the server". */
 function isOffline(ctx: BlockContext): boolean {
@@ -402,7 +402,7 @@ export function downloadStatus(
       if (d.copyPending) return mk('Finishing', 'muted', typeof d.copyProgress === 'number' ? Math.round(d.copyProgress * 100) : null, d.size ? formatBytes(d.size) : undefined, d.size ? 'size' : undefined);
       if (d.fileMissing) return mk(FILE_MISSING_LEAD, 'danger', null, d.size ? formatBytes(d.size) : undefined, d.size ? 'size' : undefined, FILE_MISSING_TEXT);
       if (d.sortFallback) {
-        const rootLeaf = opts.rootName || (d.folder.split(/[\\/]/).filter(Boolean).pop() || 'Maglev');
+        const rootLeaf = opts.rootName || (d.folder.split(/[\\/]/).filter(Boolean).pop() || 'One Downloader');
         const lead = sortByTypeCopy.transferRow.savedToRoot(rootLeaf);
         return d.size ? mk(lead, 'accent', null, formatBytes(d.size), 'size') : mk(lead, 'accent', null);
       }
@@ -568,12 +568,12 @@ const A = {
   openSettings: { kind: 'openNetworkSettings', icon: 'settings', label: 'Open settings' },
   freeSpace: { kind: 'freeSpace', icon: 'trash', label: 'Free up space' },
   chooseExisting: { kind: 'chooseExisting', icon: 'folder', label: existingFile.choose },
-  // A copy too big for the card's format: the file leaves app storage for Download/Maglev, where file managers see it.
+  // A copy too big for the card's format: the file leaves app storage for Download/One Downloader, where file managers see it.
   moveToPhone: { kind: 'moveToPhone', icon: 'folder', label: 'Move to phone storage' },
 } as const satisfies Record<string, DownloadAction>;
 
 /**
- * A download waiting for its link with a pause kept for it (yours before the restart, or Pause all's or Stop Maglev's)
+ * A download waiting for its link with a pause kept for it (yours before the restart, or Pause all's or Stop One Downloader's)
  * whose page is read again for a link: the link it finds leaves it paused, so the row says Paused instead of an error
  * nothing has shown yet. Once a read of the page failed (a refusal, a site that needs an update) the row says why it
  * waits and shows that button, or it would say Paused for good.
@@ -838,26 +838,26 @@ export function sourceHost(urlDisplay: string): string {
 export const whyCopy = {
   connectingTitle: "Why it hasn't started",
   waitingTitle: 'Why it stopped',
-  torrentConnecting: 'Maglev knows who has this and is connecting to them. Popular torrents usually start within a minute.',
-  torrentNoPeers: 'No one sharing this has been found yet. Maglev keeps asking trackers and other peers.',
-  torrentNoPeersPrivate: 'No one sharing this has been found yet. Maglev keeps asking its tracker.',
+  torrentConnecting: 'One Downloader knows who has this and is connecting to them. Popular torrents usually start within a minute.',
+  torrentNoPeers: 'No one sharing this has been found yet. One Downloader keeps asking trackers and other peers.',
+  torrentNoPeersPrivate: 'No one sharing this has been found yet. One Downloader keeps asking its tracker.',
   /** Peers are known but none has answered yet. */
   torrentNoneReached: (found: number) =>
-    `Maglev found ${found.toLocaleString('en-US')} ${found === 1 ? 'peer' : 'peers'} but none has answered yet. Many are behind home or mobile networks that can't take a connection. Maglev keeps trying the rest.`,
+    `One Downloader found ${found.toLocaleString('en-US')} ${found === 1 ? 'peer' : 'peers'} but none has answered yet. Many are behind home or mobile networks that can't take a connection. One Downloader keeps trying the rest.`,
   /** Peers are connected but none has sent anything yet. */
   torrentConnectedNoData: (n: number) =>
     `Connected to ${n} ${n === 1 ? 'peer' : 'peers'}, waiting for one to send data. Peers often make a newcomer wait a little.`,
-  torrentWaiting: (quiet: string) => `No data for ${quiet}. The peers it had stopped sending. Maglev keeps looking.`,
+  torrentWaiting: (quiet: string) => `No data for ${quiet}. The peers it had stopped sending. One Downloader keeps looking.`,
   stopsWaiting: (limit: string) => ` After ${limit} with no one sharing, it stops waiting.`,
   /** A torrent that has no file list yet. */
-  resolvingSentence: "Maglev needs this torrent's file list from someone who has it.",
+  resolvingSentence: "One Downloader needs this torrent's file list from someone who has it.",
   resolvingNoPeers: ' No one sharing it has been found yet.',
   // Addresses the network returned: nothing says they have this torrent, so they are not called peers.
   resolvingAsking: (n: number) => ` Trying ${n.toLocaleString('en-US')} ${n === 1 ? 'address' : 'addresses'} the network returned.`,
   askTrackers: 'Ask trackers again',
   askedWait: (secs: number) => `Asked · try again in ${secs} s`,
   linkConnecting: (host: string) => `Waiting for ${host} to send the file.`,
-  linkWaiting: (host: string) => `${host} stopped sending. Maglev retries by itself.`,
+  linkWaiting: (host: string) => `${host} stopped sending. One Downloader retries by itself.`,
   none: ', none sending',
   labels: { found: 'Peers found', addresses: 'Addresses found', connected: 'Connected', trackers: 'Trackers replied', trying: 'Trying for', lastData: 'Last data', server: 'Server' },
 } as const;

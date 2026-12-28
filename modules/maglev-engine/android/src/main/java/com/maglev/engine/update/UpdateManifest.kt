@@ -14,7 +14,7 @@ import org.json.JSONObject
  * ```
  * { "schema": 1, "tag": "v1.3", "versionName": "1.3", "versionCode": 10300, "publishedAt": "…",
  *   "minSdk": 24, "requiresFromVersionCode": 0,
- *   "assets": [ { "abi": "arm64-v8a", "name": "Maglev-v1.3-arm64-v8a.apk", "versionCode": 103004,
+ *   "assets": [ { "abi": "arm64-v8a", "name": "OneDownloader-v1.3-arm64-v8a.apk", "versionCode": 103004,
  *                 "sha256": "<64 hex>", "size": 41943040 }, … ],
  *   "pulled": [ { "versionCode": 10201, "tag": "v1.2.1" } ] }
  * ```

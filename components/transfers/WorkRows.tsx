@@ -30,7 +30,7 @@ export interface WorkRow {
   key: string;
   /** Still working (adding, reading, removing): shown under Active. The rest ended with something to fix. */
   working: boolean;
-  /** Held by Stop Maglev: shown as Paused, with Resume. Neither working nor an error. */
+  /** Held by Stop One Downloader: shown as Paused, with Resume. Neither working nor an error. */
   paused?: boolean;
   name: string;
   line: string;
@@ -44,7 +44,7 @@ export interface WorkRow {
 
 /**
  * Which rows a filter pill shows: work still going under Downloading, work that needs you under Errors. Seeding,
- * Paused shows the rows Stop Maglev holds; Seeding and Done show none (a batch that finished well is a toast, not a row).
+ * Paused shows the rows Stop One Downloader holds; Seeding and Done show none (a batch that finished well is a toast, not a row).
  */
 export function rowShown(working: boolean, filter: TransferFilter, paused = false): boolean {
   if (filter === 'all') return true;
@@ -67,7 +67,7 @@ export function useWorkRows(work: VideoWork): WorkRow[] {
     const rows: WorkRow[] = [];
     queues.forEach((q) => {
       if (queueAllAdded(q) && !q.cleanupPending) return;
-      // Held by Stop Maglev: nothing runs, so it says Paused (not Adding) until Resume or Resume all.
+      // Held by Stop One Downloader: nothing runs, so it says Paused (not Adding) until Resume or Resume all.
       if (queuePaused(q)) {
         rows.push({
           key: 'q:' + q.id,
@@ -221,7 +221,7 @@ function jobRow(j: VideoJob, router: ReturnType<typeof useRouter>, work: VideoWo
   const fix = jobFix(j, router);
   const remove: RowButton = { label: workRowCopy.remove, variant: 'ghost', onPress: () => void work.dismiss(j.id) };
   // The line always says what happened; the video's own title is the row's name, so a title that reads like an alert
-  // is never mistaken for one from Maglev or the phone. A sign-in code names the problem in its own words.
+  // is never mistaken for one from One Downloader or the phone. A sign-in code names the problem in its own words.
   let line: string;
   if (isSignInCode(j.code)) {
     const key = j.code === 'SIGN_IN_MISSING' && j.source === 'file' ? 'SIGN_IN_MISSING_FILE' : (j.code as string);

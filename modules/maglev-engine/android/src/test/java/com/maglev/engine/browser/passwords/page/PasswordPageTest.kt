@@ -273,7 +273,7 @@ class PasswordPageTest {
         assertEquals(listOf(true), done)
     }
 
-    /** Maglev's prompt, its list and its question take the focus from the page, and the page is asked again when it is back. */
+    /** One Downloader's prompt, its list and its question take the focus from the page, and the page is asked again when it is back. */
     @Test fun theUnlockIsNotLeavingThePage() {
         val t = Tab()
         t.opens("a")

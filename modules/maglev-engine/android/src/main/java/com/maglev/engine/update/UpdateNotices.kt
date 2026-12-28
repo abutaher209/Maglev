@@ -23,14 +23,14 @@ object UpdateNotices {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val ch = NotificationChannel(CH_UPDATES, "Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "New Maglev versions and update results"
+            description = "New OneDownloader versions and update results"
         }
         nm.createNotificationChannel(ch)
     }
 
     /** Opens Updates, where the update card is. */
     private fun aboutIntent(context: Context): PendingIntent {
-        val i = ShareHandoff.routeIntent(context, "maglev://settings/updates")
+        val i = ShareHandoff.routeIntent(context, "onedownloader://settings/updates")
         return PendingIntent.getActivity(context, 4201, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
@@ -73,21 +73,21 @@ object UpdateNotices {
      */
     fun show(context: Context, kind: String, version: String, path: String? = null, sha256: String? = null): Boolean {
         when (kind) {
-            "available" -> post(context, ID_AVAILABLE, "Maglev $version is available", null, aboutIntent(context))
+            "available" -> post(context, ID_AVAILABLE, "One Downloader $version is available", null, aboutIntent(context))
             "ready" -> {
                 val about = aboutIntent(context)
                 val action = if (path != null && sha256 != null) installAction(context, version, path, sha256) else about
-                post(context, ID_READY, "Maglev $version is ready", null, about, "Install", action)
+                post(context, ID_READY, "One Downloader $version is ready", null, about, "Install", action)
             }
-            "updated" -> post(context, ID_UPDATED, "Maglev was updated to $version", null, aboutIntent(context))
+            "updated" -> post(context, ID_UPDATED, "One Downloader was updated to $version", null, aboutIntent(context))
             else -> return false
         }
         return true
     }
 
     /**
-     * "Maglev was updated to {version}, Tap to open Maglev" after an update the user started from the open app, on an
-     * Android that doesn't let the app open itself. The tap opens Maglev where it starts.
+     * "One Downloader was updated to {version}, Tap to open One Downloader" after an update the user started from the open app, on an
+     * Android that doesn't let the app open itself. The tap opens One Downloader where it starts.
      */
     fun showUpdatedOpen(context: Context, version: String) {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -97,14 +97,14 @@ object UpdateNotices {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             PendingIntent.getActivity(context, ID_UPDATED, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        post(context, ID_UPDATED, "Maglev was updated to $version", "Tap to open Maglev", tap)
+        post(context, ID_UPDATED, "One Downloader was updated to $version", "Tap to open One Downloader", tap)
     }
 
     /** "Ready, Install" whose tap opens the system confirm screen. Used when the confirm intent arrives in the background. */
     fun showConfirm(context: Context, version: String?, confirm: Intent) {
         confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val tap = PendingIntent.getActivity(context, 4202, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        post(context, ID_READY, if (version != null) "Maglev $version is ready" else "Maglev update is ready", null, tap, "Install")
+        post(context, ID_READY, if (version != null) "One Downloader $version is ready" else "One Downloader update is ready", null, tap, "Install")
     }
 
     fun clear(context: Context, kind: String) {

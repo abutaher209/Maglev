@@ -119,7 +119,7 @@ impl SignIn {
     }
 }
 
-/// Who asks in a 401 that Maglev can answer: https and the Basic scheme. `None` for anything else.
+/// Who asks in a 401 that One Downloader can answer: https and the Basic scheme. `None` for anything else.
 pub fn asking(url: &Url, headers: &HeaderMap) -> Option<Asking> {
     if url.scheme() != "https" {
         return None;

@@ -7,7 +7,7 @@ import android.provider.DocumentsContract
 import java.io.File
 
 /**
- * Looks at the file of a finished link download: is it still where Maglev left it? It only reads; it never creates,
+ * Looks at the file of a finished link download: is it still where One Downloader left it? It only reads; it never creates,
  * moves or deletes anything.
  *
  * The file lives at `folder/name` for the default folder, a direct custom folder, and staging before the copy. Once
@@ -96,7 +96,7 @@ object DownloadFileCheck {
     }
 
     /**
-     * The document Maglev's copy created in the user's folder. Its folder must still be granted and readable first:
+     * The document One Downloader's copy created in the user's folder. Its folder must still be granted and readable first:
      * the documents provider answers "no such document" for a whole volume that is gone, too.
      */
     private fun lookDocument(context: Context, doc: Uri, treeCache: TreeCheckCache? = null): Seen {

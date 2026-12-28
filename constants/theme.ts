@@ -1,7 +1,7 @@
 import { DEFAULT_FONT_STYLE, FONT_NAMES, fontFamilies, resolveFontStyle, slotAdvance, type FontStyleName } from './fontStyles.ts';
 
 /**
- * Maglev theme foundation.
+ * One Downloader theme foundation.
  *
  * STYLE PATTERN (applies to every screen and component):
  *   const { colors } = useTheme();

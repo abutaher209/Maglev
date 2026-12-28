@@ -105,7 +105,7 @@ class SaveOffersTest {
         offers.sent(late)
         offers.front(true)
         offers.ask(offers.accepted(1)!!, OfferKind.SAVE)
-        assertFalse("sent as Maglev was being left", offers.justTyped(offers.current()!!))
+        assertFalse("sent as One Downloader was being left", offers.justTyped(offers.current()!!))
     }
 
     private fun justTyped(sent: Sent): Boolean {

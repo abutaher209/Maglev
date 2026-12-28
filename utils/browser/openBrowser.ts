@@ -12,7 +12,7 @@ import { getTabPrefs } from '../../components/tabs/tabPrefsStore.ts';
  * waiting for a new link from this page ("Get a new link from the page"); `relinkResume` runs it again once it has one.
  * `session` (with `relink`) opens the page of a download the site stopped, in a sign-in style tab, and lets the download
  * go on with the session the page gives you; it says what the page is opened for.
- * All live only in the screen's memory, so a restart of Maglev ends the hand-off and the download stays as it was.
+ * All live only in the screen's memory, so a restart of One Downloader ends the hand-off and the download stays as it was.
  */
 export type OpenBrowserParams = { url?: string; newTab?: boolean; relink?: string; relinkResume?: boolean; session?: SessionWhy };
 export type OpenBrowserMode = 'push' | 'replace' | 'dismissTo';

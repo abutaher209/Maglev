@@ -56,7 +56,7 @@ pub struct DlRecord {
     pub tail: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) legacy_recovery: Option<LegacyRecovery>,
-    /// Maglev made the part: this version by exclusive creation, or an older one by the proof in `publication::look`. Only
+    /// One Downloader made the part: this version by exclusive creation, or an older one by the proof in `publication::look`. Only
     /// that grants permission to delete it on reset.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub part_created: bool,
@@ -89,7 +89,7 @@ pub struct DlRecord {
     pub boost_off: bool,
     pub start_paused: bool,
     /// Added with Add to queue and not started since. Android keeps the Not started mark itself, a moment after the add,
-    /// and can close Maglev before it is on disk. This is saved with the row, so the next start puts the mark back.
+    /// and can close One Downloader before it is on disk. This is saved with the row, so the next start puts the mark back.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub queued: bool,
     pub status: Option<u16>,
@@ -176,7 +176,7 @@ pub struct DlRecord {
     pub file_key: Option<String>,
     /// Relative torrent directory for staged copies and Open folder.
     pub debrid_subfolder: Option<String>,
-    /// The user had paused this download (by hand, or with Stop Maglev) when the app stopped, and the restart lost its
+    /// The user had paused this download (by hand, or with Stop One Downloader) when the app stopped, and the restart lost its
     /// link. It waits for a fresh link like any other, then goes back to paused instead of starting by itself. Saved,
     /// so a second restart before the link comes keeps it; cleared when the download leaves the wait any other way.
     pub resume_paused: bool,
@@ -202,13 +202,13 @@ pub struct DlRecord {
     /// records, which then read the current names.
     #[serde(default)]
     pub sort_folders: Option<crate::config::SortByTypeFolders>,
-    /// The video this download is, when it came from a site read: used to recognise Maglev's own earlier files of it.
+    /// The video this download is, when it came from a site read: used to recognise One Downloader's own earlier files of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub video: Option<crate::http_dl::existing::VideoMark>,
     /// A file already in the folder waits for the user's answer; the download stays paused until it comes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub existing: Option<crate::http_dl::existing::Existing>,
-    /// This download continues Maglev's own part files of the same video: before a stream track goes on, its last
+    /// This download continues One Downloader's own part files of the same video: before a stream track goes on, its last
     /// whole segment is fetched again and compared. Cleared once checked.
     #[serde(default)]
     pub adopted: bool,

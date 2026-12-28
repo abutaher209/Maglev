@@ -150,7 +150,7 @@ class AdmissionTest {
             /dev/block/dm-5 /data ext4 rw 0 0
         """.trimIndent()
         // The card is seen through FUSE at /storage/<id>; its own type is on the /mnt/media_rw/<id> line.
-        assertTrue(Admission.cardIsFat("/storage/6BB2-130E/Download/Maglev", mounts))
+        assertTrue(Admission.cardIsFat("/storage/6BB2-130E/Download/One Downloader", mounts))
         assertEquals(false, Admission.cardIsFat("/storage/0F0E-1A2B/Download", mounts))
         assertEquals("exfat", Admission.cardFsType("/storage/1A2B-3C4D/Movies", mounts))
         assertEquals(false, Admission.cardIsFat("/storage/1A2B-3C4D/Movies", mounts))

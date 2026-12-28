@@ -94,7 +94,7 @@ export const distrowatch: SearchProvider = {
     if (!result.infoHash.startsWith(PREFIX)) throw new ProviderError('parse', 'No torrent file for this result');
     const file = result.infoHash.slice(PREFIX.length);
     const base = (userBase || distrowatch.mirrors[0]).replace(/\/+$/, '');
-    const bytes = await fetchTorrentBytes(`${base}/dwres/torrents/${encodeURIComponent(file)}`, signal, 'Maglev/0.1.0 (Android)', undefined, !!userBase);
+    const bytes = await fetchTorrentBytes(`${base}/dwres/torrents/${encodeURIComponent(file)}`, signal, 'OneDownloader/0.1.0 (Android)', undefined, !!userBase);
     const { infoHash, announce } = readTorrent(bytes);
     return { magnet: buildMagnet(infoHash, result.name, announce ? [announce] : []), infoHash };
   },

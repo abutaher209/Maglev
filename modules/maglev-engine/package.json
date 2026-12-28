@@ -2,7 +2,7 @@
   "name": "maglev-engine",
   "version": "0.1.0",
   "type": "module",
-  "description": "Custom Expo native module bridge for Maglev Rust BitTorrent engine",
+  "description": "Custom Expo native module bridge for One Downloader Rust BitTorrent engine",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
@@ -15,7 +15,7 @@
     "bittorrent",
     "maglev"
   ],
-  "author": "Maglev Team",
+  "author": "One Downloader Team",
   "license": "MIT",
   "peerDependencies": {
     "expo": "*"

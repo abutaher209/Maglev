@@ -21,7 +21,7 @@ import type { SubFormat, SubtitleCandidate, SubtitleContext, SubtitlePayload, Su
 
 export const ID = 'opensubtitles';
 export const OPENSUBTITLES_DEFAULT_BASE_URL = 'https://api.opensubtitles.com/api/v1';
-export const DEFAULT_USER_AGENT = 'Maglev v1.4';
+export const DEFAULT_USER_AGENT = 'OneDownloader v1.4';
 
 const SEARCH_CACHE_TTL_MS = 60_000;
 const SEARCH_CACHE_MAX = 40;
@@ -94,7 +94,7 @@ export function setOpenSubtitlesVersion(version: string): void {
 
 export function userAgentFor(version = '1.4'): string {
   const v = version.trim();
-  return v ? `Maglev v${v}` : DEFAULT_USER_AGENT;
+  return v ? `OneDownloader v${v}` : DEFAULT_USER_AGENT;
 }
 
 export function requestHeaders(opts: {
@@ -139,7 +139,7 @@ export function parseResetAtMs(resetUtc: unknown, resetText?: unknown, now = Dat
   return null;
 }
 
-/** Maps Maglev language codes (`pt-BR`, `zh-CN`, `en`) to OpenSubtitles query codes (`pt-br`, `zh-cn`, `en`). */
+/** Maps One Downloader language codes (`pt-BR`, `zh-CN`, `en`) to OpenSubtitles query codes (`pt-br`, `zh-cn`, `en`). */
 export function openSubtitlesLanguageParam(languages: readonly string[]): string {
   const seen = new Set<string>();
   const out: string[] = [];
@@ -225,7 +225,7 @@ export function decodeCandidateId(id: string): CandidateIdParts | null {
 }
 
 /**
- * Parses `/subtitles` JSON into Maglev `SubtitleCandidate[]`.
+ * Parses `/subtitles` JSON into One Downloader `SubtitleCandidate[]`.
  * Tagging rules (per #259):
  *   - `moviehash_match === true` (and request carried a hash) -> `'hash'` ("Fits this file")
  *   - `releasesMatch(query.fileName, release)` -> `'release'` ("Probably fits")

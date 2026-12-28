@@ -46,7 +46,7 @@ pub const ADBLOCK_VERSION: &str = "0.13.11";
 /// feature or parse option changes.
 pub const ENGINE_BUILD: &str = "b1 css-validation";
 
-/// The first bytes of Maglev's engine file, before the version line and adblock-rust's own bytes.
+/// The first bytes of One Downloader's engine file, before the version line and adblock-rust's own bytes.
 /// Version 2: the engine holds cosmetic rules. A version 1 file (network rules only) is refused and the engine
 /// is compiled again from the stored texts.
 const MAGIC: &[u8; 8] = b"MGLVFLT2";
@@ -87,12 +87,12 @@ pub struct ListSpec {
     pub path: String,
     #[serde(default)]
     pub format: String,
-    /// A list Maglev ships itself (uBO's own lists). Only these may use scriptlets that need the "trusted" permission.
+    /// A list One Downloader ships itself (uBO's own lists). Only these may use scriptlets that need the "trusted" permission.
     #[serde(default)]
     pub trusted: bool,
 }
 
-/// The one permission bit Maglev uses: a scriptlet marked `requiresTrust` in uBO's resources carries it, and only a
+/// The one permission bit One Downloader uses: a scriptlet marked `requiresTrust` in uBO's resources carries it, and only a
 /// list parsed with it may inject that scriptlet. A custom list the user added is never given it.
 pub const TRUSTED: PermissionMask = PermissionMask::from_bits(1);
 
@@ -174,7 +174,7 @@ fn header_line() -> String {
     format!("{ADBLOCK_VERSION} {ENGINE_BUILD}")
 }
 
-/// Maglev's engine file: magic, the version line ([header_line]), then adblock-rust's own bytes (which carry their
+/// One Downloader's engine file: magic, the version line ([header_line]), then adblock-rust's own bytes (which carry their
 /// own format version and checksum).
 fn write_engine(mut out: impl Write, body: &[u8]) -> std::io::Result<()> {
     out.write_all(MAGIC)?;
@@ -231,8 +231,8 @@ fn write_atomic(path: &str, body: &[u8]) -> Result<(), FilterError> {
 }
 
 /// The lists parsed with the trusted permission: the ones Kotlin marked, except any list from uBlock Origin's catalog
-/// (`ubo:` ids), which a user turns on and Maglev downloads onto that phone. Kotlin never marks one; this holds even if
-/// a bug there did, because such a list's rules come from third parties Maglev has not reviewed.
+/// (`ubo:` ids), which a user turns on and One Downloader downloads onto that phone. Kotlin never marks one; this holds even if
+/// a bug there did, because such a list's rules come from third parties One Downloader has not reviewed.
 pub(crate) fn trusted_ids(specs: &[ListSpec]) -> Vec<&str> {
     specs
         .iter()

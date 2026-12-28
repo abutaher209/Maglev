@@ -4,8 +4,8 @@ import android.content.Context
 import android.os.Build
 
 /**
- * Who installed Maglev.
- * When [managedBy] is not null another app owns updates, and Maglev never downloads or installs one.
+ * Who installed One Downloader.
+ * When [managedBy] is not null another app owns updates, and One Downloader never downloads or installs one.
  */
 object InstallSource {
     private val FDROID = setOf(

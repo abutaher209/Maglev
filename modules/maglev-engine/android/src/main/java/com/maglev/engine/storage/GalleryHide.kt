@@ -8,10 +8,10 @@ import java.io.File
 
 /**
  * "Hide from gallery" (the hideFromGallery setting). While on, an empty `.nomedia` sits in the folder
- * Maglev saves to, and Maglev does not ask the media scanner about its files. JS pushes the setting inside the
+ * One Downloader saves to, and One Downloader does not ask the media scanner about its files. JS pushes the setting inside the
  * `setGovernance` payload and the module saves it here, so it is read with no JS running.
  *
- * Maglev removes only a `.nomedia` it created itself, and only while that file is still empty.
+ * One Downloader removes only a `.nomedia` it created itself, and only while that file is still empty.
  */
 object GalleryHide {
     private const val TAG = "MaglevGalleryHide"

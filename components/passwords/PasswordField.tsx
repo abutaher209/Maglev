@@ -12,7 +12,7 @@ type Props = Omit<TextFieldProps, 'secureTextEntry' | 'trailing'> & {
 };
 
 /**
- * The one box a password is typed in. Dots at first; the eye shows it, and it turns back to dots when Maglev is
+ * The one box a password is typed in. Dots at first; the eye shows it, and it turns back to dots when One Downloader is
  * left. It always sits inside a PasswordBox, which keeps the phone's password app out of it and, with `secure`, screenshots.
  */
 export function PasswordField({ phoneFills = false, onReadable, ...rest }: Props) {

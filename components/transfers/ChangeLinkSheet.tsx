@@ -12,7 +12,7 @@ import { RELINK } from './relink';
 /**
  * The Change link sheet on a download's page. One sheet for the whole job, so the page never grows: the current
  * link with Copy link, then the paste form, and when the engine says the new link is another file (or can't continue)
- * the choice takes the form's place. `pausedWhile` says Maglev paused the download for this, and that closing the
+ * the choice takes the form's place. `pausedWhile` says One Downloader paused the download for this, and that closing the
  * sheet runs it again.
  */
 export function ChangeLinkSheet({

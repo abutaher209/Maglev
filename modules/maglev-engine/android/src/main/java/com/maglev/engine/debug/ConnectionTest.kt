@@ -27,9 +27,9 @@ import org.json.JSONObject
 
 /**
  * "Test this download's connection" on a file the browser found, in pull request builds only. It sends one request for
- * that file four ways, with the headers and the cookie a download of it sends: Maglev's own downloader over HTTP/1.1
+ * that file four ways, with the headers and the cookie a download of it sends: One Downloader's own downloader over HTTP/1.1
  * and offering HTTP/2 (Rust, http_dl/driver/conn_test.rs), OkHttp over HTTP/1.1, and Android's HttpEngine (Android 14
- * and later). Some sites refuse Maglev's downloader and serve the browser; whether they serve OkHttp or HttpEngine
+ * and later). Some sites refuse One Downloader's downloader and serve the browser; whether they serve OkHttp or HttpEngine
  * decides how a fallback through Android's own network stack is built (handbook/designs/network-relay.md).
  *
  * The app gets each answer's status, protocol, server, whether a Cloudflare block page came back, and which headers were

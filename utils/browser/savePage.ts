@@ -1,6 +1,6 @@
 /**
  * Save as PDF in the page menu: what its row says and what each answer shows. The page goes to Android's print screen,
- * where the person picks Save as PDF and a place, so Maglev never has the file and has no "saved" message of its own.
+ * where the person picks Save as PDF and a place, so One Downloader never has the file and has no "saved" message of its own.
  */
 import { savePdfCopy } from '../../constants/browserSavePdfCopy';
 

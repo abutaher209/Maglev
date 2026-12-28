@@ -247,7 +247,7 @@ class PostSelectionTest {
     @Test fun unreadablePostsNamePhotosAndOfferTheBrowser() {
         assertTrue(VideoHosts.isPostLink(galleryPage))
         assertEquals("Couldn't read this post", QuickShareText.errorTitle("SITE_NO_VIDEO", post = true))
-        assertEquals("Maglev couldn't find any photos or videos to save. Open the post in Maglev's browser.",
+        assertEquals("One Downloader couldn't find any photos or videos to save. Open the post in One Downloader's browser.",
             QuickShareText.errorBody("SITE_NO_VIDEO", post = true))
         assertEquals("No media here", QuickShareText.errorTitle("SITE_NO_VIDEO"))
     }

@@ -260,7 +260,7 @@ export function parseFeed(xml: string): ParsedFeed {
 
 /**
  * Fetches and parses one feed. Throws Error with a plain message (timeout, HTTP status, not a feed). [opts.allowOwnStart]
- * is for a feed the user added or is adding (one on a NAS at home may be read); a feed address Maglev made up itself
+ * is for a feed the user added or is adding (one on a NAS at home may be read); a feed address One Downloader made up itself
  * leaves it off.
  */
 export async function fetchFeed(url: string, opts: { allowOwnStart?: boolean } = {}): Promise<ParsedFeed> {

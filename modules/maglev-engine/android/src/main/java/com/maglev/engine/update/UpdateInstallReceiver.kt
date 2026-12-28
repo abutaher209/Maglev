@@ -47,7 +47,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     emit(app, sessionOf(intent), mapOf("ok" to true, "status" to "needs_user"))
                 }
             }
-            // The system restarts Maglev's process as part of the install. MY_PACKAGE_REPLACED posts the notice.
+            // The system restarts One Downloader's process as part of the install. MY_PACKAGE_REPLACED posts the notice.
             PackageInstaller.STATUS_SUCCESS -> emit(app, sessionOf(intent), mapOf("ok" to true, "status" to "installed"))
             // You cancelled: the file stays and the card offers Install again. Never remembered.
             PackageInstaller.STATUS_FAILURE_ABORTED -> {

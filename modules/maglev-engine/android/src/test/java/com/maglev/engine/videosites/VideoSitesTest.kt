@@ -948,7 +948,7 @@ class VideoSitesTest {
         assertNull(PhotoReader.pinImages(JSONObject().put("id", "15").put("carousel_data", JSONObject().put("carousel_slots", JSONArray().put(stray).put(stray)))))
     }
 
-    /** A refusal is said as one: an account where that can help, Maglev's browser where it can't, never "no photos". */
+    /** A refusal is said as one: an account where that can help, One Downloader's browser where it can't, never "no photos". */
     @Test fun aPostSiteThatRefusesIsNotAFailedRead() {
         val pin = "ERROR: [Pinterest] 12: Unable to download JSON metadata: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
         val hidden = VideoSites.classify(pin, linkSite = "pinterest.com")
@@ -995,7 +995,7 @@ class VideoSitesTest {
             assertEquals(VideoSites.VIDEO_UNAVAILABLE, VideoSites.classify(gone, pinAccount, "pinterest.com").code)
         }
         assertEquals(VideoSites.SIGN_IN_REFUSED, VideoSites.classify("ERROR: [Pinterest] 12: HTTP Error 403: Forbidden", pinAccount, "pinterest.com").code)
-        // A refusal is about the account on every post site, so it never says the site blocks Maglev, which has no Try again.
+        // A refusal is about the account on every post site, so it never says the site blocks One Downloader, which has no Try again.
         for ((tag, site) in listOf("Reddit" to "reddit.com", "Tumblr" to "tumblr.com")) for (code in listOf(401, 403)) {
             val e = VideoSites.classify("ERROR: [$tag] 5: HTTP Error $code: Refused", VideoSites.AccountUse(site, SignInSource.BROWSER, emptyList()), site)
             assertEquals(VideoSites.SIGN_IN_REFUSED, e.code)
@@ -1038,7 +1038,7 @@ class VideoSitesTest {
         assertEquals(VideoSites.FAILED, VideoSites.classify("ERROR: HTTP Error 429: Too Many Requests", linkSite = "blog.example").code)
         // Another site's reader on that page doesn't name the page.
         assertEquals(VideoSites.FAILED, VideoSites.classify("ERROR: [Streamable] x: HTTP Error 429: Too Many Requests", linkSite = "blog.example").code)
-        // A site on Maglev's list, whatever reader ran, and one whose own reader says so.
+        // A site on One Downloader's list, whatever reader ran, and one whose own reader says so.
         val listed = VideoSites.classify(plain, linkSite = "streamable.com", mediaSite = true)
         assertEquals(VideoSites.RATE_LIMITED, listed.code)
         assertEquals("streamable.com", listed.site)

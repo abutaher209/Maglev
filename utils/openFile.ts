@@ -23,7 +23,7 @@ interface OpenOptions {
 /**
  * Runs an open call and answers every outcome in plain words.
  * - No app for the type: says so and offers Show folder.
- * - The folder can't be read any more: when it is the download folder Maglev holds, offers Pick folder again and
+ * - The folder can't be read any more: when it is the download folder One Downloader holds, offers Pick folder again and
  *   opens the file once more after a pick. Any other folder can't be fixed from here, so it only says so and
  *   offers Show folder.
  * - An APK: Android's installer asks about "Install unknown apps" itself and carries on once the user allows it,

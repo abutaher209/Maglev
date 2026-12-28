@@ -3,7 +3,7 @@ package com.maglev.engine.videosites.signin
 import com.maglev.engine.browser.RegistrableHost
 
 /**
- * Which site an account belongs to, and what Maglev knows about each site's sign-in. Pure, no Android types.
+ * Which site an account belongs to, and what One Downloader knows about each site's sign-in. Pure, no Android types.
  * The tables are the ones in specs/video-sites-cookies/README.md (Sites, aliases and extractors).
  */
 object SignInSites {
@@ -78,7 +78,7 @@ object SignInSites {
 
     /**
      * Sites where one cookie says you're signed in: a non-empty cookie of this name on the site. Instagram's `sessionid`
-     * is there only while signed in, so Maglev can tell without a "signed in here" record, and a sign-in that only
+     * is there only while signed in, so One Downloader can tell without a "signed in here" record, and a sign-in that only
      * rewrites cookies the browser already had still counts. (YouTube has its own, stricter check.)
      */
     private val LOGIN_COOKIES: Map<String, String> = mapOf(INSTAGRAM to "sessionid")

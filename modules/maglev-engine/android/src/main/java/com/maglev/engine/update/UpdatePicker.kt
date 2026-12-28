@@ -38,10 +38,10 @@ import org.json.JSONObject
  */
 object UpdatePicker {
     private const val TAG = "MaglevUpdatePicker"
-    /** Kaos599/Maglev's repository id. GitHub keeps it through renames and transfers. */
-    const val REPO_ID = 1441873455L
+    /** One Downloader fork: self-update disabled until Boss configures his own release repo (id + slug). */
+    const val REPO_ID = 0L
     /** Its owner and name, for the github.com addresses of [checkViaGithub] and release pages. These can change on a rename. */
-    const val REPO_SLUG = "Kaos599/Maglev"
+    const val REPO_SLUG = ""
     private const val RELEASES_BASE = "https://github.com/$REPO_SLUG/releases"
     const val LIST_URL = "https://api.github.com/repositories/$REPO_ID/releases?per_page=100"
     /** Ten pages of 100 releases is far more than will ever be newer than an installed copy. */
@@ -103,7 +103,7 @@ object UpdatePicker {
         }
     }
 
-    /** The newest release this phone's Android is too old for: "Maglev [version] needs Android [minSdk]". */
+    /** The newest release this phone's Android is too old for: "One Downloader [version] needs Android [minSdk]". */
     class NewerAndroid(val version: String, val minSdk: Int)
 
     sealed class Result {
@@ -257,6 +257,7 @@ object UpdatePicker {
      * Blocking; call off the main thread. Never throws.
      */
     fun check(context: Context, appVersion: String = versionName(context)): Result {
+        if (REPO_SLUG.isEmpty() || REPO_ID == 0L) return Result.Found(null, "none", null, emptySet())
         val c = context.applicationContext
         return try {
             checkSigned(c, appVersion)
@@ -468,7 +469,7 @@ object UpdatePicker {
                 conn.connectTimeout = CONNECT_TIMEOUT_MS
                 conn.readTimeout = READ_TIMEOUT_MS
                 conn.useCaches = false
-                conn.setRequestProperty("User-Agent", "Maglev")
+                conn.setRequestProperty("User-Agent", "OneDownloader")
                 conn.setRequestProperty("Accept", "application/octet-stream")
                 val code = conn.responseCode
                 if (code in setOf(301, 302, 303, 307, 308)) {
@@ -549,6 +550,7 @@ object UpdatePicker {
      * leaves every APK check to `verify`.
      */
     fun checkUnsigned(context: Context, appVersion: String, mode: String): Result {
+        if (REPO_SLUG.isEmpty()) return Result.Failed("NETWORK")
         val c = context.applicationContext
         UpdateStore.clearIfUpdated(c)
         val installed = AppUpdater.installedVersionCode(c) ?: return Result.Failed("NETWORK")

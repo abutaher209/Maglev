@@ -87,8 +87,8 @@ function check(name, cond, extra) {
   check('and off', mine2[0].on === false);
   const ov = { alpha: { enabled: false, note: 'Back next week' }, beta: { enabled: false } };
   const off = S.sourceRows([A, B, C], { sourceEnabled: { alpha: true, beta: true } }, ov);
-  check('"Turned off by Maglev": the list wins over the user switch and carries its note', off[0].on === false && off[0].turnedOff.note === 'Back next week' && off[1].on === false && off[1].turnedOff.note === null && off[2].turnedOff === null);
-  check('turned-off text is the exact text', copy.TURNED_OFF_BY_MAGLEV === 'Turned off by Maglev');
+  check('"Turned off by One Downloader": the list wins over the user switch and carries its note', off[0].on === false && off[0].turnedOff.note === 'Back next week' && off[1].on === false && off[1].turnedOff.note === null && off[2].turnedOff === null);
+  check('turned-off text is the exact text', copy.TURNED_OFF_BY_MAGLEV === 'Turned off by One Downloader');
   check('the rows agree with enabledProviders (what actually runs)', eq(S.sourceRows([A, B, C], { sourceEnabled: { beta: true } }, ov).filter((r) => r.on).map((r) => r.id), reg.enabledProviders({ enabled: true, sourceEnabled: { beta: true } }, ov, [A, B, C]).map((p) => p.id)));
   check('the page value counts sources that are on, and says so when there are none', S.sourcesValue(rows) === '2 on' && S.sourcesValue(off) === '1 on' && S.sourcesValue([]) === 'None yet');
   check('with the shipped registry the rows build without error', Array.isArray(S.sourceRows(reg.SUBTITLE_PROVIDERS, { sourceEnabled: {} }, null)));

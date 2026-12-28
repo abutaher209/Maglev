@@ -20,7 +20,7 @@ import { moveOldSignIns, usePasswordsStatus } from '../../utils/passwords/usePas
 import { pickerCancelled } from '../../utils/passwords/picker';
 import type { Charge } from '../../utils/passwords/types';
 
-/** Settings › Browser › Passwords: which app keeps them, and what Maglev has saved. */
+/** Settings › Browser › Passwords: which app keeps them, and what One Downloader has saved. */
 export default function PasswordsSettings() {
   const router = useRouter();
   const { colors } = useTheme();

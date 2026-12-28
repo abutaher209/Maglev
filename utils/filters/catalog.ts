@@ -64,7 +64,7 @@ export function customListId(url: string): string {
  * What 1.4 makes of the list addresses saved by 1.3 and older (`blocklistUrls`), once:
  * - none, or StevenBlack alone (the default, never touched): the nine lists, StevenBlack and HaGeZi Pro off, as a fresh install;
  * - anything else: every address stays on, StevenBlack as its own list when it was there, the others as lists under
- *   Hosts (hosts files, as Maglev always read them).
+ *   Hosts (hosts files, as One Downloader always read them).
  */
 export function migrateBlocklistUrls(urls: readonly string[]): { filterLists: string[]; customLists: string[] } {
   const clean = [...new Set(urls.map((u) => u.trim()).filter((u) => /^https:\/\/\S+$/i.test(u)))];
@@ -86,7 +86,7 @@ export interface CatalogConfig {
 /**
  * What native gets from the prefs: the lists on, the added addresses with their ids, and the address of each catalog
  * list that is on (only those; the rest of the catalog stays in the app). A `ubo:` id the catalog doesn't know is left
- * out. [quiet] are lists Maglev switched on itself this session, so a failed first download isn't taken as a tap that
+ * out. [quiet] are lists One Downloader switched on itself this session, so a failed first download isn't taken as a tap that
  * should switch them back off.
  */
 export function filterConfigOf(

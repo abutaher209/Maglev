@@ -49,7 +49,7 @@ export const glossary = {
 export const ACRONYMS = ['VPN', 'URL', 'RSS', 'SD', 'DHT', 'IP', 'ID', 'USB', 'UI', 'OK', 'API', 'VLC', 'HTTP', 'HTTPS', 'UPnP'] as const;
 
 /** Capitalised words that may appear mid-sentence. */
-export const PROPER_WORDS = ['Maglev', "Maglev's", 'Android', 'Transfers', 'Wi-Fi', 'Atom', 'Settings', 'Search', 'Feeds', 'Undo', 'Retry', 'Install', 'Remove'] as const;
+export const PROPER_WORDS = ['One', 'Downloader', "Downloader's", 'Android', 'Transfers', 'Wi-Fi', 'Atom', 'Settings', 'Search', 'Feeds', 'Undo', 'Retry', 'Install', 'Remove'] as const;
 
 const toName = (s: string | number) => String(s);
 
@@ -119,7 +119,7 @@ export const notices = {
   /** app/(tabs)/search.tsx */
   search: {
     noTracker: "The source didn't supply a tracker.",
-    insecureLink: "This link isn't secure, so Maglev won't download it.",
+    insecureLink: "This link isn't secure, so One Downloader won't download it.",
     following: (title: string | number) => `Following ${toName(title)}.`,
     alreadyFollowing: (title: string | number) => `Already following ${toName(title)}.`,
     pageCheck: (source: string | number) => `${toName(source)} asks for a check. Open the result in the browser.`,
@@ -135,7 +135,7 @@ export const notices = {
     popup: 'Blocked a pop-up.',
     scheme: 'Blocked a link that opens another app.',
     permission: 'Blocked a request for your camera, mic or location.',
-    drm: "This video is protected. Maglev can't save it.",
+    drm: "This video is protected. One Downloader can't save it.",
     /** Copying a file the page built itself (a Download or Export button). */
     fileBusy: 'Getting the file from the page.',
     interruptedDownload: 'The page interrupted the download.',
@@ -152,7 +152,7 @@ export const notices = {
     },
     addedToTransfers: 'Added to Transfers.',
     /** The app was closed while a big batch was still being added. */
-    batchUnfinished: (n: number) => `${n} ${n === 1 ? 'file was' : 'files were'} not added before Maglev closed.`,
+    batchUnfinished: (n: number) => `${n} ${n === 1 ? 'file was' : 'files were'} not added before One Downloader closed.`,
     /** The summary after a batch. `duplicate` is files already in Transfers. `queued`: the batch was added with Add to queue. */
     batchDone: (added: string | number, duplicate: string | number, failed: string | number, queued = false) => {
       const a = Number(added);
@@ -215,7 +215,7 @@ export const notices = {
   storage: {
     folderUpdated: 'Download folder updated.',
     defaultFolderRestored: 'Using the default download folder.',
-    /** After Delete files, when some couldn't be shown to be Maglev's or couldn't be deleted. */
+    /** After Delete files, when some couldn't be shown to be One Downloader's or couldn't be deleted. */
     filesStayed: (n: number | string, folder: string) =>
       Number(n) === 1 ? `1 file stayed in ${toName(folder)}. Delete it in a file manager.` : `${n} files stayed in ${toName(folder)}. Delete them in a file manager.`,
   },
@@ -231,16 +231,16 @@ export const banners = {
     legacyStorageDenied: { title: 'Storage access denied', body: 'Files are saved in app storage instead.' },
   },
   storage: {
-    folderAccessLost: { title: 'Folder access lost', body: 'Maglev can no longer write to your chosen folder.' },
+    folderAccessLost: { title: 'Folder access lost', body: 'One Downloader can no longer write to your chosen folder.' },
     appStorageFallback: { title: 'Files are saved in app storage', body: 'Choose a folder to save them where your file manager can see them.' },
   },
   browser: {
     installer: { title: 'This is an app installer', body: 'Only download it if you trust the site.' },
-    sslRefused: { title: "Couldn't open this page securely", body: "The site's certificate isn't trusted, so Maglev stopped." },
+    sslRefused: { title: "Couldn't open this page securely", body: "The site's certificate isn't trusted, so One Downloader stopped." },
     localRefused: { title: 'Blocked a device on your network', body: "Pages can't send you there. Type the address yourself if you trust it." },
     streamProtected: { title: 'This video is protected' },
     streamLive: { title: 'This is a live stream' },
-    streamUnsupported: { title: "Maglev can't save this kind of stream" },
+    streamUnsupported: { title: "One Downloader can't save this kind of stream" },
     streamFailed: { title: "Couldn't read this stream" },
   },
   addDownload: {
@@ -287,11 +287,11 @@ export const SEARCH_TURN_ON_MORE = 'Turn on more sources';
 export const SEARCH_ADD_SOURCES = 'Add sources';
 /** A source that refused a search right after you passed its check, in Search and in Settings → Search sources. */
 export const refusedSourceCopy = {
-  line: (source: string | number): string => `${toName(source)} still refuses Maglev after the check. You can search it in the browser.`,
+  line: (source: string | number): string => `${toName(source)} still refuses One Downloader after the check. You can search it in the browser.`,
   open: (source: string | number): string => `Open ${toName(source)}`,
   dismiss: (source: string | number): string => `Hide this line about ${toName(source)}`,
   /** The short reason in the list of sources that did not answer. */
-  reason: 'Refused Maglev after the check',
+  reason: 'Refused One Downloader after the check',
 };
 /** In Settings → Search sources, after a check was passed. */
 export const sourceCheckCopy = {
@@ -301,13 +301,13 @@ export const sourceCheckCopy = {
   noAnswer: "Passed, but it didn't answer. Tap ? to try again.",
   /** In the check itself, after a minute on a page that shows no check. */
   noCheck: (source: string | number): string => `No check on this page? Try again, or search ${toName(source)} in the browser.`,
-  /** Under "Clear robot-check passes". A source that refuses Maglev leaves no pass, only the refusal to forget. */
-  clear: (sites: number): string => `Forget ${sites === 0 ? 'which sources refused Maglev' : `the checks you passed on ${sites} ${sites === 1 ? 'site' : 'sites'}`}. You'll be asked again.`,
+  /** Under "Clear robot-check passes". A source that refuses One Downloader leaves no pass, only the refusal to forget. */
+  clear: (sites: number): string => `Forget ${sites === 0 ? 'which sources refused One Downloader' : `the checks you passed on ${sites} ${sites === 1 ? 'site' : 'sites'}`}. You'll be asked again.`,
 };
 export const offSourcesSentence = (k: number): string => (k === 1 ? '1 more source is off.' : `${k} more sources are off.`);
 
 /** The button on empty.engineStuck, on the waiting screen and over the saved list. */
-export const RESTART_MAGLEV = 'Restart Maglev';
+export const RESTART_MAGLEV = 'Restart One Downloader';
 
 export const empty = {
   settingsFeedRules: { title: 'No rules yet', body: 'A rule picks which new items to download.' },
@@ -325,7 +325,7 @@ export const empty = {
   transfers: {
     none: { title: 'Nothing downloading', body: 'Paste a link to a video, file, magnet or torrent, or find something.' },
     /** Under the finder tiles: the Share route, which the screen's buttons don't cover. */
-    shareHint: 'In another app, tap "Share", then Maglev.',
+    shareHint: 'In another app, tap "Share", then One Downloader.',
     noMatch: { title: 'No matching transfers', body: 'Try a different search.' },
     noneInFilter: (filter: string | number) => ({
       title: `No ${toName(filter).toLowerCase()} transfers`,
@@ -358,7 +358,7 @@ export const empty = {
     noMatchingFiles: { title: 'No files match', body: 'Try a different search or clear the filter.' },
     duplicate: { title: 'Already in Transfers', body: 'This torrent is already added.' },
     timedOut: { title: "Couldn't find torrent info" },
-    timedOutMagnet: 'No peers answered in time. Retry, or add it anyway and Maglev keeps looking.',
+    timedOutMagnet: 'No peers answered in time. Retry, or add it anyway and One Downloader keeps looking.',
     timedOutFile: 'No peers answered in time.',
     readFailed: { title: "Couldn't read this torrent" },
     /** A .torrent another app handed over could not be read (Android only shares it for a moment): the picker is the way out. */
@@ -385,13 +385,13 @@ export const empty = {
   browser: {
     start: { title: 'Nothing open yet', body: 'Type an address or search for something above.' },
     crashed: { title: 'This page stopped working', body: 'Reload to try it again.' },
-    noFiles: { title: 'No files found yet', body: 'Play a video or open a page with files. Maglev lists what it finds here.' },
+    noFiles: { title: 'No files found yet', body: 'Play a video or open a page with files. One Downloader lists what it finds here.' },
     noAllowedSites: { title: 'No allowed sites', body: 'Sites where you turn blocking off show up here.' },
     historyEmpty: { title: 'No history yet', body: 'Pages you open in the browser show up here.' },
     historyOff: { title: 'History is off', body: 'Turn it on in the browser settings to keep pages you open.' },
     historyNoneInRange: { title: 'Nothing here', body: 'No pages from this time. Tap the chip again to see everything.' },
     historyNoResults: { title: 'No matches', body: 'Try another word or part of an address.' },
-    historyFailed: { title: "History isn't available", body: "Maglev couldn't open it. Try again." },
+    historyFailed: { title: "History isn't available", body: "One Downloader couldn't open it. Try again." },
   },
   engineError: {
     title: "The downloader didn't start",
@@ -404,8 +404,8 @@ export const empty = {
   /** app/_layout.tsx and NoticeHost, when the start has gone on so long that it may never end. */
   engineStuck: {
     title: "The downloader hasn't started",
-    body: 'Restart Maglev to try again. Your downloads stay in the list.',
-    restartFailed: "Maglev couldn't restart. Close it from your recent apps and open it again.",
+    body: 'Restart One Downloader to try again. Your downloads stay in the list.',
+    restartFailed: "One Downloader couldn't restart. Close it from your recent apps and open it again.",
   },
   /** utils/addErrorNotice.ts, app/add-torrent.tsx, app/engine-error.tsx */
   engineStopped: {
@@ -450,10 +450,10 @@ export const addTorrentSpaceCopy = {
   biggestFirst: 'Biggest first',
   biggestFirstHint: 'Untick the largest files until the rest fits',
   skipToFit: 'Untick this and it fits',
-  stagingMaglev: 'Maglev storage',
+  stagingMaglev: 'One Downloader storage',
   stagingTarget: 'Target folder',
   stagingFree: (size: string) => `${size} free`,
-  stagingNote: 'Files wait in Maglev storage before they move, so room there counts twice.',
+  stagingNote: 'Files wait in One Downloader storage before they move, so room there counts twice.',
   barLabel: (picked: string, room: string, over: boolean) =>
     `${picked} picked. Room for ${room}.${over ? ' Over the room.' : ''}`,
 } as const;
@@ -537,7 +537,7 @@ export const historyCopy = {
     suggest: 'Suggest from history',
     suggestSubtitle: 'Shows matching pages while you type an address.',
     suggestPrivateNote: 'Hidden while Private browsing is on.',
-    clearOnClose: 'Clear history when Maglev closes',
+    clearOnClose: 'Clear history when One Downloader closes',
     open: 'History',
     clear: 'Clear history',
   },
@@ -545,7 +545,7 @@ export const historyCopy = {
     rangeTitle: 'Clear history',
     rangeSubtitle: 'Removes pages you opened in the browser.',
     dataTitle: 'Clear browsing data',
-    dataSubtitle: 'Signs you out of sites and resets site checks passed in Search. A few sites may stay signed in until you restart Maglev. Saved passwords stay unless you tick them.',
+    dataSubtitle: 'Signs you out of sites and resets site checks passed in Search. A few sites may stay signed in until you restart One Downloader. Saved passwords stay unless you tick them.',
     ranges: { hour: 'Last hour', today: 'Today', week: 'Last 7 days', all: 'All time' },
     history: 'History',
     cookies: 'Cookies and site data',
@@ -559,25 +559,25 @@ export const historyCopy = {
 
 /** Labels for browser tabs, the link menu and pop-ups. */
 /**
- * A phone with no working WebView (Chrome and Android System WebView both off or broken). Maglev's browser, its sign-in
+ * A phone with no working WebView (Chrome and Android System WebView both off or broken). One Downloader's browser, its sign-in
  * and the Cloudflare check need one; downloads, torrents and video links don't.
  */
 export const noWebView = {
   title: "The browser can't open",
   body:
-    "Maglev's browser needs Android System WebView or Chrome. Turn one of them on in app settings, then come back. If the browser still doesn't open, close Maglev from your recent apps and open it again. Downloads, torrents and video links still work.",
+    "One Downloader's browser needs Android System WebView or Chrome. Turn one of them on in app settings, then come back. If the browser still doesn't open, close One Downloader from your recent apps and open it again. Downloads, torrents and video links still work.",
   openSettings: 'Open app settings',
   back: 'Back',
-  /** A WebView part broke while no WebView was on: only a new start of Maglev brings the browser back. */
+  /** A WebView part broke while no WebView was on: only a new start of One Downloader brings the browser back. */
   restartBody:
-    "Maglev's browser needs Android System WebView or Chrome. Turn one of them on in app settings, then restart Maglev so the browser can use it. Downloads, torrents and video links still work.",
-  /** The same, while downloads run: Maglev restarts itself only when nothing would be cut off. */
+    "One Downloader's browser needs Android System WebView or Chrome. Turn one of them on in app settings, then restart One Downloader so the browser can use it. Downloads, torrents and video links still work.",
+  /** The same, while downloads run: One Downloader restarts itself only when nothing would be cut off. */
   restartBusyBody:
-    "Maglev's browser needs Android System WebView or Chrome. Turn one of them on in app settings. Then Maglev has to restart, and it can only do that while nothing is downloading or seeding. Pause your downloads, then come back here.",
-  restart: 'Restart Maglev',
-  restartFailed: "Maglev couldn't restart. Close it from your recent apps and open it again.",
+    "One Downloader's browser needs Android System WebView or Chrome. Turn one of them on in app settings. Then One Downloader has to restart, and it can only do that while nothing is downloading or seeding. Pause your downloads, then come back here.",
+  restart: 'Restart One Downloader',
+  restartFailed: "One Downloader couldn't restart. Close it from your recent apps and open it again.",
   solver:
-    "This check needs Android System WebView or Chrome. Turn one of them on, then come back. If it still doesn't open, close Maglev from your recent apps and open it again.",
+    "This check needs Android System WebView or Chrome. Turn one of them on, then come back. If it still doesn't open, close One Downloader from your recent apps and open it again.",
 };
 
 export const browserTabs = {
@@ -658,7 +658,7 @@ export const browserTabs = {
     clearSiteTitle: "Clear this site's data?",
     clearSiteBody: (host: string) => `You'll be signed out of ${host}.`,
     /** On every page: WebView keeps an HTTP sign-in on plain http and in private tabs too. */
-    clearSiteLive: ' If this site asked for a sign-in before showing the page, you may stay signed in until you restart Maglev.',
+    clearSiteLive: ' If this site asked for a sign-in before showing the page, you may stay signed in until you restart One Downloader.',
     /** Only where a sign-in can be saved: https, outside private browsing. */
     clearSiteSignIns: ' Saved passwords stay.',
     clearSiteAction: 'Clear',
@@ -675,7 +675,7 @@ export const browserTabs = {
     allowedSites: 'Sites allowed to open pop-ups',
     remove: 'Remove',
     darkPages: 'Dark pages',
-    darkPagesSubtitle: 'Darken pages that only have a light look, when Maglev is dark.',
+    darkPagesSubtitle: 'Darken pages that only have a light look, when One Downloader is dark.',
   },
   /** Tab groups (handbook/designs/tab-groups.md). */
   groups: {
@@ -870,7 +870,7 @@ export const foundTray = {
     outside: (n: number) => `${n} outside your size.`,
     small: (n: number) => `${n} small ${n === 1 ? 'file' : 'files'}.`,
   },
-  /** Button on "38 files were not added before Maglev closed." */
+  /** Button on "38 files were not added before One Downloader closed." */
   addMissing: (n: number) => (n === 1 ? 'Add it' : 'Add them'),
   addingToQueue: (n: number) => `Adding ${n} ${n === 1 ? 'file' : 'files'} to the queue.`,
   tapToSelect: 'Tap the files you want',
@@ -925,11 +925,11 @@ export const partsRow = {
 export const saveToCard = {
   title: 'Save to',
   chipDefault: 'Default',
-  /** The type chip while Maglev can't tell the type yet, and for a batch, where each file has its own. */
+  /** The type chip while One Downloader can't tell the type yet, and for a batch, where each file has its own. */
   chipByType: 'By type',
   chipMore: 'More',
   noteDefault: 'Straight into your download folder',
-  noteStaged: 'Only for this download. The full download needs space on your phone before Maglev copies it here.',
+  noteStaged: 'Only for this download. The full download needs space on your phone before One Downloader copies it here.',
   noteUnverified: 'Couldn’t check this folder. Check that it’s available before you download.',
   noteOnlyThis: 'Only for this download',
   noteBatchByType: 'Each file goes in its type folder',
@@ -942,11 +942,11 @@ export const saveToCard = {
   choosePhone: 'Choose from phone',
   choosePhoneHint: "Opens Android's folder picker",
   nameTitle: 'New folder',
-  nameHint: 'Maglev remembers it under Your folders.',
+  nameHint: 'One Downloader remembers it under Your folders.',
   nameLabel: 'Folder name',
   useFolder: 'Use folder',
   cancel: 'Cancel',
-  missingTitle: (name: string) => `Maglev can't save to ${name}`,
+  missingTitle: (name: string) => `One Downloader can't save to ${name}`,
   missingBody: 'The folder was moved or deleted, or access was removed.',
   /** A folder picked just now that was never saved: it did not stop working, it never worked. */
   neverWorkedBody: 'Pick another one.',
@@ -955,21 +955,21 @@ export const saveToCard = {
   groupLabel: 'Choose where to save',
 } as const;
 
-/** Settings, Storage, Saved folders: the list of folders Maglev remembers from the Save to card. */
+/** Settings, Storage, Saved folders: the list of folders One Downloader remembers from the Save to card. */
 export const savedFoldersCopy = {
   title: 'Saved folders',
   subtitle: 'Folders you picked for one download',
   caption: 'Removing a folder only takes it off this list. Your files stay where they are.',
   clearAll: 'Clear all',
   clearTitle: 'Clear all saved folders?',
-  clearBody: 'Maglev forgets these folders. Your files stay where they are.',
+  clearBody: 'One Downloader forgets these folders. Your files stay where they are.',
   keep: 'Keep them',
   remove: (name: string) => `Remove ${name}`,
   removed: (name: string) => `Removed ${name}.`,
   cleared: (n: number) => (n === 1 ? 'Cleared 1 saved folder.' : `Cleared ${n} saved folders.`),
   undo: 'Undo',
   emptyTitle: 'No saved folders yet',
-  emptyBody: 'Pick a folder from More when you add a download. Maglev keeps your last ones here.',
+  emptyBody: 'Pick a folder from More when you add a download. One Downloader keeps your last ones here.',
 } as const;
 
 /** Labels on the browser's stream sheet. Not linted as notices; they are short field names. */
@@ -987,12 +987,12 @@ export const streamSheet = {
 export const onboarding = {
   welcome: {
     title: 'Download almost any link',
-    body: 'Share it to Maglev, or paste it here. Torrents work too.',
+    body: 'Share it to One Downloader, or paste it here. Torrents work too.',
     detail: 'Search many sources at once, find videos in the browser, and follow feeds for new releases.',
   },
   notifications: {
     title: 'Know when it is done',
-    body: 'Maglev tells you when a download finishes, and shows progress while it runs in the background.',
+    body: 'One Downloader tells you when a download finishes, and shows progress while it runs in the background.',
   },
   folder: {
     title: 'Download folder',
@@ -1000,7 +1000,7 @@ export const onboarding = {
   },
   background: {
     title: 'Keep running',
-    body: 'Android may stop downloads to save battery. Allow Maglev to keep running?',
+    body: 'Android may stop downloads to save battery. Allow One Downloader to keep running?',
   },
   mobileData: {
     title: 'Download on mobile data?',
@@ -1020,7 +1020,7 @@ export const addMenu = {
   multipleHint: 'Paste a list or import a .txt file',
 } as const;
 
-/** The refusal shown inside the in-app browser, where "open the page in Maglev's browser" would send people in a circle. */
+/** The refusal shown inside the in-app browser, where "open the page in One Downloader's browser" would send people in a circle. */
 export const BROWSER_LINK_REFUSED = 'The site refused this video. Play it for a moment, then try again.';
 /** The same refusal for a file in the browser sheet, where playing a video does nothing. */
 export const BROWSER_FILE_REFUSED = 'The site refused this download. Reload the page, then tap the file again.';
@@ -1059,7 +1059,7 @@ export const linkBatchCopy = {
     link: (host: string) => `Link · ${host}`,
     playlist: 'A playlist. Add it on its own to pick videos.',
     ownNetwork: 'On your own network. Add it on its own.',
-    unsupported: "Not a web link. Maglev can't add it.",
+    unsupported: "Not a web link. One Downloader can't add it.",
     inTransfers: 'Already in Transfers',
     overCap: 'Over the limit for one add',
     later: 'Link · checked when added',
@@ -1158,14 +1158,14 @@ export function mobileDataCountLine(onMetered: boolean, wifiOnly: boolean, n: nu
 }
 
 /**
- * A link download whose link had only a private key in it (a TorBox direct link with a token): Maglev keeps such links
- * on the phone, encrypted, so a restart resumes them. When it couldn't bring one back (the phone was restored, or Maglev
+ * A link download whose link had only a private key in it (a TorBox direct link with a token): One Downloader keeps such links
+ * on the phone, encrypted, so a restart resumes them. When it couldn't bring one back (the phone was restored, or One Downloader
  * closed before it saved it), the download waits with its bytes for the link again.
  */
 export const keptLinkCopy = {
   lead: 'Paste the link again to continue',
   title: 'Paste the link again',
-  body: "Maglev couldn't bring this link back after it closed. Paste it again, or a fresh one, to carry on from where it stopped.",
+  body: "One Downloader couldn't bring this link back after it closed. Paste it again, or a fresh one, to carry on from where it stopped.",
 } as const;
 
 /**
@@ -1213,7 +1213,7 @@ export const tabsCopy = {
 /** Settings > Appearance > App icon. The hint is linted like a banner body: at most 16 words, ends with a period. */
 export const appIconCopy = {
   label: 'App icon',
-  hint: 'Changes when you leave Maglev.',
+  hint: 'Changes when you leave One Downloader.',
   /** "Teal app icon, selected" */
   a11y: (name: string, selected: boolean) => `${name} app icon${selected ? ', selected' : ''}`,
 } as const;
@@ -1221,7 +1221,7 @@ export const appIconCopy = {
 /** The screen shown when a screen crashes, and the crash log row in Settings > About. */
 export const errorScreenCopy = {
   title: 'Something went wrong',
-  body: 'Maglev hit a problem on this screen. Reload to try again.',
+  body: 'One Downloader hit a problem on this screen. Reload to try again.',
   reload: 'Reload',
   copy: 'Copy crash report',
   copied: 'Report copied',
@@ -1271,7 +1271,7 @@ export const storageCopy = {
   yourFolder: 'your folder',
   yourFolders: 'your folders',
   /** Under every question that deletes files. A picked folder can hold files saved by an earlier version, or changed since. */
-  someMayStay: "Files Maglev can't confirm it saved stay in your folder.",
+  someMayStay: "Files One Downloader can't confirm it saved stay in your folder.",
   removed: (count: number) => `Removed ${count} ${count === 1 ? 'item' : 'items'}.`,
   removeFailed: "Couldn't remove everything. Try again.",
   selectNone: 'Select none',
@@ -1336,7 +1336,7 @@ export const sortByTypeCopy = {
   },
   detailBanner: {
     title: (rootName: string) => `Saved to the ${rootName} folder`,
-    body: (folderName: string) => `Maglev couldn't write to ${folderName}, so it saved here.`,
+    body: (folderName: string) => `One Downloader couldn't write to ${folderName}, so it saved here.`,
   },
 } as const;
 
@@ -1360,7 +1360,7 @@ export const backupCopy = {
   fileAccess: 'This backup is not encrypted. Anyone with the file can read what you include.',
   last: (when: string) => `Last backup ${when}`,
   never: 'No backup yet',
-  secrets: 'Passwords from the password manager are never saved in a backup. Maglev removes cookies, keys and tokens it recognizes. Links can still contain private information.',
+  secrets: 'Passwords from the password manager are never saved in a backup. One Downloader removes cookies, keys and tokens it recognizes. Links can still contain private information.',
   notIncluded: 'Private browsing history, private torrents, torrents with unknown privacy, downloaded files, chat history and the crash log stay out of backups.',
   exportDone: 'Backup saved',
   /** The file name goes in the body with break points after each dash and dot, so a narrow screen wraps it between words, not inside one. */
@@ -1391,7 +1391,7 @@ export const backupCopy = {
   },
   scheduleNote: 'This replaces the schedule on this phone.',
   feedRulesNote: 'New feed rules start off. Turn them on in Feeds.',
-  torrentsNote: 'Torrents and downloads are added paused. Files are not in the backup. Maglev checks saved folders first. Missing folders and temporary copies for the default location use this phone’s default folder.',
+  torrentsNote: 'Torrents and downloads are added paused. Files are not in the backup. One Downloader checks saved folders first. Missing folders and temporary copies for the default location use this phone’s default folder.',
   settingsConfirm: {
     title: 'Replace your settings?',
     body: 'The settings in this backup replace the ones on this phone.',
@@ -1422,7 +1422,7 @@ export const backupCopy = {
     defaults.length === 1
       ? `Restored. One folder name wasn't valid, so ${defaults[0]} went back to its default.`
       : `Restored. Some folder names weren't valid, so ${defaults.join(', ')} went back to their defaults.`,
-  restartNote: 'Some changes show after you restart Maglev.',
+  restartNote: 'Some changes show after you restart One Downloader.',
   startAll: 'Start all',
   started: (n: number) => `Started ${n}`,
   restoredTorrentsNotStarted: (n: number) => `Couldn't start ${n} restored ${n === 1 ? 'torrent' : 'torrents'}. Check Transfers.`,
@@ -1442,7 +1442,7 @@ export const statsCopy = {
     week: 'downloaded this week', weekOpen: 'downloaded this week so far',
     month: (m: string) => `downloaded in ${m}`, monthOpen: (m: string) => `downloaded in ${m} so far`,
     year: (y: string) => `downloaded in ${y}`, yearOpen: (y: string) => `downloaded in ${y} so far`,
-    all: 'downloaded with Maglev',
+    all: 'downloaded with One Downloader',
     vs: (size: string, more: boolean, what: string, soFar: boolean) => `${size} ${more ? 'more' : 'less'} than ${what}${soFar ? ' so far' : ''}`,
     same: (what: string) => `Same as ${what}`,
     since: (d: string) => `Since ${d}`,
@@ -1453,7 +1453,7 @@ export const statsCopy = {
     topSource: 'Top place', ofBytes: (p: number) => `${p}% of finished bytes`, notEnough: 'Not enough yet',
     blocked: 'Blocked', blockedSub: 'ads and trackers', countingFromToday: 'Counting from today',
   },
-  vias: { torrent: 'Torrents', video: 'Video sites', link: 'File links', browser: 'Browser', debrid: 'Debrid', share: 'Shared to Maglev', unknown: 'Unknown (before the update)' },
+  vias: { torrent: 'Torrents', video: 'Video sites', link: 'File links', browser: 'Browser', debrid: 'Debrid', share: 'Shared to One Downloader', unknown: 'Unknown (before the update)' },
   viaShort: { torrent: 'torrent', video: 'video site', link: 'file link', browser: 'browser', debrid: 'debrid', share: 'shared' },
   cargo: {
     title: 'Where it came from', size: 'Size', count: 'Count', measureLabel: 'Measure by',
@@ -1536,7 +1536,7 @@ export const statsCopy = {
     privacyNote: 'Amounts and one site name at most. Never titles, file names, page addresses or search words.',
     shareImage: 'Share image', close: 'Close',
     /** Drawn in capitals on the card (textTransform), so the copy itself stays in sentence case. */
-    kicker: (y: string) => `My ${y} on Maglev`,
+    kicker: (y: string) => `My ${y} on One Downloader`,
     /** "1,284 downloads, mostly after dark." The night words only when most finishes were from 21:00 to 04:59. Without the count (it is the big number) only the night words. */
     story: (n: string, count: number, night: boolean, withCount = true) =>
       withCount ? `${n} ${count === 1 ? 'download' : 'downloads'}${night ? ', mostly after dark.' : '.'}` : night ? 'Mostly after dark.' : '',
@@ -1572,7 +1572,7 @@ export const statsCopy = {
     body: "This removes every recorded download, day and month. Your downloaded files stay. This can't be undone.",
     confirm: 'Forget history', cancel: 'Cancel',
   },
-  off: { title: 'Stats are off', body: "Maglev isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.' },
+  off: { title: 'Stats are off', body: "One Downloader isn't keeping stats right now.", turnOn: 'Turn on stats', card: 'Turn on stats to see your downloads here. Nothing is recorded while they are off.' },
   failedRead: { title: "Stats couldn't be read", body: 'Try again later.' },
 } as const;
 
@@ -1629,8 +1629,8 @@ export const photoCopy = {
  */
 export const snapchatCopy = {
   downTitle: 'Try Snapchat again later',
-  down: "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later.",
-  storyTitle: "Maglev can't save this from Snapchat",
+  down: "Snapchat isn't working right now. One Downloader updates its video reader on its own, so try again later.",
+  storyTitle: "One Downloader can't save this from Snapchat",
   story: "Snapchat stories and profiles can't be saved.",
 } as const;
 // endregion snapchat
@@ -1650,7 +1650,7 @@ export const quickShareCopy = {
   savesTo: 'Saves to',
   download: 'Download',
   downloadAnyway: 'Download anyway',
-  openInMaglev: 'Open in Maglev',
+  openInMaglev: 'Open in One Downloader',
   freeUpSpace: 'Free up space',
   findVideos: 'Find media on this page',
   close: 'Close',
@@ -1670,28 +1670,28 @@ export const quickShareCopy = {
   noLink: 'No link in what you shared',
   copyDetails: 'Copy details',
   detailsCopied: 'Copied. Paste it into your bug report.',
-  alreadyIn: 'Already in Maglev',
+  alreadyIn: 'Already in One Downloader',
   /** Add to queue: the same add, paused. Mirrored in share/QuickShareText.kt. */
   addToQueue: 'Add to queue',
   addedToQueue: 'Added to queue',
   addingToQueue: 'Adding to queue',
-  added: 'Added to Maglev',
+  added: 'Added to One Downloader',
   repair: 'Restore torrent details',
   repairNote: 'Your folder and file choices stay the same.',
   repaired: 'Torrent details restored.',
-  addedServiceLater: 'Added to Maglev. It starts when you open the app.',
+  addedServiceLater: 'Added to One Downloader. It starts when you open the app.',
   couldNotAdd: "Couldn't add that. Try again.",
   /** A magnet sent to the default debrid service without the card. The service gets it a few seconds later, so this
    * says it is on its way, not that it arrived. Mirrored in share/QuickShareText.kt sendingTo. */
   sendingTo: (service: string) => `Sending to ${service}`,
-  engineFailed: "Maglev couldn't start. Open the app and try again.",
+  engineFailed: "One Downloader couldn't start. Open the app and try again.",
   /** The low-space line. Same wording as freeUpLine in utils/admissionCopy.ts; mirrored in QuickShareText.kt notEnoughSpace. */
   notEnoughSpace: (shortfall: string, othersPending: boolean) =>
     `Not enough space. Free up ${shortfall} to download this.${othersPending ? ' Your other downloads are using the rest.' : ''}`,
   /** Mirrored in share/QuickShareText.kt someKept. */
   someKept: (kept: number, total: number) => `Added ${kept} of ${total} files. The rest couldn't be read.`,
   /**
-   * The bar a share shows with Download right away on (share/QuickShareBar.kt): "Adding to Maglev" with Undo and Open,
+   * The bar a share shows with Download right away on (share/QuickShareBar.kt): "Adding to One Downloader" with Undo and Open,
    * its muted line is the site and what will be saved (`video.upTo`, the audio format), never a claim about the video.
    */
   bar: {
@@ -1726,16 +1726,16 @@ export const quickShareCopy = {
     chooseVideos: 'Choose videos',
     openInBrowser: 'Browser',
     updateNow: 'Update now',
-    addingToMaglev: 'Adding to Maglev',
+    addingToMaglev: 'Adding to One Downloader',
     slowTitle: 'This site is taking too long',
-    slowBody: "Maglev keeps trying for a little longer. You can also open it in Maglev's browser.",
+    slowBody: "One Downloader keeps trying for a little longer. You can also open it in One Downloader's browser.",
     playlistTitle: 'This link is a playlist',
     playlistBody: 'Choose which videos to download.',
-    tooLongBody: "Try again, or open it in Maglev's browser.",
+    tooLongBody: "Try again, or open it in One Downloader's browser.",
     noSpaceTitle: 'Not enough space for this download',
     alreadyBody: "It's in Transfers.",
     /** A background job whose add the engine refused because the download folder can't be written. */
-    storageTitle: "Maglev can't save to your download folder",
+    storageTitle: "One Downloader can't save to your download folder",
     storageBody: 'Pick the folder again in Storage settings.',
     openStorage: 'Storage settings',
     show: 'Show',
@@ -1746,14 +1746,14 @@ export const quickShareCopy = {
     needsNotifications: 'Download right away needs notifications. Turn them on in Settings.',
     upTo: (quality: string) => `Up to ${quality === '720p' ? '720p' : '1080p'}`,
     videosAndPhotos: (quality: string) => `Videos up to ${quality === '720p' ? '720p' : '1080p'}, photos full size`,
-    postVideos: (n: number) => `This post has ${n} videos. Maglev saves the first.`,
+    postVideos: (n: number) => `This post has ${n} videos. One Downloader saves the first.`,
     tooLong: (host: string) => `${host} took too long to answer`,
     freeUp: (size: string) => `Free up ${size} to download it.`,
     /** Error titles, banner style. The bodies are VIDEO_SITE_MESSAGES' wording. */
     errorTitles: {
-      SITE_NOT_SUPPORTED: 'No media Maglev can save here',
-      SITE_STREAM_ONLY: "Save this one from Maglev's browser",
-      SITE_NO_FORMAT: "Maglev can't save this video",
+      SITE_NOT_SUPPORTED: 'No media One Downloader can save here',
+      SITE_STREAM_ONLY: "Save this one from One Downloader's browser",
+      SITE_NO_FORMAT: "One Downloader can't save this video",
       SITE_PROTECTED: 'This video is locked',
       SITE_UNAVAILABLE: "This video isn't available",
       SITE_NEEDS_LOGIN: 'Needs your account',
@@ -1762,7 +1762,7 @@ export const quickShareCopy = {
       SITE_RATE_LIMITED: 'Too many downloads for now',
       SITE_MAY_NEED_LOGIN: 'May need your account',
       SIGN_IN_PRIVATE: 'Private browsing is on',
-      SIGN_IN_BROWSER_UNSUPPORTED: "Can't use Maglev's browser",
+      SIGN_IN_BROWSER_UNSUPPORTED: "Can't use One Downloader's browser",
       SIGN_IN_MISSING: 'Needs your account',
       /** `SIGN_IN_MISSING` from your cookies file. */
       SIGN_IN_MISSING_FILE: 'Not in your cookies file',
@@ -1775,10 +1775,10 @@ export const quickShareCopy = {
       SITE_UPCOMING: "This video hasn't started yet",
       NETWORK: "You're offline",
       VIDEO_SITES_OUTDATED: 'Video support needs an update',
-      SITE_RESTORE_PENDING: 'Restart Maglev',
+      SITE_RESTORE_PENDING: 'Restart One Downloader',
       SITE_READER_FAILED: "Video reader couldn't start",
       SITE_JS_ENGINE_FAILED: "Can't read YouTube on this phone",
-      SITE_BLOCKS_READER: 'This site is blocking Maglev',
+      SITE_BLOCKS_READER: 'This site is blocking One Downloader',
       PLAYLIST_EMPTY: 'Nothing to download in this playlist',
       LAN_ADDRESS: 'This address is on your own network',
       SITE_FAILED: "Couldn't read this video",
@@ -1813,7 +1813,7 @@ export const watchCopy = {
   lastNew: (name: string) => `Last new: ${name}`,
   noneNew: 'Nothing new yet',
   every: 'Check every',
-  backgroundNote: 'Checks can run a little late. Force-stopping Maglev pauses them.',
+  backgroundNote: 'Checks can run a little late. Force-stopping One Downloader pauses them.',
   riskyRow: 'Download from risky sources',
   riskyHint: 'Off: a copy found only on a risky source opens in Search first, with its warning.',
   riskyHintNoWarnings: 'Turn on "Warn about risky sources" in Settings, Search sources first.',
@@ -1838,36 +1838,36 @@ export const updateCopy = {
   },
   /** The newest release needs a newer Android than this phone has. */
   newerAndroid: (version: string, needs: string, stays: string, here: string) =>
-    `Maglev ${version} needs Android ${needs}. This phone stays on ${stays}, the last version for Android ${here}.`,
+    `One Downloader ${version} needs Android ${needs}. This phone stays on ${stays}, the last version for Android ${here}.`,
   /** Settings > Updates: the manual check that reads GitHub's tags and digests, not the signed update information. */
   unsigned: {
     title: 'Check for updates another way',
-    subtitle: 'Use this only if the usual check fails. Maglev will ask first.',
+    subtitle: 'Use this only if the usual check fails. One Downloader will ask first.',
     dialogTitle: 'Check without the signature?',
     dialogBody:
-      "Maglev normally offers only releases whose update information is signed. This check reads GitHub's release list instead. Maglev and Android still check that the file is ours and newer before it installs. It won't install on its own, and nothing it finds is remembered.",
+      "One Downloader normally offers only releases whose update information is signed. This check reads GitHub's release list instead. One Downloader and Android still check that the file is ours and newer before it installs. It won't install on its own, and nothing it finds is remembered.",
     confirm: 'Check GitHub',
     cancel: 'Cancel',
   },
-  available: (version: string) => `Maglev ${version} is available`,
+  available: (version: string) => `One Downloader ${version} is available`,
   managedBy: (by: 'fdroid' | 'obtainium' | 'play' | 'accrescent' | 'store') =>
     by === 'accrescent'
       ? 'Updates come from Accrescent.'
       : by === 'store'
-        ? 'Updates come from the app store you installed Maglev from.'
+        ? 'Updates come from the app store you installed One Downloader from.'
         : `Updates come from ${by === 'fdroid' ? 'F-Droid' : by === 'obtainium' ? 'Obtainium' : 'Google Play'}.`,
-  updatesRow: { title: 'Updates', autoCheck: 'Check automatically', autoCheckHint: 'Once a day, Maglev asks GitHub for the latest version.' },
+  updatesRow: { title: 'Updates', autoCheck: 'Check automatically', autoCheckHint: 'Once a day, One Downloader asks GitHub for the latest version.' },
   modes: [
     { value: 'ask', title: 'Tell me', description: 'Get a notification when a new version is out.' },
     { value: 'download', title: 'Download on Wi-Fi, then ask', description: 'The file downloads on Wi-Fi. You choose when to install.' },
     { value: 'auto', title: 'Install automatically', description: 'Downloads on Wi-Fi, then installs when nothing is transferring.' },
   ],
   card: {
-    title: (version: string) => `Maglev ${version}`,
+    title: (version: string) => `One Downloader ${version}`,
     whatsNew: "What's new",
     noNotes: 'No release notes.',
     download: 'Download',
-    unsigned: "Found without the update signature. Maglev still checks the file before it installs, and you'll confirm the install.",
+    unsigned: "Found without the update signature. One Downloader still checks the file before it installs, and you'll confirm the install.",
     later: 'Later',
     openNetwork: 'Open network settings',
     skip: 'Skip this version',
@@ -1883,7 +1883,7 @@ export const updateCopy = {
     waitingForWifiRule: 'Waiting for Wi-Fi. Wi-Fi only is on in Settings → Network.',
     installing: 'Installing',
     confirm: 'Confirm on the screen Android shows.',
-    ready: (version: string) => `Maglev ${version} is ready`,
+    ready: (version: string) => `One Downloader ${version} is ready`,
   },
   /** Two-sentence status lines on the card; they name the setting and the way out, so they run past the notice length. */
   blockedBy: {
@@ -1896,12 +1896,12 @@ export const updateCopy = {
     'size mismatch': 'The download was damaged.',
     'sha256 mismatch': 'The download was damaged.',
     'unreadable package': 'The download was damaged.',
-    'installed app unreadable': "Maglev couldn't read the installed app.",
-    'installed signer unreadable': "Maglev couldn't read the installed app.",
-    'not a release copy': "This copy of Maglev can't update itself. Install the release from GitHub.",
-    'wrong package': "It isn't a Maglev update.",
-    'different signer': "It wasn't signed by Maglev.",
-    'signer unreadable': "It wasn't signed by Maglev.",
+    'installed app unreadable': "One Downloader couldn't read the installed app.",
+    'installed signer unreadable': "One Downloader couldn't read the installed app.",
+    'not a release copy': "This copy of One Downloader can't update itself. Install the release from GitHub.",
+    'wrong package': "It isn't a One Downloader update.",
+    'different signer': "It wasn't signed by One Downloader.",
+    'signer unreadable': "It wasn't signed by One Downloader.",
     "versionCode not the manifest's": "It doesn't match the release that was announced.",
     "versionCode not the tag's": "It doesn't match the release that was announced.",
     pulled: 'This release was withdrawn.',
@@ -1912,9 +1912,9 @@ export const updateCopy = {
     'unexpected address': 'It came from an unexpected address.',
   } as Record<string, string>,
   notices: {
-    invalid: "This update didn't pass Maglev's checks, so it wasn't installed.",
-    needsPermission: 'To install updates, allow Maglev to install apps.',
-    restartWarning: 'Maglev closes to install. Tap the notice to open it again.',    downloadFailed: "Couldn't download the update. Try again.",
+    invalid: "This update didn't pass One Downloader's checks, so it wasn't installed.",
+    needsPermission: 'To install updates, allow One Downloader to install apps.',
+    restartWarning: 'One Downloader closes to install. Tap the notice to open it again.',    downloadFailed: "Couldn't download the update. Try again.",
     blocked: "Can't download right now. Check your connection, then try again.",
     storageFull: "There isn't enough space for the update.",
     installFailed: "Android didn't install the update. Try again.",
@@ -1931,7 +1931,7 @@ export const updateCopy = {
   },
   /** A copy signed with another key than the releases: Android refuses every update over it. */
   foreign: {
-    body: "This copy of Maglev was built by someone else, so it can't update itself. Install the version from GitHub once, and updates work from then on.",
+    body: "This copy of One Downloader was built by someone else, so it can't update itself. Install the version from GitHub once, and updates work from then on.",
     button: 'Open GitHub',
     devBuild: "This is a debug build, so it doesn't update itself.",
   },
@@ -1968,13 +1968,13 @@ export const listsCopy = {
   /** Sentences shown under a row. */
   hints: {
     autoUpdateSubtitle: 'Filter lists, search sources and trackers, once a day.',
-    rejected: "The list didn't pass Maglev's checks, so it wasn't used.",
+    rejected: "The list didn't pass One Downloader's checks, so it wasn't used.",
     blocked: 'Your network settings block this download right now.',
     noBrowser: "The browser can't open on this phone, so the ad lists aren't used.",
   },
   providers: {
-    turnedOff: 'Turned off by Maglev',
-    turnedOffWithNote: (note: string) => `Turned off by Maglev. ${note}`,
+    turnedOff: 'Turned off by One Downloader',
+    turnedOffWithNote: (note: string) => `Turned off by One Downloader. ${note}`,
   },
   browser: {
     upToDate: 'The block list is already up to date.',
@@ -2015,8 +2015,8 @@ export const longNameCopy = {
 export const remindersCopy = {
   title: 'Want occasional reminders?',
   choose: 'Occasional reminders',
-  body: 'Tips, updates and ways to support Maglev. At most once every 14 days. Download alerts stay the same.',
-  settingsBody: 'Occasional tips, updates and ways to support Maglev.',
+  body: 'Tips, updates and ways to support One Downloader. At most once every 14 days. Download alerts stay the same.',
+  settingsBody: 'Occasional tips, updates and ways to support One Downloader.',
   stop: 'Choose “Not now” twice in a row to stop reminders for good.',
   locked: 'Off · Locked. You chose “Not now” twice. Reminders have stopped for good.',
   blocked: 'Android has blocked these reminders.',
@@ -2046,14 +2046,14 @@ export const subtitleSettingsCopy = {
   sources: {
     title: 'Subtitle sources',
     pageTitle: 'Subtitle sources',
-    caption: 'Maglev asks the sources you turn on when you tap Find subtitles.',
+    caption: 'One Downloader asks the sources you turn on when you tap Find subtitles.',
     empty: 'No sources yet',
     emptyBody: 'Sources arrive with app and list updates.',
     on: (n: number) => `On · ${n}`,
     off: 'Off',
     nothingOnTitle: 'No sources on',
     nothingOn: 'Turn on a source below.',
-    footer: "Maglev doesn't host any subtitles. Sources are third-party websites.",
+    footer: "One Downloader doesn't host any subtitles. Sources are third-party websites.",
     listLine: (when: string) => `Source list: ${when}`,
     toggle: (name: string) => `Use ${name} for subtitles`,
     matchesBy: 'Finds subtitles',
@@ -2202,7 +2202,7 @@ export const networkCopy = {
     stripBatterySaver: 'Battery saver is on.',
     stripCharging: 'Boost mode runs only while charging.',
     stripDataSaver: 'Boost mode is off',
-    stripDataSaverLine: 'Data Saver is on for Maglev.',
+    stripDataSaverLine: 'Data Saver is on for One Downloader.',
     stop: 'Stop',
     changeLimit: 'Change limit',
     openSettings: 'Open settings',
@@ -2281,8 +2281,8 @@ export const siteSheetCopy = {
  * filter engine never came. What was stopped, why in one plain sentence, and two ways out.
  */
 export const blockedPageCopy = {
-  siteTitle: 'Maglev stopped this site',
-  linkTitle: 'Maglev stopped this link',
+  siteTitle: 'One Downloader stopped this site',
+  linkTitle: 'One Downloader stopped this link',
   /** Lists of trackers: the page is a tracking link on the way somewhere else. */
   trackerBody: (host: string, list: string) => `This link goes through ${host}, which is on ${list}, a list of sites that track you.`,
   scamBody: (host: string, list: string) => `${host} is on ${list}, a list of sites known for scams and malware.`,
@@ -2292,7 +2292,7 @@ export const blockedPageCopy = {
   goBack: 'Go back',
   openAnyway: 'Open anyway',
   couldntStartTitle: "Blocking couldn't start",
-  couldntStartBody: "Maglev couldn't get ad blocking ready, so it didn't open this page without it.",
+  couldntStartBody: "One Downloader couldn't get ad blocking ready, so it didn't open this page without it.",
   tryAgain: 'Try again',
 } as const;
 
@@ -2345,7 +2345,7 @@ export const PLAYLIST_COPY = {
   accountStopFailed: "Couldn't stop using your account.",
   chooseAgain: 'Choose again',
   oldSelection: 'This older list saved only item positions. Open the post and choose what to download again.',
-  omittedVideos: (n: number) => `Maglev skipped ${n === 1 ? '1 unavailable video' : n + ' unavailable videos'}.`,
+  omittedVideos: (n: number) => `One Downloader skipped ${n === 1 ? '1 unavailable video' : n + ' unavailable videos'}.`,
   title: 'Choose videos',
   reading: 'Reading the playlist…',
   readFailedTitle: "Couldn't read this playlist",
@@ -2391,7 +2391,7 @@ export const PLAYLIST_COPY = {
   gone: "This list isn't here any more.",
   results: {
     added: 'Added',
-    duplicate: 'Already in Maglev',
+    duplicate: 'Already in One Downloader',
     timeout: 'Took too long',
     no_space: 'Not added: storage full',
     stopped: 'Not added: you stopped',
@@ -2403,21 +2403,21 @@ export const PLAYLIST_COPY = {
   },
   /**
    * The line on Transfers and the top of the result list once a queue has ended. `added` is only what this queue added;
-   * `already` is what was in Maglev before, said apart so adding the same list again never reads as new downloads.
+   * `already` is what was in One Downloader before, said apart so adding the same list again never reads as new downloads.
    */
   summary: {
     done: (added: number, total: number, notAdded: number, already = 0) =>
-      `Added ${added} of ${total}.${already > 0 ? ` ${already} already in Maglev.` : ''}${notAdded > 0 ? ` ${notAdded} couldn't be downloaded.` : ''}`,
+      `Added ${added} of ${total}.${already > 0 ? ` ${already} already in One Downloader.` : ''}${notAdded > 0 ? ` ${notAdded} couldn't be downloaded.` : ''}`,
     full: (added: number, total: number, already = 0) =>
-      `Storage full. Added ${added} of ${total}.${already > 0 ? ` ${already} already in Maglev.` : ''}`,
+      `Storage full. Added ${added} of ${total}.${already > 0 ? ` ${already} already in One Downloader.` : ''}`,
     stopped: (added: number, total: number, already = 0) =>
-      `Stopped. Added ${added} of ${total}.${already > 0 ? ` ${already} already in Maglev.` : ''}`,
+      `Stopped. Added ${added} of ${total}.${already > 0 ? ` ${already} already in One Downloader.` : ''}`,
   },
   showDetails: 'Show details',
   dismiss: 'Dismiss',
   openJob: 'Open',
   jobWaiting: 'Waiting to start…',
-  jobAdding: 'Adding to Maglev',
+  jobAdding: 'Adding to One Downloader',
   jobFailedTitle: "Couldn't add this download",
   /** On a job's banner while it waits, reads or adds: stops it. */
   cancelJob: 'Cancel',
@@ -2454,7 +2454,7 @@ export const signInCopy = {
   signInTo: (site: string) => `Sign in to ${site}`,
   /** Half of a button pair; the sheet's title already names the site. */
   signIn: 'Sign in',
-  signInToCaption: "Opens Maglev's browser. Come back here when you're done.",
+  signInToCaption: "Opens One Downloader's browser. Come back here when you're done.",
   tryWithAccount: 'Try again with my account',
   signedInTo: (site: string) => `Signed in to ${site}`,
   anotherAccount: 'Sign in with another account',
@@ -2490,13 +2490,13 @@ export const signInCopy = {
     SITE_RATE_LIMITED: 'YouTube is limiting your account for up to an hour.',
     SIGN_IN_PRIVATE: 'Private browsing is on.',
     SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again.',
-    SIGN_IN_BROWSER_UNSUPPORTED: "Maglev's browser can't share its sign-in on this phone.",
+    SIGN_IN_BROWSER_UNSUPPORTED: "One Downloader's browser can't share its sign-in on this phone.",
   },
   listStoppedRateLimited: (site?: string | null) =>
     site && site !== 'youtube.com'
       ? `${site} is limiting your account or connection for now.`
       : 'YouTube is limiting your account for up to an hour.',
-  listStoppedNotSignedIn: (site: string) => `Maglev isn't signed in to ${site}.`,
+  listStoppedNotSignedIn: (site: string) => `One Downloader isn't signed in to ${site}.`,
   settingsRow: 'Sites that use your account',
   settingsRowNone: 'None yet',
   settingsRowMore: (site: string, n: number) => `${site} and ${n} more`,
@@ -2514,7 +2514,7 @@ export const signInCopy = {
   addSite: 'Add a site',
   siteField: 'Site',
   add: 'Add',
-  siteBad: "That isn't a site Maglev can use your account on. Try something like youtube.com.",
+  siteBad: "That isn't a site One Downloader can use your account on. Try something like youtube.com.",
   stopUsing: 'Stop using my account',
   removeTitle: (site: string) => `Stop using your account on ${site}?`,
   removeKeep: 'Stay signed in',
@@ -2523,15 +2523,15 @@ export const signInCopy = {
   removeKeepLabel: 'Stop using your account, stay signed in',
   removeSignOutLabel: 'Stop using your account and sign out',
   cancel: 'Cancel',
-  removeSignOutCaption: (site: string) => `Also signs you out of ${site} in Maglev's browser.`,
-  removeSignOutCaptionGoogle: "Also signs you out of YouTube and Google (Gmail too) in Maglev's browser.",
+  removeSignOutCaption: (site: string) => `Also signs you out of ${site} in One Downloader's browser.`,
+  removeSignOutCaptionGoogle: "Also signs you out of YouTube and Google (Gmail too) in One Downloader's browser.",
   otherIntro:
-    "If a site won't let you sign in in Maglev's browser, you can bring your sign-in from a computer as a cookies file.",
+    "If a site won't let you sign in in One Downloader's browser, you can bring your sign-in from a computer as a cookies file.",
   otherStep1: 'On a computer, sign in to the site in Chrome or Firefox.',
   otherStep2: 'Use a browser add-on that saves a "cookies.txt" file.',
   otherStep3: 'Send the file to your phone and tap Import here.',
   importRow: 'Import a cookies file',
-  importCaption: 'Maglev keeps it encrypted on this phone and never backs it up.',
+  importCaption: 'One Downloader keeps it encrypted on this phone and never backs it up.',
   fileRow: 'Cookies file',
   /** `list` is up to three sites joined with commas and "and", then "and {n} more"; `date` is the short date (2 Dec). */
   fileCovers: (list: string, date: string) => `Covers ${list}. Imported ${date}.`,
@@ -2539,13 +2539,13 @@ export const signInCopy = {
   imported: (n: number) => `Imported cookies for ${n} ${n === 1 ? 'site' : 'sites'}.`,
   /** The inline line under Import, by the code Kotlin answered. */
   importErrors: {
-    COOKIES_FILE_UNREADABLE: "Maglev couldn't open that file.",
+    COOKIES_FILE_UNREADABLE: "One Downloader couldn't open that file.",
     COOKIES_FILE_TOO_BIG: 'That file is too big for a cookies file.',
     COOKIES_FILE_JSON: 'This is a JSON cookies file. Export it as cookies.txt (Netscape format) instead.',
     COOKIES_FILE_NOT_NETSCAPE: "This isn't a cookies.txt file. Export it in Netscape format.",
-    COOKIES_FILE_EMPTY: 'That file has no cookies Maglev can use. They may have run out.',
+    COOKIES_FILE_EMPTY: 'That file has no cookies One Downloader can use. They may have run out.',
     /** The engine could not save a good file just now, or answered a code this screen doesn't know. */
-    SAVE_FAILED: "Maglev couldn't save it just now. Try again.",
+    SAVE_FAILED: "One Downloader couldn't save it just now. Try again.",
   },
   replace: 'Replace',
   removeFile: 'Remove',
@@ -2553,7 +2553,7 @@ export const signInCopy = {
     'For YouTube, export from a private window: sign in, go to youtube.com/robots.txt in the same tab, export, then close the window. Otherwise YouTube signs the copy out.',
   privateOffTitle: 'Turn off private browsing?',
   privateOffBody:
-    "This signs you out of every site in Maglev's browser.",
+    "This signs you out of every site in One Downloader's browser.",
   privateOffYes: 'Turn off',
   privateOffNo: 'Keep on',
   /** A title by code, for the screens (the card's shorter ones are `quickShareCopy.video.errorTitles`). */
@@ -2564,7 +2564,7 @@ export const signInCopy = {
     SITE_RATE_LIMITED: 'Too many downloads for now',
     SITE_MAY_NEED_LOGIN: 'May need your account',
     SIGN_IN_PRIVATE: 'Private browsing is on',
-    SIGN_IN_BROWSER_UNSUPPORTED: "Can't use Maglev's browser",
+    SIGN_IN_BROWSER_UNSUPPORTED: "Can't use One Downloader's browser",
     SIGN_IN_MISSING: 'This video needs your account',
     SIGN_IN_FILE_UNREADABLE: 'Import your cookies file again',
     SIGN_IN_UNAVAILABLE: "Couldn't use your account",
@@ -2601,7 +2601,7 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SIGN_IN_MISSING':
       return signInCopy.needsTitle;
     case 'SITE_PROTECTED':
-      return "Maglev can't save this video";
+      return "One Downloader can't save this video";
     case 'SITE_UPCOMING':
     case 'STREAM_LIVE':
       return "This video isn't ready yet";
@@ -2614,7 +2614,7 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SITE_NO_FORMAT':
     case 'SITE_STREAM_ONLY':
     case 'SITE_NOT_SUPPORTED':
-      return "Maglev can't save this one yet";
+      return "One Downloader can't save this one yet";
     case 'VIDEO_SITES_OUTDATED':
     case 'OUTDATED':
       return 'Video support needs an update';
@@ -2625,7 +2625,7 @@ export function videoReadErrorTitle(code: string | null | undefined, post = fals
     case 'SITE_JS_ENGINE_FAILED':
       return "Can't read YouTube on this phone";
     case 'SITE_BLOCKS_READER':
-      return 'This site is blocking Maglev';
+      return 'This site is blocking One Downloader';
     case 'LAN_ADDRESS':
       return empty.addDownload.badLink.title;
     default:
@@ -2656,7 +2656,7 @@ export const RELINK = {
   clipboardEmpty: 'Your clipboard is empty.',
   /** The browser's banner while it waits: a short title beside Cancel, and the download's name in the line under it. */
   waitingTitle: 'Tap the file you want',
-  waitingBody: (name: string) => `Maglev will use its link for ${name}.`,
+  waitingBody: (name: string) => `One Downloader will use its link for ${name}.`,
   /** Short enough to sit beside Cancel; screen readers hear the whole sentence (useForThisLabel). */
   useForThis: 'Use this link',
   useForThisLabel: 'Use this link for this download',
@@ -2676,8 +2676,8 @@ export const RELINK = {
   /** The site asks for a sign-in, and nothing the download has could tell whether a new link leads to its file, or the site's answer can't be compared with it. */
   addAgain: "Couldn't use that link. Remove this download and add the link again.",
   /** The engine has one code for a card that is out and for storage that fails, the phone's own too, so no card is blamed. */
-  storageFailed: "Maglev couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.",
-  blocked: "Maglev can't check a link while your Wi-Fi-only or VPN setting blocks downloads. Try again on Wi-Fi, or change it in Settings.",
+  storageFailed: "One Downloader couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.",
+  blocked: "One Downloader can't check a link while your Wi-Fi-only or VPN setting blocks downloads. Try again on Wi-Fi, or change it in Settings.",
 } as const;
 
 /**
@@ -2705,7 +2705,7 @@ export const sessionCopy = {
     page: 'Do what the site asks on this page. Your download then goes on.',
     refused: 'Do what the site asks on this page. Your download then goes on.',
   },
-  /** The strip's button: a sign-in Maglev can't see starts nothing by itself. */
+  /** The strip's button: a sign-in One Downloader can't see starts nothing by itself. */
   tryAgain: 'Try the download again',
   /** After a tap that came too soon: the site was busy, or something in between answered for it. */
   stripWait: (secs: number) => {
@@ -2753,12 +2753,12 @@ export const videoSitesCopy = {
 /** Needs your choice when a bigger file with the same name is already in the torrent's folder. Adding it there would cut that file short. */
 export const longerFileCopy = {
   title: 'A file with the same name is already here and is bigger than this one.',
-  body: "Maglev left it alone, so nothing in it is lost. Pick a different folder for this download.",
+  body: "One Downloader left it alone, so nothing in it is lost. Pick a different folder for this download.",
 } as const;
 
 /**
  * The sheets for files that are already in the folder: a torrent's files from another app, files that were there and
- * don't match, files Maglev can't use, and the file-link and video versions. One idea per sheet: a short title, at most
+ * don't match, files One Downloader can't use, and the file-link and video versions. One idea per sheet: a short title, at most
  * one line, short buttons that say what happens, anything more behind Details. No "provider", "hash", "piece" or "SAF".
  */
 export const existingFilesCopy = {
@@ -2767,8 +2767,8 @@ export const existingFilesCopy = {
   filesHere: {
     title: (n: number) => (n === 1 ? '1 file already here' : `${n} files already here`),
     // Both sentences stay true whoever saved the files: nothing differing is ever changed without asking.
-    detailsContinue: 'Another app saved them. Android will ask you to open this folder for Maglev. Files that differ are never changed without asking.',
-    detailsNoAccess: "Another app saved them, so Maglev can't open them. A new folder keeps them as they are.",
+    detailsContinue: 'Another app saved them. Android will ask you to open this folder for One Downloader. Files that differ are never changed without asking.',
+    detailsNoAccess: "Another app saved them, so One Downloader can't open them. A new folder keeps them as they are.",
     // The picker gave a folder that doesn't hold the torrent's folder: it opens again, and this says which to pick.
     pickFolder: (name: string) => `Pick ${name}.`,
     // Continue couldn't start the copy at all.
@@ -2777,8 +2777,8 @@ export const existingFilesCopy = {
   differ: {
     title: (n: number) => (n === 1 ? '1 file is different' : `${n} files are different`),
     more: (n: number) => `and ${n} more`,
-    // Another app made the file again while Maglev swapped its copy in, so Maglev's copy was saved under a new name.
-    keptAside: (names: string) => `Maglev's copy is saved as ${names}`,
+    // Another app made the file again while One Downloader swapped its copy in, so One Downloader's copy was saved under a new name.
+    keptAside: (names: string) => `One Downloader's copy is saved as ${names}`,
   },
   cantUse: {
     title: "Can't use these files",
@@ -2842,7 +2842,7 @@ export const audioCopy = {
   mp3Above: (kbps: number) => `Higher than the source (${kbps} kbps): bigger, not better`,
 } as const;
 
-/** Download notifications: the menu row that gives one download its own notification, and Stop Maglev (the row in Settings and in the Transfers menu, and its confirmation). */
+/** Download notifications: the menu row that gives one download its own notification, and Stop One Downloader (the row in Settings and in the Transfers menu, and its confirmation). */
 export const notificationsCopy = {
   downloadsTitle: 'How downloads look in notifications',
   summaryTitle: 'One summary',
@@ -2853,12 +2853,12 @@ export const notificationsCopy = {
   bigBody: 'Downloads over 1 GB get their own notification.',
   followTitle: 'Show in notifications',
   followBody: "Gets its own notification until it's done.",
-  stopTitle: 'Stop Maglev',
-  stopBody: 'Stops every download and closes Maglev.',
-  stopConfirmTitle: 'Stop Maglev?',
-  stopConfirmBody: 'Downloads stay stopped until you open Maglev again.',
+  stopTitle: 'Stop One Downloader',
+  stopBody: 'Stops every download and closes One Downloader.',
+  stopConfirmTitle: 'Stop One Downloader?',
+  stopConfirmBody: 'Downloads stay stopped until you open One Downloader again.',
   stopConfirmAction: 'Stop',
-  stopFailed: "Couldn't stop Maglev. Try again.",
+  stopFailed: "Couldn't stop One Downloader. Try again.",
   stopRetry: 'Try again',
 } as const;
 
@@ -2879,11 +2879,11 @@ export const notificationPreviewCopy = {
     { file: 'Podcast.mp3', pct: 9, text: '9% · 1.2 MB/s' },
   ],
   pauseAll: 'Pause all',
-  stopMaglev: 'Stop Maglev',
+  stopMaglev: 'Stop One Downloader',
   previewLabel: 'How it looks in your notifications',
   pause: 'Pause',
   cancel: 'Cancel',
-  appName: 'Maglev',
+  appName: 'One Downloader',
   spokenSummary: 'One notification shows everything that is downloading.',
   spokenSummaryBig: 'One notification shows everything that is downloading, and big downloads get their own.',
   spokenEach: 'Each download gets its own notification with its own progress bar.',
@@ -2955,7 +2955,7 @@ export const refreshCopy = {
   failed: "Couldn't refresh. Try again.",
 };
 
-/** A torrent whose downloaded files were deleted outside Maglev: the card says how many are gone, never "Done". */
+/** A torrent whose downloaded files were deleted outside One Downloader: the card says how many are gone, never "Done". */
 export const filesMissingCopy = {
   /** The card's status line. A count of 0 means the engine hasn't counted yet. */
   lead: (n: number): string => (n === 1 ? '1 file missing' : n > 1 ? `${n} files missing` : 'Files missing'),
@@ -2971,14 +2971,14 @@ export const copiedCopy = {
   code: (word: string) => `${word} copied`,
 };
 
-/** The line under the Add a link field: what Maglev recognised, before the person taps anything. */
+/** The line under the Add a link field: what One Downloader recognised, before the person taps anything. */
 export const recognisedCopy = {
   line: (what: string) => `Recognized: ${what}`,
   /** A video page: "YouTube video". Posts and songs are named by the site's own word. */
   video: (site: string) => `${site} video`,
   post: (site: string) => `${site} post`,
   song: (site: string) => `${site} song`,
-  /** A cloud share link Maglev downloads as a file: "Google Drive file", "MediaFire folder". */
+  /** A cloud share link One Downloader downloads as a file: "Google Drive file", "MediaFire folder". */
   share: (site: string, folder: boolean) => `${site} ${folder ? 'folder' : 'file'}`,
   songs: (site: string) => `${site} album or playlist`,
   /** A music site's artist page, which lists the artist's songs. */
@@ -3006,7 +3006,7 @@ export const existingFile = {
   /** The card's status line, and its one button. */
   status: 'Already here · choose',
   choose: 'Choose',
-  /** Keep file on a file Maglev can't open adds nothing to Transfers; this says so. */
+  /** Keep file on a file One Downloader can't open adds nothing to Transfers; this says so. */
   keptNotice: 'Kept the file already there.',
   failed: "Couldn't do that. Try again.",
   notNow: 'Not now',
@@ -3018,8 +3018,8 @@ export const existingFile = {
     /** What the check found, in the closed Details row. */
     detailsLink: 'Same size as the link, and samples of it match. Download again saves a copy under a new name.',
     detailsVideo: 'Same length and picture size as this video. Download again saves a copy under a new name.',
-    detailsOther: "Another app saved it, so Maglev can't check it. Download again saves a copy under a new name.",
-    detailsOwn: "Maglev couldn't check it. Download again saves a copy under a new name.",
+    detailsOther: "Another app saved it, so One Downloader can't check it. Download again saves a copy under a new name.",
+    detailsOwn: "One Downloader couldn't check it. Download again saves a copy under a new name.",
   },
   part: {
     title: 'Part already here',
@@ -3030,9 +3030,9 @@ export const existingFile = {
     whole: 'Downloaded',
     /** A stream track counts whole parts, not bytes. */
     parts: (done: number, total: number) => `${done} of ${total} ${total === 1 ? 'part' : 'parts'}`,
-    details: 'Maglev saved this part earlier. Start over deletes it and downloads again.',
+    details: 'One Downloader saved this part earlier. Start over deletes it and downloads again.',
     // Another downloader's shorter file of the same name: Continue takes it over once the folder is allowed.
-    detailsOther: 'Another app saved it. Android will ask you to open this folder for Maglev. Start over saves a copy under a new name.',
+    detailsOther: 'Another app saved it. Android will ask you to open this folder for One Downloader. Start over saves a copy under a new name.',
   },
   details: 'Details',
   percent: (n: number) => `${n}%`,
@@ -3075,7 +3075,7 @@ export const messageBarCopy = {
   more: (n: number) => `+${n}`,
   /** The bar's line while the train docks. */
   arrived: (n: number, noun: QueueNoun, already = 0) => {
-    if (already > 0) return already === n ? `${n} already in Maglev` : `${n - already} added, ${already} already in Maglev`;
+    if (already > 0) return already === n ? `${n} already in One Downloader` : `${n - already} added, ${already} already in One Downloader`;
     return n === 1 ? `1 ${noun} added` : `All ${n} ${noun}s added`;
   },
   lowSpace: 'Low space',
@@ -3149,7 +3149,7 @@ export const folderViewCopy = {
 
 /**
  * "Test this download's connection" on a file the browser found. Pull request builds only: it shows whether a site that
- * refuses Maglev's downloader serves Android's own network stacks.
+ * refuses One Downloader's downloader serves Android's own network stacks.
  */
 export const connectionTest = {
   title: "Test this download's connection",
@@ -3160,8 +3160,8 @@ export const connectionTest = {
   sent: (s: { cookie: boolean; referer: boolean; origin: boolean; userAgent: boolean }) =>
     `Sent: cookie ${s.cookie ? 'yes' : 'no'}, referer ${s.referer ? 'yes' : 'no'}, origin ${s.origin ? 'yes' : 'no'}, user agent ${s.userAgent ? 'yes' : 'no'}`,
   clients: {
-    maglev_h1: "Maglev's downloader, HTTP/1.1",
-    maglev_h2: "Maglev's downloader, HTTP/2",
+    maglev_h1: "One Downloader's downloader, HTTP/1.1",
+    maglev_h2: "One Downloader's downloader, HTTP/2",
     okhttp: 'OkHttp, HTTP/1.1',
     platform: "Android's HttpEngine",
   },
@@ -3178,5 +3178,5 @@ export const connectionTest = {
   copyFailed: "Couldn't copy the results",
   again: 'Test again',
   back: 'Back to files',
-  reportTitle: 'Maglev connection test',
+  reportTitle: 'One Downloader connection test',
 } as const;

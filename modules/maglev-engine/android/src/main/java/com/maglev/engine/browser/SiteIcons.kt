@@ -13,7 +13,7 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
- * Icons of the sites the person bookmarked or visits often, taken from pages the browser already loaded. Maglev asks no
+ * Icons of the sites the person bookmarked or visits often, taken from pages the browser already loaded. One Downloader asks no
  * icon service and makes no request of its own. They live outside backups, one small PNG per host.
  */
 object SiteIcons {

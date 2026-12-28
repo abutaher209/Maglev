@@ -1,7 +1,7 @@
 //! Files already in the folder, as the driver meets them: the look at the first probe, and the user's answer.
 //!
 //! The pure rules are in `http_dl::existing`. A found file never changes without an answer: a finished file waits as
-//! "Already here" until Keep file or Download again; Maglev's own part files wait for Continue or Start over (a plain
+//! "Already here" until Keep file or Download again; One Downloader's own part files wait for Continue or Start over (a plain
 //! link's own part with the same link just continues). Another app's shorter file is offered as a part too; Continue
 //! takes it over through the folder the user allowed (`take_over_part`), the same way a torrent's files are.
 
@@ -16,13 +16,13 @@ pub(super) enum Inspect {
     Fresh,
     /// An own file of the same name that is a different file: free name, with a notice saying why.
     Different,
-    /// Maglev's own part and record for this link: keep the name, the transfer continues from the record.
+    /// One Downloader's own part and record for this link: keep the name, the transfer continues from the record.
     Adopt,
     /// Ask the user.
     Hold(Existing),
 }
 
-/// The number of `part` when it is Maglev's own copy of this download's file from a Continue cut short: Maglev can write
+/// The number of `part` when it is One Downloader's own copy of this download's file from a Continue cut short: One Downloader can write
 /// it, and its resume record names this link and size and describes exactly the bytes in it.
 fn own_leftover(part: &Path, side: &Path, side_url: &str, total: u64) -> Option<publication::Identity> {
     let rec = Sidecar::load(side)?;
@@ -166,7 +166,7 @@ impl Downloads {
         Inspect::Hold(found)
     }
 
-    /// The same look for a stream or a joined pair of a video-site read: Maglev's own parts of the same video, or its
+    /// The same look for a stream or a joined pair of a video-site read: One Downloader's own parts of the same video, or its
     /// finished file. A stream with no video mark (a browser find) is never adopted.
     pub(super) fn inspect_stream(&self, id: &str, wanted: &str, tracks: &[(String, usize)]) -> (Inspect, u64) {
         let fresh = (Inspect::Fresh, 0);
@@ -249,7 +249,7 @@ impl Downloads {
         match (ex.kind, action) {
             (Kind::Finished, "keep") => {
                 if ex.own {
-                    // The file is Maglev's own: it shows as done.
+                    // The file is One Downloader's own: it shows as done.
                     self.update(id, |r, _| {
                         r.existing = None;
                         r.size = ex.size;
@@ -260,14 +260,14 @@ impl Downloads {
                     });
                     self.save();
                 } else {
-                    // Another app's file: Maglev can't open it, so nothing is added to the list.
+                    // Another app's file: One Downloader can't open it, so nothing is added to the list.
                     self.dispatch(id, Event::Remove { delete_files: false });
                 }
                 Ok(())
             }
             // Another app's part: Continue goes through `take_over_part`, which needs the folder grant.
             (Kind::Part, "continue") if !ex.own => {
-                Err(EngineError::new(ErrorCode::Permission, "Allow this folder for Maglev first."))
+                Err(EngineError::new(ErrorCode::Permission, "Allow this folder for One Downloader first."))
             }
             (Kind::Part, "continue") => {
                 self.update(id, |r, _| {
@@ -279,7 +279,7 @@ impl Downloads {
                 Ok(())
             }
             // Another app's part stays where it is: starting over means a new name beside it.
-            // A Continue that Android cut short between its copy and the delete leaves Maglev's own part and record
+            // A Continue that Android cut short between its copy and the delete leaves One Downloader's own part and record
             // beside the other app's file; with the original still there they hold nothing it doesn't, so they go.
             (Kind::Part, "start_over") if !ex.own => {
                 let (side_url, total) = self.update(id, |r, _| (sidecar_url(r), r.size)).unwrap_or_default();
@@ -376,7 +376,7 @@ impl Downloads {
         if fin.symlink_metadata().is_err() {
             return Err(EngineError::new(ErrorCode::InvalidState, "This file isn't here any more."));
         }
-        // This download's own temporary name: a copy an earlier Continue left when Android closed Maglev.
+        // This download's own temporary name: a copy an earlier Continue left when Android closed One Downloader.
         let temp = temp_path(&part, &run_tag(id));
         let _ = std::fs::remove_file(&temp);
         let src = io.open(&fin_s).ok_or_else(no_access)?;
@@ -419,10 +419,10 @@ impl Downloads {
             self.save();
             return Ok(());
         }
-        // A part already at the name goes only when it is provably Maglev's own copy of this file from a Continue cut
+        // A part already at the name goes only when it is provably One Downloader's own copy of this file from a Continue cut
         // short; anything else there is left alone and this Continue stops.
         if part.symlink_metadata().is_ok() {
-            // Beside Maglev's record, an empty part is the name an earlier Continue had reserved for this copy.
+            // Beside One Downloader's record, an empty part is the name an earlier Continue had reserved for this copy.
             let reserved = own_record(&side, &side_url, total) && crate::moves::is_reserved(&part);
             let gone = if reserved { publication::drop_empty(&part) } else {
                 own_leftover(&part, &side, &side_url, total).is_some_and(|own| publication::retire_path(&part, Some(own)))
@@ -433,8 +433,8 @@ impl Downloads {
             }
             let _ = std::fs::remove_file(&side);
         }
-        // The record is saved before the copy takes the part's name. Android can close Maglev between the two steps:
-        // a part with no record would be refused by every later Continue (nothing proves it is Maglev's copy), while a
+        // The record is saved before the copy takes the part's name. Android can close One Downloader between the two steps:
+        // a part with no record would be refused by every later Continue (nothing proves it is One Downloader's copy), while a
         // record with no part holds no bytes, and the next Continue writes it again over this download's own temp copy.
         let mut record = Sidecar::new(&side_url, &name, Some(total), validator);
         record.set_single_pos(stamp.size);
@@ -457,7 +457,7 @@ impl Downloads {
                 if publication::retire_path(&part, Some(part_identity)) { let _ = std::fs::remove_file(&side); }
             }
         };
-        // The other app's file goes only once Maglev's copy holds the same bytes and it hasn't changed meanwhile. The
+        // The other app's file goes only once One Downloader's copy holds the same bytes and it hasn't changed meanwhile. The
         // provider's answer alone isn't trusted: afterwards the name is looked at again.
         let fresh_ok = io.open(&fin_s).is_some_and(|f| unchanged(&stamp, &f, &part));
         if fresh_ok {

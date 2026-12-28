@@ -26,7 +26,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 /**
- * The ways to support Maglev. One sheet with two views: the list of options, and one step in, the UPI code with the
+ * The ways to support One Downloader. One sheet with two views: the list of options, and one step in, the UPI code with the
  * ID to copy. There is no button that opens a payment app: the link did not complete a payment on real phones. Back (hardware or the on-screen control) leaves the
  * UPI view first and only then closes the sheet.
  */

@@ -377,7 +377,7 @@ class DownloadNoticeModelTest {
         // The summary gave up (init 0): the item no longer counts as on the way.
         val gone = build(listOf(a), summary(init = 0))
         assertFalse(gone.showBar)
-        assertEquals("Maglev", gone.title)
+        assertEquals("One Downloader", gone.title)
     }
 
     // endregion

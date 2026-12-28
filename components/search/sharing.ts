@@ -14,7 +14,7 @@ export function sharingBadge(seeders: number | undefined): string | null {
 }
 
 /**
- * The preview's one line on what a badge means. It says the limit is the torrent's (who shares it), never Maglev's:
+ * The preview's one line on what a badge means. It says the limit is the torrent's (who shares it), never One Downloader's:
  * a torrent downloads only from the people sharing it.
  */
 export function sharingHint(seeders: number | undefined): string | null {

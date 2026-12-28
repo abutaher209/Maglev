@@ -104,16 +104,16 @@ async function main() {
     const script = read('scripts/device/test-share-handoffs.sh');
     const rowFunction = script.slice(script.indexOf('row() {'), script.indexOf('APK_URL='));
     const rejected = (log, launch) => require('child_process').execFileSync('bash', ['-c', [
-      'set -eu', 'CARD=test PKG=com.maglev.pr FAILED=0', 'ADB=(fixture)', 'sleep() { :; }',
+      'set -eu', 'CARD=test PKG=com.onedownloader.pr FAILED=0', 'ADB=(fixture)', 'sleep() { :; }',
       'fixture() { echo "$LOG"; }', 'resumed_screen() { echo closed; }',
       'on_phone() { if [[ "$1" = am && "$2" = start ]]; then echo "$*" >&2; [[ "$*" != *" -W "* && "$LAUNCH" = ok ]]; fi; }',
-      rowFunction, 'row invalid closed -d maglev://not-a-route', 'echo "$FAILED"',
+      rowFunction, 'row invalid closed -d onedownloader://not-a-route', 'echo "$FAILED"',
     ].join('\n')], { env: { ...process.env, LOG: log, LAUNCH: launch }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim().split('\n').pop();
     check('a rejected route does not wait for a window that never opens', rejected('route rejected', 'ok') === '0');
     check('a rejected route needs a successful launch and a rejection log',
       rejected('', 'ok') === '1' && rejected('route rejected', 'failed') === '1');
     const link = (status) => require('child_process').execFileSync('bash', ['-c', [
-      'set -eu', 'CARD=test PKG=com.maglev.pr FAILED=0', 'ADB=(fixture)', 'sleep() { :; }',
+      'set -eu', 'CARD=test PKG=com.onedownloader.pr FAILED=0', 'ADB=(fixture)', 'sleep() { :; }',
       'fixture() { return "$STATUS"; }', 'resumed_screen() { echo link; }',
       'on_phone() { :; }', rowFunction, 'row card link -d https://example.com/file.zip', 'echo "$FAILED"',
     ].join('\n')], { env: { ...process.env, STATUS: String(status) }, encoding: 'utf8' }).trim().split('\n').pop();
@@ -123,13 +123,13 @@ async function main() {
       'set -eu\nPKG=$1\nADB=(fixture)\nfixture() { cat; }\n' + classifier + '\nresumed_screen', 'fixture', pkg],
       { cwd: path.join(root, 'scripts/device'), input: 'mResumedActivity: ActivityRecord{a u0 ' + component + ' t1}\n', encoding: 'utf8' }).trim();
     check('share checks recognize abbreviated Android components',
-      screen('com.maglev', 'com.maglev/.OpenWebLink') === 'link' &&
-      screen('com.maglev', 'com.maglev/.engine.share.QuickShareActivity') === 'link' &&
-      screen('com.maglev', 'com.maglev/.MaglevIcon_all_dark') === 'app');
+      screen('com.onedownloader', 'com.onedownloader/.OpenWebLink') === 'link' &&
+      screen('com.onedownloader', 'com.onedownloader/com.maglev.engine.share.QuickShareActivity') === 'link' &&
+      screen('com.onedownloader', 'com.onedownloader/.OneDownloaderIcon_all_dark') === 'app');
     check('only the requested package and registered launcher aliases count',
-      screen('com.maglev.pr', 'com.maglev.pr/com.maglev.MaglevIcon_teal') === 'app' &&
-      screen('com.maglev.pr', 'com.maglev.pr/com.maglev.MaglevIcon_fake') === 'closed' &&
-      screen('com.maglev.pr', 'com.maglev/.OpenWebLink') === 'closed');
+      screen('com.onedownloader.pr', 'com.onedownloader.pr/com.onedownloader.OneDownloaderIcon_teal') === 'app' &&
+      screen('com.onedownloader.pr', 'com.onedownloader.pr/com.onedownloader.OneDownloaderIcon_fake') === 'closed' &&
+      screen('com.onedownloader.pr', 'com.onedownloader/.OpenWebLink') === 'closed');
   }
   check('plugin lists the same ids in order', same(plugin.ICON_IDS, OWNER_IDS));
   check('plugin default is teal', plugin.DEFAULT_ICON === 'teal');
@@ -170,12 +170,12 @@ async function main() {
   check('other activities are untouched', app.activity.some((a) => a.$['android:name'] === '.OtherActivity'));
   const aliases = app['activity-alias'];
   check('one alias per icon', aliases.length === 20, String(aliases.length));
-  check('aliases follow the id order', same(aliases.map((a) => a.$['android:name']), OWNER_IDS.map((id) => `com.maglev.MaglevIcon_${rid(id)}`)));
+  check('aliases follow the id order', same(aliases.map((a) => a.$['android:name']), OWNER_IDS.map((id) => `com.onedownloader.OneDownloaderIcon_${rid(id)}`)));
   check('every alias targets MainActivity and is exported', aliases.every((a) => a.$['android:targetActivity'] === '.MainActivity' && a.$['android:exported'] === 'true'));
   check('every alias carries MAIN and LAUNCHER', aliases.every((a) => a['intent-filter'].length === 1 && a['intent-filter'][0].action[0].$['android:name'] === 'android.intent.action.MAIN' && a['intent-filter'][0].category[0].$['android:name'] === 'android.intent.category.LAUNCHER'));
   check('every alias has its own icon and round icon', aliases.every((a, i) => a.$['android:icon'] === `@mipmap/ic_launcher_alt_${rid(OWNER_IDS[i])}` && a.$['android:roundIcon'] === a.$['android:icon']));
   const enabled = aliases.filter((a) => a.$['android:enabled'] === 'true').map((a) => a.$['android:name']);
-  check('exactly one alias is enabled, and it is teal', same(enabled, ['com.maglev.MaglevIcon_teal']), enabled.join(','));
+  check('exactly one alias is enabled, and it is teal', same(enabled, ['com.onedownloader.OneDownloaderIcon_teal']), enabled.join(','));
   check('the manifest transform is idempotent', same(plugin.applyManifest(JSON.parse(JSON.stringify(out))), out));
   let threw = false;
   try { plugin.applyManifest({ manifest: { application: [{ activity: [] }] } }); } catch (e) { threw = /MainActivity/.test(e.message); }
@@ -191,7 +191,7 @@ async function main() {
   const ktList = kt.slice(kt.indexOf('val IDS'), kt.indexOf('private const val PACKAGE'));
   const ktIds = [...ktList.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
   check('AppIconManager lists the same ids in order', same(ktIds, OWNER_IDS), ktIds.join(','));
-  check('AppIconManager alias class matches the plugin', kt.includes('"$PACKAGE.MaglevIcon_" + id.replace(\'-\', \'_\')') && kt.includes('const val DEFAULT = "teal"'));
+  check('AppIconManager alias class matches the plugin', kt.includes('"$PACKAGE.OneDownloaderIcon_" + id.replace(\'-\', \'_\')') && kt.includes('const val DEFAULT = "teal"'));
   const apply = kt.slice(kt.indexOf('fun apply('));
   check('setAppIcon enables the target', /setComponentEnabledSetting\(target, PackageManager\.COMPONENT_ENABLED_STATE_ENABLED, PackageManager\.DONT_KILL_APP\)/.test(apply));
   check('setAppIcon disables every other alias', /for \(other in IDS\)[\s\S]*if \(other == id\) continue[\s\S]*COMPONENT_ENABLED_STATE_DISABLED, PackageManager\.DONT_KILL_APP/.test(apply));
@@ -212,7 +212,7 @@ async function main() {
 
   // ---- picker and copy
   const copy = await import('../constants/copy.ts');
-  check('copy has the picker caption', /leave Maglev/.test(copy.appIconCopy.hint) && copy.appIconCopy.hint.split(/\s+/).length <= 16 && /\.$/.test(copy.appIconCopy.hint));
+  check('copy has the picker caption', /leave One Downloader/.test(copy.appIconCopy.hint) && copy.appIconCopy.hint.split(/\s+/).length <= 16 && /\.$/.test(copy.appIconCopy.hint));
   check('accessibility label reads "Teal app icon, selected"', copy.appIconCopy.a11y('Teal', true) === 'Teal app icon, selected' && copy.appIconCopy.a11y('Teal', false) === 'Teal app icon');
   const ui = read('components/settings/AppIconSection.tsx');
   check('picker is Android only', /Platform\.OS !== 'android'\) return null/.test(ui));

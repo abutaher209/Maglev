@@ -124,7 +124,7 @@ async function main() {
   // --- debrid: where a shared magnet goes (no peers before the user chose) ---
   console.log('debrid default');
   const { startingChoice, peerReadAllowed, debridOn, effectiveDefault } = await import('../utils/debridAdd.ts');
-  check('default setting is Maglev', DEFAULT_SETTINGS.debrid.downloadWith === 'maglev');
+  check('default setting is One Downloader', DEFAULT_SETTINGS.debrid.downloadWith === 'maglev');
   check('migrate keeps a stored choice and drops a wrong one', migrateSettings({ settings: { debrid: { downloadWith: 'torbox' } } }).debrid.downloadWith === 'torbox' && migrateSettings({ settings: { debrid: { downloadWith: 'x' } } }).debrid.downloadWith === 'maglev');
   check('governance carries it to Kotlin', toGovernance(DEFAULT_SETTINGS).debridDefault === 'maglev');
   check('Use debrid starts undecided, which counts as off', DEFAULT_SETTINGS.debrid.enabled === null && !debridOn(DEFAULT_SETTINGS.debrid));
@@ -133,10 +133,10 @@ async function main() {
   check('with the switch on the default reaches Kotlin; off it is direct', toGovernance(switchedOn).debridDefault === 'torbox' && toGovernance({ ...switchedOn, debrid: { ...switchedOn.debrid, enabled: false } }).debridDefault === 'maglev');
   check('with the switch off nothing starts on a service and Search reads peers at once', effectiveDefault({ enabled: false, downloadWith: 'torbox' }) === 'maglev' && peerReadAllowed('maglev', [], null, true) && effectiveDefault({ enabled: true, downloadWith: 'torbox' }) === 'torbox');
   check('Kotlin saves and reads the key', /"debridDefault"/.test(prefs) && /debrid_default/.test(prefs));
-  check('no service: Maglev, whatever the setting says', startingChoice('torbox', []) === 'maglev');
-  check('an old saved Ask reads as Maglev', migrateSettings({ settings: { debrid: { downloadWith: 'ask' } } }).debrid.downloadWith === 'maglev');
+  check('no service: One Downloader, whatever the setting says', startingChoice('torbox', []) === 'maglev');
+  check('an old saved Ask reads as One Downloader', migrateSettings({ settings: { debrid: { downloadWith: 'ask' } } }).debrid.downloadWith === 'maglev');
   check('a service starts on it only while usable', startingChoice('torbox', ['torbox']) === 'torbox' && startingChoice('torbox', []) === 'maglev');
-  check('peers are read first only for Maglev', peerReadAllowed('maglev', ['torbox']) && !peerReadAllowed('torbox', ['torbox']) && peerReadAllowed('torbox', []));
+  check('peers are read first only for One Downloader', peerReadAllowed('maglev', ['torbox']) && !peerReadAllowed('torbox', ['torbox']) && peerReadAllowed('torbox', []));
   const { unusableDefault } = await import('../utils/debridAdd.ts');
   const signedOut = [{ service: 'torbox', connected: true, state: 'sign_in' }];
   check('a signed-out or unreadable default never falls back to peers', unusableDefault('torbox', signedOut, false, ['torbox']) === 'torbox' && unusableDefault('torbox', [], true, ['torbox']) === 'torbox' && !peerReadAllowed('torbox', [], 'torbox'));
@@ -682,7 +682,7 @@ async function main() {
   const copy = read('constants/copy.ts');
   const m = /\/\/ region quick share[\s\S]*?\/\/ endregion quick share/.exec(copy);
   check('copy block is marked', !!m);
-  check('copy has the card strings', m && /No link in what you shared/.test(m[0]) && /This is a web page, not a file/.test(m[0]) && /Added to Maglev/.test(m[0]));
+  check('copy has the card strings', m && /No link in what you shared/.test(m[0]) && /This is a web page, not a file/.test(m[0]) && /Added to One Downloader/.test(m[0]));
   const text = read(ENGINE_KT + 'share/QuickShareText.kt');
   const plain = m ? m[0].slice(m[0].indexOf('gettingDetails')) : '';
   const strings = [...plain.matchAll(/'([^'\n]{6,})'|"([^"\n]{6,})"/g)].map((x) => x[1] || x[2]).filter((s) => /^[A-Z]/.test(s));
@@ -761,12 +761,12 @@ async function main() {
   // + BROWSABLE, and drops any app that answers an untyped BROWSABLE VIEW of a sample page (a browser).
   const ff = (type) => ({ url: 'https://dl.example.com/get?id=1', type, cats: ['BROWSABLE'] });
   for (const t of ['application/octet-stream', 'application/vnd.android.package-archive', 'application/x-apple-diskimage', 'application/x-xz', 'application/x-rar', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/png', 'video/x-matroska', 'audio/mpeg', 'font/woff2', 'binary/octet-stream']) {
-    check(`Firefox download prompt lists Maglev for ${t}`, answers(ff(t)));
+    check(`Firefox download prompt lists One Downloader for ${t}`, answers(ff(t)));
   }
-  check('a page opened with type text/html never offers Maglev', !answers(ff('text/html')));
-  check('Firefox browser probe (untyped sample page) never matches: Maglev is not a browser', !answers({ url: 'http://www.mozilla.org/index.html', type: null, cats: ['BROWSABLE'] }) && !answers({ url: 'https://www.mozilla.org/index.html', type: null, cats: ['BROWSABLE'] }));
-  check('a plain link tap (untyped, BROWSABLE) to a file never offers Maglev', !answers({ url: 'https://example.com/a/movie.mp4', type: null, cats: ['BROWSABLE'] }));
-  check('Kiwi probe (untyped, no category) still lists Maglev', answers({ url: 'http://test.com/file.rar', type: null, cats: [] }));
+  check('a page opened with type text/html never offers One Downloader', !answers(ff('text/html')));
+  check('Firefox browser probe (untyped sample page) never matches: One Downloader is not a browser', !answers({ url: 'http://www.mozilla.org/index.html', type: null, cats: ['BROWSABLE'] }) && !answers({ url: 'https://www.mozilla.org/index.html', type: null, cats: ['BROWSABLE'] }));
+  check('a plain link tap (untyped, BROWSABLE) to a file never offers One Downloader', !answers({ url: 'https://example.com/a/movie.mp4', type: null, cats: ['BROWSABLE'] }));
+  check('Kiwi probe (untyped, no category) still lists One Downloader', answers({ url: 'http://test.com/file.rar', type: null, cats: [] }));
   check('an untyped page link from another app never matches', !answers({ url: 'https://example.com/news/article', type: null, cats: [] }));
   check('typed http(s) filter is BROWSABLE and DEFAULT', w.cats.includes('BROWSABLE') && w.cats.includes('DEFAULT') && w.cats.length === 2);
 
@@ -801,30 +801,30 @@ async function main() {
   check('plugin is idempotent', twice.manifest.application[0].activity.filter((a) => a.$['android:name'] === ACT).length === 1 && flat(twice.manifest.application[0].activity.find((a) => a.$['android:name'] === ACT)).length === qf.length);
   assert.throws(() => run({ manifest: { application: [{ activity: [] }] } }), /MainActivity/);
 
-  // Open with Maglev for web links: one alias that Android counts as a browser (VIEW + BROWSABLE + http and https, no host,
-  // path or type) and that can be switched off on its own. Any extra rule on it would stop Android listing Maglev.
+  // Open with One Downloader for web links: one alias that Android counts as a browser (VIEW + BROWSABLE + http and https, no host,
+  // path or type) and that can be switched off on its own. Any extra rule on it would stop Android listing One Downloader.
   const aliases = out.manifest.application[0]['activity-alias'] || [];
-  const alias = aliases.find((a) => a.$['android:name'] === 'com.maglev.OpenWebLink');
-  check('browser alias: declared once, exported, enabled in the manifest, aimed at the card', !!alias && aliases.filter((a) => a.$['android:name'] === 'com.maglev.OpenWebLink').length === 1 && alias.$['android:exported'] === 'true' && alias.$['android:enabled'] === 'true' && alias.$['android:targetActivity'] === ACT);
+  const alias = aliases.find((a) => a.$['android:name'] === 'com.onedownloader.OpenWebLink');
+  check('browser alias: declared once, exported, enabled in the manifest, aimed at the card', !!alias && aliases.filter((a) => a.$['android:name'] === 'com.onedownloader.OpenWebLink').length === 1 && alias.$['android:exported'] === 'true' && alias.$['android:enabled'] === 'true' && alias.$['android:targetActivity'] === ACT);
   const af = alias ? flat(alias) : [];
   check('browser alias: exactly one filter, VIEW with DEFAULT and BROWSABLE', af.length === 1 && af[0].actions.join() === 'VIEW' && [...af[0].cats].sort().join() === 'BROWSABLE,DEFAULT');
   check('browser alias: http and https only, no host, path or type', af.length === 1 && af[0].data.length === 2 && af[0].data.every((d) => Object.keys(d).length === 1 && (d['android:scheme'] === 'http' || d['android:scheme'] === 'https')) && af[0].data.some((d) => d['android:scheme'] === 'http') && af[0].data.some((d) => d['android:scheme'] === 'https'));
   check('browser alias: the card keeps its own filters', flat(quick).length === qf.length && !(alias && quick['intent-filter'].includes(alias['intent-filter'][0])));
   check('browser alias: replaces only its own, keeps the app icon aliases', (() => {
     const mf = manifest();
-    mf.manifest.application[0]['activity-alias'] = [{ $: { 'android:name': 'com.maglev.MaglevIcon_lime' } }];
+    mf.manifest.application[0]['activity-alias'] = [{ $: { 'android:name': 'com.onedownloader.OneDownloaderIcon_lime' } }];
     const both = run(run(mf)).manifest.application[0]['activity-alias'].map((a) => a.$['android:name']);
-    return both.length === 2 && both.includes('com.maglev.MaglevIcon_lime') && both.includes('com.maglev.OpenWebLink');
+    return both.length === 2 && both.includes('com.onedownloader.OneDownloaderIcon_lime') && both.includes('com.onedownloader.OpenWebLink');
   })());
   check('browser alias: a plain link tap is a browser link, a typed or host-bound filter would not be', af.length === 1 && matches({ ...af[0], actions: af[0].actions }, { url: 'https://example.com/news/article', type: null, cats: ['BROWSABLE', 'DEFAULT'] }));
   {
     const qa = read(ENGINE_KT + 'share/QuickShareActivity.kt');
     const ol = read(ENGINE_KT + 'share/OpenLinks.kt');
     const mod = read(ENGINE_KT + 'share/MaglevQuickShareModule.kt');
-    check('alias routing: the alias name is the same in the plugin and Kotlin', plugin.OPEN_WEB_LINK === 'com.maglev.OpenWebLink' && qa.includes('"com.maglev.OpenWebLink"') && ol.includes('"com.maglev.OpenWebLink"'));
+    check('alias routing: the alias name is the same in the plugin and Kotlin', plugin.OPEN_WEB_LINK === 'com.onedownloader.OpenWebLink' && qa.includes('"com.onedownloader.OpenWebLink"') && ol.includes('"com.onedownloader.OpenWebLink"'));
     check('alias routing: an alias link counts as from a browser (never trusted, never added unasked)', /val fromBrowser = viaAlias \|\|/.test(qa));
     check('alias routing: an alias link is judged by its path, not by text in it', /ShareClassify\.classifyWebLink\(aliasLink/.test(qa) && /fun classifyWebLink/.test(read(ENGINE_KT + 'share/ShareClassify.kt')));
-    check('alias routing: a page goes straight to the browser, with no card and no request', /aliasLink != null && cls\.kind == ShareKind\.WEB_PAGE && !aliasShare\) \{\s*launchApp\("maglev:\/\/browser\?url=" \+ Uri\.encode\(aliasLink\)\)/.test(qa));
+    check('alias routing: a page goes straight to the browser, with no card and no request', /aliasLink != null && cls\.kind == ShareKind\.WEB_PAGE && !aliasShare\) \{\s*launchApp\("onedownloader:\/\/browser\?url=" \+ Uri\.encode\(aliasLink\)\)/.test(qa));
     check('alias routing: a cloud share link through Open with gets the engine check, a BROWSABLE one does not', /val aliasShare = aliasLink != null && QuickShareAdd\.isCloudShareLink\(aliasLink\)/.test(qa) && /checking = cls\.kind == ShareKind\.WEB_PAGE &&\s*\(!fromBrowser \|\| \(aliasShare && !original\.hasCategory\(Intent\.CATEGORY_BROWSABLE\)\)\)/.test(qa));
     check('alias routing: a video page gets the browser line on its card', /viaAlias = aliasLink != null/.test(qa) && /openInBrowserLine\) listOf\(VButton\(CardAction\.OPEN_BROWSER/.test(read(ENGINE_KT + 'share/QuickVideoFlow.kt')));
     check('switch: Kotlin turns the alias off with DONT_KILL_APP and skips an unchanged state', /COMPONENT_ENABLED_STATE_DISABLED/.test(ol) && /DONT_KILL_APP/.test(ol) && /if \(state != want\)/.test(ol) && !/SYNCHRONOUS/.test(ol));
@@ -884,8 +884,8 @@ async function main() {
   check('add path reuses addTorrent and addDownload', /EngineHost\.addTorrent\(/.test(add) && /EngineHost\.addDownload\(/.test(add));
   check('add path starts the engine and the service', /EngineHost\.ensureStarted\(\)/.test(add) && /BackgroundStart\.start\(/.test(add));
   check('EngineHost exposes ensureStarted', /fun ensureStarted\(/.test(read(ENGINE_KT + 'EngineHost.kt')));
-  check('routes: browser url and free space', /maglev:\/\/browser\?url=/.test(act) && /maglev:\/\/free-space/.test(act));
-  check('Toast text', /Added to Maglev/.test(text));
+  check('routes: browser url and free space', /onedownloader:\/\/browser\?url=/.test(act) && /onedownloader:\/\/free-space/.test(act));
+  check('Toast text', /Added to One Downloader/.test(text));
   check('no Compose in the share code', !/androidx\.compose/.test(act + read(ENGINE_KT + 'share/QuickShareCard.kt')));
   // Issue #162: Soul Browser's hand-off reached the card with "No link in what you shared" while the same link pasted worked.
   check('#162 text extras are read as CharSequence (styled text kept the link from getStringExtra)',
@@ -911,7 +911,7 @@ async function main() {
     const show = act.slice(act.indexOf('private fun showBar('), act.indexOf('/** The title the sending app put'));
     check('the bar window wraps the bar, lets outside taps through and closes on them; Undo cancels the job, then says Cancelled',
       /setLayout\(ViewGroup\.LayoutParams\.MATCH_PARENT, ViewGroup\.LayoutParams\.WRAP_CONTENT\)/.test(show) && /FLAG_NOT_TOUCH_MODAL or WindowManager\.LayoutParams\.FLAG_WATCH_OUTSIDE_TOUCH/.test(show) &&
-        /MotionEvent\.ACTION_OUTSIDE\) \{\s*finish\(\)/.test(act) && /VideoJobs\.cancel\(app, id\)/.test(show) && /BAR_CANCELLED/.test(show) && /launchApp\("maglev:\/\/from\/notification"\)/.test(show));
+        /MotionEvent\.ACTION_OUTSIDE\) \{\s*finish\(\)/.test(act) && /VideoJobs\.cancel\(app, id\)/.test(show) && /BAR_CANCELLED/.test(show) && /launchApp\("onedownloader:\/\/from\/notification"\)/.test(show));
     const barKt = read(ENGINE_KT + 'share/QuickShareBar.kt');
     check('the bar: a Pixelarticons tile, 44 dp buttons, no progress, announced, stays at most as long as Undo can take back an add',
       /IconView\(context, Icon\.VIDEO/.test(barKt) && /minHeight = dp\(44\)/.test(barKt) && /minWidth = dp\(44\)/.test(barKt) && !/ProgressBar|animate\(\)/.test(barKt) &&
@@ -922,7 +922,7 @@ async function main() {
     check('the card shows the Ask each time hint with Change whenever the stored quality asks, whatever path opened it', !/askHint/.test(flow) && /if \(asks\) QuickShareText\.ASK_HINT/.test(flow) && /if \(asks\) listOf\(VButton\(CardAction\.CHANGE_SETTINGS/.test(flow) && /CardAction\.CHANGE_SETTINGS, QuickShareText\.CHANGE/.test(flow) && /settings\/video-sites\?focus=video-sites-quality/.test(flow));
   }
   // Issue #309: Soul Browser sends no action, the link as data and a mime type. 1.1 closed the card on it with nothing shown.
-  check('#309 only a maglev:// route closes the card silently',
+  check('#309 only a onedownloader:// route closes the card silently',
     /action == null && original\.data\?\.scheme\.equals\("maglev", ignoreCase = true\)\)\s*\{\s*rejectRoute\(\)/.test(act)
       && !/action == null && original\.data != null\)\s*\{\s*rejectRoute\(\)/.test(act));
   check('#309 a no-action hand-off with data is read as a VIEW',

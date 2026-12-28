@@ -1,5 +1,5 @@
 //! Sign-in sessions (TorBox device code, AllDebrid PIN, Real-Debrid device code), in memory only, and account checks.
-//! Offcloud has no sign-in flow: its key is pasted. Premiumize's device code needs a registered client id Maglev does
+//! Offcloud has no sign-in flow: its key is pasted. Premiumize's device code needs a registered client id One Downloader does
 //! not have yet, so its key is pasted too (`premiumize` has the note).
 //!
 //! The secret half of a session (`device_code`, `check`, Real-Debrid's app secret) stays here and never reaches Kotlin or the screen. A poll

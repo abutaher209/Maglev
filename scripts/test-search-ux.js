@@ -82,11 +82,11 @@ function check(name, cond, extra) {
   check('needs-check: answered ids leave, challenged ids join, others stay', nn.join() === 'b,c', nn.join());
 
   const copy = await import('../constants/copy.ts');
-  check('refused: the line names the source and the way out', copy.refusedSourceCopy.line('Ext') === 'Ext still refuses Maglev after the check. You can search it in the browser.' && copy.refusedSourceCopy.open('Ext') === 'Open Ext');
+  check('refused: the line names the source and the way out', copy.refusedSourceCopy.line('Ext') === 'Ext still refuses One Downloader after the check. You can search it in the browser.' && copy.refusedSourceCopy.open('Ext') === 'Open Ext');
   const refusedList = [st('a', 'done'), ans.asRefused(st('b', 'challenge')), st('c', 'challenge')];
   const rt = ans.tallySources(refusedList);
   check('refused: counts as a source that did not respond, not as one Fix can help', rt.needsCheck === 1 && rt.failed === 1 && rt.answered === 1);
-  check('refused: the list of silent sources says why', ans.unansweredSources(refusedList, (id) => id).map((s) => s.reason).join('|') === 'Refused Maglev after the check|Needs a quick check');
+  check('refused: the list of silent sources says why', ans.unansweredSources(refusedList, (id) => id).map((s) => s.reason).join('|') === 'Refused One Downloader after the check|Needs a quick check');
   check('refused: a check or a plain refusal, never a timeout', ans.isRefusal(st('a', 'challenge')) && ans.isRefusal(st('a', 'blocked')) && !ans.isRefusal(st('a', 'timeout')) && !ans.isRefusal(st('a', 'error')));
 
   console.log('\n[prefs]');
@@ -148,7 +148,7 @@ function check(name, cond, extra) {
   const onSolved = sp.slice(sp.indexOf('onSolved={'), sp.indexOf('/>', sp.indexOf('onSolved={')));
   check('sources: a passed check asks the source, and only an answer takes the mark away', /askAfterCheck\(/.test(onSolved) && !/needsCheck/.test(onSolved) && /if \(r\.ok\) update\(\(p\) => \(\{ needsCheck:/.test(sp));
   check('sources: the row that clears passes also shows while a refusal is held, and says what it forgets', /prefs\.clearances\.length > 0 \|\| hasRefusals\(\) \?/.test(sp) && /subtitle=\{sourceCheckCopy\.clear\(prefs\.clearances\.length\)\}/.test(sp) &&
-    copy.sourceCheckCopy.clear?.(2) === "Forget the checks you passed on 2 sites. You'll be asked again." && copy.sourceCheckCopy.clear?.(1) === "Forget the checks you passed on 1 site. You'll be asked again." && copy.sourceCheckCopy.clear?.(0) === "Forget which sources refused Maglev. You'll be asked again.");
+    copy.sourceCheckCopy.clear?.(2) === "Forget the checks you passed on 2 sites. You'll be asked again." && copy.sourceCheckCopy.clear?.(1) === "Forget the checks you passed on 1 site. You'll be asked again." && copy.sourceCheckCopy.clear?.(0) === "Forget which sources refused One Downloader. You'll be asked again.");
   const pr = read('components/search-providers/ProviderRow.tsx');
   check('provider row: a ? button', /onCheck/.test(pr) && /\?/.test(pr));
 

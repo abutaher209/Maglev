@@ -8,11 +8,11 @@
 //!   connecting. Registering only once a socket is open would let a connect in flight slip past a VPN coming up,
 //!   and only forgetting the handle would leave open sockets running around the VPN.
 //! - **The count.** Bytes on mobile data are spent from a lease. The lease is written to `boost.json` (fsync, then
-//!   rename) before any task may spend it, so Android closing Maglev between spending and writing can never let a
+//!   rename) before any task may spend it, so Android closing One Downloader between spending and writing can never let a
 //!   restart pass the limit; at worst one unspent lease is counted as used.
 //! - **The relay.** reqwest builds its own sockets and its connector hook only wraps the finished connection, so the
 //!   mobile client reaches mobile data through a SOCKS5 relay on 127.0.0.1 whose outgoing sockets are made here.
-//!   It takes a random user name and password per run, so no other app on the phone can use Maglev's mobile line.
+//!   It takes a random user name and password per run, so no other app on the phone can use One Downloader's mobile line.
 //!
 //! Which downloads may use it (`skip_host`) also lives here; how parts are shared between the networks lives in the
 //! download driver.
@@ -496,7 +496,7 @@ struct Count {
     saved: u64,
     /// Written down, not spent yet.
     lease: u64,
-    /// Really spent this period (shown while Maglev runs; after a restart it starts at what the disk says).
+    /// Really spent this period (shown while One Downloader runs; after a restart it starts at what the disk says).
     used: u64,
     /// The last write failed: nothing more is handed out until a write works.
     broken: bool,
@@ -1252,7 +1252,7 @@ mod tests {
         }
         assert!(moved <= 50_000 + 200, "moved {moved}");
         assert!(cap_hit());
-        // Android closes Maglev: memory goes, the disk stays. The restart is still at the limit.
+        // Android closes One Downloader: memory goes, the disk stays. The restart is still at the limit.
         COUNT.lock().dir = None;
         init(&d);
         assert!(cap_hit());

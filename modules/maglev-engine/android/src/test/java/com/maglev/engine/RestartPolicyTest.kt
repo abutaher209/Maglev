@@ -28,7 +28,7 @@ class RestartPolicyTest {
         assertEquals(StopAction.Ignore, StopPolicy.onStopTap(engineRunning = false, userShutdown = true))
 
     @Test fun onlyStopMaglevHoldsFeedMatches() {
-        // A feed check after Stop Maglev, with no engine: the matches wait for the user.
+        // A feed check after Stop One Downloader, with no engine: the matches wait for the user.
         assertEquals(true, StopPolicy.holdsFeedMatches(engineRunning = false, stopping = false, userShutdown = true, byUser = false))
         assertEquals(true, StopPolicy.holdsFeedMatches(engineRunning = false, stopping = true, userShutdown = false, byUser = false))
         // Pause all or the schedule (no user_shutdown) never hold a match back.
@@ -39,7 +39,7 @@ class RestartPolicyTest {
         // saved as running and start on the next open, so it waits.
         assertEquals(true, StopPolicy.holdsFeedMatches(engineRunning = true, stopping = true, userShutdown = false, byUser = false))
         assertEquals(false, StopPolicy.holdsFeedMatches(engineRunning = true, stopping = true, userShutdown = false, byUser = true))
-        // Tapping "Tap to download" is the user starting Maglev again.
+        // Tapping "Tap to download" is the user starting One Downloader again.
         assertEquals(false, StopPolicy.holdsFeedMatches(engineRunning = false, stopping = false, userShutdown = true, byUser = true))
     }
 }

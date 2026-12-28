@@ -96,7 +96,7 @@ pub struct Snapshot {
     pub taking_over: bool,
     /// Why the last take-over stopped, while the torrent waits again: the "Can't use these files" sheet.
     pub take_over_failed: Option<crate::takeover::TakeoverFailed>,
-    /// Names Maglev's copies were saved under because a file came back at their own name during a take-over: the
+    /// Names One Downloader's copies were saved under because a file came back at their own name during a take-over: the
     /// question about that file says so.
     pub kept_aside: Vec<String>,
     /// True when some of its files were already on disk when it was added, false when none were, null until that
@@ -135,7 +135,7 @@ pub struct Snapshot {
     pub boost_mobile_bytes: u64,
     /// Type folder segment chosen for this torrent, or None when unsorted.
     pub sorted_into: Option<String>,
-    /// True when Maglev fell back to the root download folder because the type folder wasn't writable.
+    /// True when One Downloader fell back to the root download folder because the type folder wasn't writable.
     pub sort_fallback: bool,
     /// What the Stats screen needs to know about where the item came from. Echoed as it was added.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -317,7 +317,7 @@ pub fn subfolder_for(name: &str, file_count: usize) -> Option<String> {
 /// True when a file of the torrent already sits under `dir` and this app cannot open it for writing.
 /// On Android 11+ a file left by an earlier install (or after "Clear data") belongs to another UID, so
 /// the open fails with EACCES even though the folder is visible and writable for new files. Such a folder
-/// needs the user's choice; Maglev never writes around it into another folder on its own.
+/// needs the user's choice; One Downloader never writes around it into another folder on its own.
 pub fn foreign_file_in(dir: &std::path::Path, rel_files: &[String], can_write: &dyn Fn(&std::path::Path) -> bool) -> bool {
     rel_files.iter().any(|rel| {
         let p = dir.join(rel);
@@ -363,7 +363,7 @@ pub struct ReadyFiles {
 }
 
 /// The `stat` pass over a torrent's included files, as `(index, relative path, length)`. Also returns the
-/// indices of the files that are Maglev's own to check: there, not empty, writable and not longer than the
+/// indices of the files that are One Downloader's own to check: there, not empty, writable and not longer than the
 /// torrent's file (a longer one is never opened by librqbit's check, see `longer_file_in`).
 pub fn existing_in(
     dir: &std::path::Path,
@@ -531,7 +531,7 @@ mod tests {
             e,
             ExistingFiles { files: 3, of: 5, bytes: 10 + 20 + 5, of_bytes: 142, foreign: 1, longer: 1 }
         );
-        assert_eq!(own, vec![0], "only a writable file that is not longer is Maglev's to check");
+        assert_eq!(own, vec![0], "only a writable file that is not longer is One Downloader's to check");
         let (none, own) = existing_in(&root, &[], &|_| true);
         assert_eq!((none, own), (ExistingFiles::default(), vec![]));
         let _ = std::fs::remove_dir_all(&root);

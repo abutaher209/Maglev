@@ -12,10 +12,10 @@ import com.maglev.engine.service.DownloadNoticeModel
 /**
  * Video work that outlives a screen, kept on disk: the playlist queues ([PlaylistQueue]) and the Quick card's background
  * jobs ([VideoJobs]). One JSON file per item in `files/video-work/`, written to a temporary name and renamed, so Android
- * closing Maglev mid-write leaves the old file or the new one, never half of one. Only lifecycle boundaries and
+ * closing One Downloader mid-write leaves the old file or the new one, never half of one. Only lifecycle boundaries and
  * checkpoints are synced to the disk; each synced write also leaves `<id>.json.bak`, the copy read when a power cut
  * left `<id>.json` empty or broken. The foreground service runs while any item still has work ([busy]), and restarts it after
- * Android closed Maglev.
+ * Android closed One Downloader.
  *
  * Lock ordering (outer -> inner): `PlaylistQueue.retryLock` -> [lock] (`addLock`) -> `WorkStore.initLock` -> [stateLock].
  * [stateLock] guards only in-memory cache reads, writes, and copies; it is never held across disk I/O or JNI calls.
@@ -26,7 +26,7 @@ object VideoWork {
 
     /**
      * Outer lock serializing engine add calls against stop, undo, takeBack, startAll, VideoJobs writes, and EngineHost
-     * Stop Maglev holds. Never acquired by UI polls ([list], [PlaylistQueue.get]).
+     * Stop One Downloader holds. Never acquired by UI polls ([list], [PlaylistQueue.get]).
      */
     val lock = Any()
 
@@ -53,7 +53,7 @@ object VideoWork {
 
     /**
      * Writes [item] under its `id` via atomic `tmp -> rename`, updating the in-memory cache after the rename succeeds.
-     * With `sync = false` the write survives Android killing Maglev but not a power cut, which can leave the older file or
+     * With `sync = false` the write survives Android killing One Downloader but not a power cut, which can leave the older file or
      * an empty one. `sync = true` (lifecycle boundaries and checkpoints) syncs it and refreshes `<id>.json.bak`, which
      * is read instead of an empty or broken `<id>.json`: a power cut loses at most what came after the last synced write.
      */
@@ -81,7 +81,7 @@ object VideoWork {
     fun all(c: Context): List<JSONObject> = store.all(dirOf(c))
 
     /**
-     * Forgets item [id]. Call under [lock]. Its id leaves the set Stop Maglev holds (a held job cancelled or taken back,
+     * Forgets item [id]. Call under [lock]. Its id leaves the set Stop One Downloader holds (a held job cancelled or taken back,
      * a held queue undone): an id left there would name nothing, and [busy] reads every item while the set isn't empty.
      */
     fun delete(c: Context, id: String) {
@@ -97,13 +97,13 @@ object VideoWork {
             (it.optString("kind") == "job" && it.optString("state") in setOf("waiting", "reading", "adding"))
 
     /**
-     * True while a queue runs or a job waits, leaving out the ids in [held] (what Stop Maglev holds): the foreground
+     * True while a queue runs or a job waits, leaving out the ids in [held] (what Stop One Downloader holds): the foreground
      * service keeps running and a restart picks them up. Served from memory under [stateLock] only.
      */
     fun busy(c: Context, held: Set<String> = emptySet()): Boolean = store.busy(dirOf(c), held)
 
     /**
-     * The ids Stop Maglev holds: every queue and job with work left, also a queue waiting for Wi-Fi (Wi-Fi coming back
+     * The ids Stop One Downloader holds: every queue and job with work left, also a queue waiting for Wi-Fi (Wi-Fi coming back
      * must not start it). Call under [lock].
      */
     fun liveIds(c: Context): Set<String> = store.liveIds(dirOf(c))
@@ -122,7 +122,7 @@ object VideoWork {
     }
 
     /**
-     * Starts the runners for whatever is on disk. What Stop Maglev holds (EngineHost.videoHeld) is skipped by them and
+     * Starts the runners for whatever is on disk. What Stop One Downloader holds (EngineHost.videoHeld) is skipped by them and
      * waits until you resume it. Safe to call any number of times.
      */
     fun resume(c: Context) {
@@ -131,7 +131,7 @@ object VideoWork {
     }
 
     /**
-     * `videoWorkResume(id)`: Resume on a queue or job Stop Maglev left paused carries on that one only; the others stay
+     * `videoWorkResume(id)`: Resume on a queue or job Stop One Downloader left paused carries on that one only; the others stay
      * held. With no id, every held item carries on, as Resume all does.
      */
     fun resumeHeld(c: Context, id: String?): Map<String, Any?> {
@@ -146,7 +146,7 @@ object VideoWork {
     fun list(c: Context): Map<String, Any?> {
         val items = store.all(dirOf(c))
         val showing = VideoNotices.showingIds(c)
-        // What Stop Maglev holds doesn't run, so Transfers must not say it does. Held items are reported as `paused` (the
+        // What Stop One Downloader holds doesn't run, so Transfers must not say it does. Held items are reported as `paused` (the
         // saved state stays as it is on disk, for the Resume that carries them on).
         val heldIds = com.maglev.engine.EngineHost.videoHeldIds(c)
         val heldQueue = setOf("running", "waitingNetwork", "undoing")

@@ -1,7 +1,7 @@
 //! Offcloud: request builders and answer parsers, all pure. `http::send` runs the requests.
 //!
 //! Offcloud's published reference (https://github.com/Offcloud/offcloud-api) is old: it sends the API key as `?key=`
-//! and forms. Current clients send `Authorization: Bearer <key>` and JSON. Maglev sends the header only, because a key
+//! and forms. Current clients send `Authorization: Bearer <key>` and JSON. One Downloader sends the header only, because a key
 //! in a URL ends up in server and proxy logs; `client` adds `?key=` only after the server answered 401 to the header.
 //! Sign-in is a pasted API key only; Offcloud has no device or PIN flow.
 //!

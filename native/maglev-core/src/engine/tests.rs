@@ -11,7 +11,7 @@ fn address_in_use_is_detected_case_insensitively() {
 fn busy_port_warning_matches_the_contract() {
     assert_eq!(
         busy_port_warning(6881),
-        "Port 6881 is used by another app, so Maglev picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one."
+        "Port 6881 is used by another app, so One Downloader picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one."
     );
 }
 
@@ -1879,7 +1879,7 @@ fn handover_after_poll(engine: &MaglevEngine, id: &str) -> String {
     }
 }
 
-// The snapshot (`list`) and "Download with Maglev instead" ran into each other: one held `meta` and waited for the
+// The snapshot (`list`) and "Download with One Downloader instead" ran into each other: one held `meta` and waited for the
 // job store, the other the reverse. Both run in a loop here; a deadlock fails on the timeout instead of hanging.
 #[test]
 fn list_and_a_debrid_hand_over_never_deadlock() {
@@ -2484,7 +2484,7 @@ fn magnet_keeps_type_folder_name_from_add_time() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// ---- files that were already Maglev's when the torrent was added -------------------------------------------------
+// ---- files that were already One Downloader's when the torrent was added -------------------------------------------------
 
 /// SHA-1 of `data`, to build a torrent whose pieces really match the bytes written next to it.
 fn sha1_of(data: &[u8]) -> [u8; 20] {
@@ -2566,7 +2566,7 @@ fn add_over_existing(
     std::fs::write(&tpath, three_file_torrent(&pieces)).unwrap();
     let opts = serde_json::json!({ "output_folder": dl.to_string_lossy(), "sort": false }).to_string();
     let added = engine.add_torrent(&tpath.to_string_lossy(), &opts).unwrap();
-    assert!(added.needs_choice.is_none(), "Maglev's own files never hold the add");
+    assert!(added.needs_choice.is_none(), "One Downloader's own files never hold the add");
     let (_, hash) = MaglevEngine::parse_id(&added.id).unwrap();
     wait_added(&engine, hash).expect("added");
     let deadline = Instant::now() + Duration::from_secs(30);
@@ -2582,7 +2582,7 @@ fn add_over_existing(
     (engine, base, added.id, dir)
 }
 
-// Files of Maglev's own that all match continue with no question; the card counts them as ready.
+// Files of One Downloader's own that all match continue with no question; the card counts them as ready.
 #[test]
 fn own_files_that_match_continue_without_a_question() {
     let right = vec![1u8; 16_384];
@@ -2690,7 +2690,7 @@ fn add_over_foreign(name: &str, theirs: &[(&str, Vec<u8>)]) -> (Arc<MaglevEngine
     (engine, base, added.id, dir)
 }
 
-// Continue: a matching file of another app's becomes Maglev's with the same bytes; one that matches nothing stays
+// Continue: a matching file of another app's becomes One Downloader's with the same bytes; one that matches nothing stays
 // exactly as it was and is asked about once the torrent is added; no copy or journal is left behind.
 #[test]
 fn continue_takes_over_matching_files_and_leaves_the_rest_for_the_question() {
@@ -2702,7 +2702,7 @@ fn continue_takes_over_matching_files_and_leaves_the_rest_for_the_question() {
     assert_eq!(detail.snapshot.existing.as_ref().map(|e| (e.files, e.foreign)), Some((2, 2)));
     let end = engine.take_over(&id, &mut PathIo).unwrap();
     assert_eq!(end, TakeoverEnd::Done { taken: 1, different: 1 });
-    assert!(can_open_for_write(&dir.join("a.bin")), "now Maglev's own");
+    assert!(can_open_for_write(&dir.join("a.bin")), "now One Downloader's own");
     assert_eq!(std::fs::read(dir.join("a.bin")).unwrap(), vec![1u8; 16_384]);
     assert_eq!(std::fs::read(dir.join("b.bin")).unwrap(), theirs, "byte for byte as it was");
     assert!(!crate::takeover::temp_path(&dir.join("a.bin"), &crate::takeover::run_tag(&id)).exists());
@@ -2727,7 +2727,7 @@ fn continue_takes_over_matching_files_and_leaves_the_rest_for_the_question() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// Every file of another app's differs from the torrent's: nothing is Maglev's to check, so the question is asked at
+// Every file of another app's differs from the torrent's: nothing is One Downloader's to check, so the question is asked at
 // once and the torrent never shows as finished with nothing selected. The files stay as they were.
 #[test]
 fn continue_with_no_matching_file_asks_and_never_finishes_with_nothing_selected() {
@@ -2754,8 +2754,8 @@ fn continue_with_no_matching_file_asks_and_never_finishes_with_nothing_selected(
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// Another app makes a file again at a name right after Maglev deleted its original there, and a later file can't be
-// deleted, so the run stops. Maglev's copy (the only one of the deleted file) is put beside the new file, and Continue
+// Another app makes a file again at a name right after One Downloader deleted its original there, and a later file can't be
+// deleted, so the run stops. One Downloader's copy (the only one of the deleted file) is put beside the new file, and Continue
 // again never writes over it.
 #[test]
 fn a_file_made_again_at_its_name_never_costs_the_only_copy() {
@@ -2783,13 +2783,13 @@ fn a_file_made_again_at_its_name_never_costs_the_only_copy() {
     // Continue again, with the provider working as it should.
     let _ = engine.take_over(&id, &mut PathIo);
     assert_eq!(std::fs::read(dir.join("a.bin")).unwrap(), vec![5u8; 16_384], "the new file is left as it is");
-    assert_eq!(std::fs::read(dir.join("a (1).bin")).unwrap(), theirs_a, "Maglev's copy kept beside it");
+    assert_eq!(std::fs::read(dir.join("a (1).bin")).unwrap(), theirs_a, "One Downloader's copy kept beside it");
     assert_eq!(engine.meta.lock().get(&id).unwrap().kept_aside, vec!["a (1).bin".to_string()]);
     let _ = engine.shutdown();
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// The storage turned read-only: the provider deletes nothing, and Maglev can't delete its copy either. The copy stays in
+// The storage turned read-only: the provider deletes nothing, and One Downloader can't delete its copy either. The copy stays in
 // the record, or nobody would ever remove a file no file manager shows.
 #[test]
 fn a_copy_that_cannot_be_deleted_stays_in_the_record() {
@@ -2954,7 +2954,7 @@ fn a_pending_add_waits_for_a_take_over_then_goes_through() {
 }
 
 // The last look at the original and its delete follow each other with nothing saved between: the journal already says
-// "deleting" when the original is looked at, so Android closing Maglev in between sends start-up to look again.
+// "deleting" when the original is looked at, so Android closing One Downloader in between sends start-up to look again.
 #[test]
 fn the_journal_says_deleting_before_the_last_look() {
     struct Watch {
@@ -2982,7 +2982,7 @@ fn the_journal_says_deleting_before_the_last_look() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// Android closed Maglev after a delete and right after the real name was reserved: the next Continue finds an empty file
+// Android closed One Downloader after a delete and right after the real name was reserved: the next Continue finds an empty file
 // there. It is not the other app's file, and the copy is the only one left.
 #[test]
 fn a_continue_after_a_stop_on_a_reserved_name_keeps_the_only_copy() {
@@ -3030,7 +3030,7 @@ fn removing_a_torrent_clears_its_take_over() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// Android closed Maglev between a removal and the end of its cleaning up. No run comes for that torrent any more, so the
+// Android closed One Downloader between a removal and the end of its cleaning up. No run comes for that torrent any more, so the
 // next start is what gives the copy its name.
 #[test]
 fn a_start_leaves_nothing_owed_by_a_removed_torrent() {
@@ -3083,7 +3083,7 @@ fn a_start_that_cannot_read_its_list_clears_nothing_up() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// Android closed Maglev after the copy got the real name and before the record was saved: the file is Maglev's own and
+// Android closed One Downloader after the copy got the real name and before the record was saved: the file is One Downloader's own and
 // finished, and Continue must not call it different.
 #[test]
 fn a_continue_after_a_stop_past_the_rename_finds_the_file_finished() {
@@ -3271,7 +3271,7 @@ fn ticking_a_file_back_on_in_a_finished_torrent_asks_the_trackers_again() {
     assert!(!trackers::reopened(false, true));
 }
 
-// ---- files deleted while Maglev is open ----------------------------------------------------------------------------
+// ---- files deleted while One Downloader is open ----------------------------------------------------------------------------
 
 /// The three-file torrent, finished from files already in its folder, then `b.bin` deleted and the scan run: held as
 /// `files_missing` with one file counted.
@@ -3324,7 +3324,7 @@ fn downloads_again(engine: &Arc<MaglevEngine>, id: &str, hash: Id20) {
     }
 }
 
-// Recheck on a torrent whose file was deleted while Maglev was open: the tag and the count go as the torrent is added
+// Recheck on a torrent whose file was deleted while One Downloader was open: the tag and the count go as the torrent is added
 // back, so neither a long check nor a later scan holds it again, and the deleted file downloads.
 #[test]
 fn a_recheck_after_a_delete_downloads_the_file_and_is_not_held_again() {
@@ -3343,7 +3343,7 @@ fn a_recheck_after_a_delete_downloads_the_file_and_is_not_held_again() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-// Maglev's own check after reading a folder into staging is not the user's answer: it never waives the seed limit.
+// One Downloader's own check after reading a folder into staging is not the user's answer: it never waives the seed limit.
 // The check itself leaves the seed-limit stop in place. A pass after it lets the stop go only because the torrent has
 // something to download again (a seed-limit stop is only ever a finished torrent, `release_seed_stops`), and with no
 // waiver the limit stops it again once it is finished.
@@ -3355,7 +3355,7 @@ fn maglevs_own_recheck_waives_no_seed_limit() {
     let deadline = Instant::now() + Duration::from_secs(20);
     loop {
         let m = engine.meta.lock().get(&id).cloned().unwrap();
-        assert!(!m.limits_waived && !m.waiver_until_finished, "Maglev's own check waives nothing");
+        assert!(!m.limits_waived && !m.waiver_until_finished, "One Downloader's own check waives nothing");
         if m.paused_by.is_none() {
             break;
         }
@@ -4921,7 +4921,7 @@ fn a_torrent_is_removed_with_its_files_on_a_full_phone_and_stays_removed() {
     }
 }
 
-// Added again, and Android closes Maglev after the save and before the note of the earlier removal is deleted.
+// Added again, and Android closes One Downloader after the save and before the note of the earlier removal is deleted.
 #[cfg(target_os = "linux")]
 #[test]
 fn a_note_of_an_earlier_removal_never_takes_the_torrent_added_again() {
@@ -5009,7 +5009,7 @@ fn a_torrent_that_couldnt_load_is_removed_on_a_full_phone_and_stays_removed() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
-// A magnet still looking for its torrent has a row in Maglev's own list only.
+// A magnet still looking for its torrent has a row in One Downloader's own list only.
 #[test]
 fn a_waiting_magnet_removed_while_the_list_cant_be_saved_stays_removed() {
     admission_fixture("full-remove-magnet", |engine, _| {

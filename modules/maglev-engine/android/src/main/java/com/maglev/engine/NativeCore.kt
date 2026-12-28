@@ -107,7 +107,7 @@ object NativeCore {
     @JvmStatic external fun nativeSetTargetFree(bytes: Long, pickedJson: String): String
     /** JSON array of the link download ids with an automatic retry scheduled; the resume admission counts only those errors. */
     @JvmStatic external fun nativeSetRetrying(idsJson: String): String
-    /** [user]: the Recheck the user tapped (it answers missing files); false for Maglev's own check. */
+    /** [user]: the Recheck the user tapped (it answers missing files); false for One Downloader's own check. */
     @JvmStatic external fun nativeRecheck(id: String, user: Boolean): String
     @JvmStatic external fun nativeResumeRestoredTorrent(id: String, instance: String, stagingFreedAtStop: Boolean): String
     @JvmStatic external fun nativeRecheckRestoredTorrent(id: String, instance: String): String

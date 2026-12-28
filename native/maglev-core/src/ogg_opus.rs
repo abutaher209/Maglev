@@ -36,7 +36,7 @@ const PAGE_SAMPLES_TARGET: u64 = 48_000;
 /// The most 48 kHz samples one packet may hold: 120 ms (RFC 6716 section 3.2.5).
 const MAX_PACKET_SAMPLES: u64 = 5760;
 
-const VENDOR: &str = "Maglev";
+const VENDOR: &str = "One Downloader";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpusError {
@@ -574,7 +574,7 @@ mod tests {
         let t = opus_tags(&text("Song", "", ""), &[], "");
         let mut e = b"OpusTags".to_vec();
         e.extend_from_slice(&6u32.to_le_bytes());
-        e.extend_from_slice(b"Maglev");
+        e.extend_from_slice(b"One Downloader");
         e.extend_from_slice(&1u32.to_le_bytes());
         e.extend_from_slice(&10u32.to_le_bytes());
         e.extend_from_slice(b"TITLE=Song");

@@ -49,7 +49,7 @@ internal interface PasswordCrypto {
     fun dropListKey()
 }
 
-/** AES-GCM and HMAC with keys that Maglev holds itself for the length of one call. */
+/** AES-GCM and HMAC with keys that One Downloader holds itself for the length of one call. */
 internal object Aead {
     private const val IV = 12
     private const val TAG_BITS = 128

@@ -9,9 +9,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * The JavaScript engine yt-dlp runs to solve YouTube's signature and "n" challenges: QuickJS's `qjs`, which the
  * youtubedl-android library ships as `lib/<abi>/libqjs.so`. Android unpacks it into the app's native library folder,
  * the only app folder it lets an app run programs from, and the library's `YoutubeDL.execute` passes
- * `--js-runtimes quickjs:<that path>` to every yt-dlp run, so Maglev adds no option of its own.
+ * `--js-runtimes quickjs:<that path>` to every yt-dlp run, so One Downloader adds no option of its own.
  *
- * What Maglev does here: run the file once to learn whether it works on this phone (a data partition mounted noexec, a
+ * What One Downloader does here: run the file once to learn whether it works on this phone (a data partition mounted noexec, a
  * missing file or a crash all leave yt-dlp without an engine, and yt-dlp only warns), so a failed YouTube read can say
  * so instead of blaming the age of yt-dlp, and so the faster player-client list is used only when an engine really runs.
  *

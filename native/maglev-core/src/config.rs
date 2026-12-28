@@ -92,7 +92,7 @@ pub struct NativeConfig {
     /// Absolute path to a PeerGuardian style text list (`name:1.2.3.4-1.2.3.255`), plain or gzip.
     pub ip_filter_path: Option<String>,
     /// "If the service doesn't have it" for a debrid torrent: `ask`, `fetch` (wait on the service) or `maglev`
-    /// (download with Maglev's own engine). Live: a change needs no restart.
+    /// (download with One Downloader's own engine). Live: a change needs no restart.
     pub debrid_not_cached: String,
     /// "Remove from the service after download". On by default. Live.
     pub debrid_remove_done: bool,

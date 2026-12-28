@@ -51,7 +51,7 @@ object VideoSiteInfo {
         val soundName: String? = null,
         /** The channel or uploader, written into an Opus or MP3 as its artist. Null when the site gave none. */
         val uploader: String? = null,
-        /** Every sound-only file of the chosen track in a codec Maglev saves (the sound ladder's input). Empty on sites that only offer whole files. */
+        /** Every sound-only file of the chosen track in a codec One Downloader saves (the sound ladder's input). Empty on sites that only offer whole files. */
         val audioSources: List<AudioLadder.Source> = emptyList(),
         /** The post's photos in their order (Instagram), each the largest size the read gave. Empty for a video. */
         val photos: List<Photo> = emptyList(),
@@ -545,7 +545,7 @@ object VideoSiteInfo {
         return page.isNullOrEmpty() || isListed(page)
     }
 
-    /** The codec of a sound-only format as the ladder names it; null for one Maglev doesn't save. As `audioCodecOf` in utils/videoSites.ts. */
+    /** The codec of a sound-only format as the ladder names it; null for one One Downloader doesn't save. As `audioCodecOf` in utils/videoSites.ts. */
     private fun audioCodecOf(f: JSONObject): String? {
         val ac = (str(f, "acodec") ?: "").trim().lowercase()
         val ext = (str(f, "ext") ?: "").lowercase()
@@ -953,7 +953,7 @@ object VideoSiteInfo {
 
     /**
      * The row for a quality setting: `2160p`, `1440p`, `1080p`, `720p`, `480p` or `360p` is the tallest at or under it
-     * (else the smallest), `best` (older jobs) the same as 1080p, `audio` Audio only. Null when the read has no row Maglev can save, or for `ask`.
+     * (else the smallest), `best` (older jobs) the same as 1080p, `audio` Audio only. Null when the read has no row One Downloader can save, or for `ask`.
      */
     fun pick(info: Info, quality: String): Option? {
         if (info.options.isEmpty()) return null
@@ -1044,7 +1044,7 @@ object VideoSiteInfo {
         // Marks a sound save, so a duplicate check later tells sound from video by this and not by the file's extension.
         if (o.audioOnly || o.extractAudio) opts["sound"] = true
         opts["name"] = fileName(info, o, named)
-        // Which video and quality this is, so Maglev's own earlier files of it are recognised after the list forgot them.
+        // Which video and quality this is, so One Downloader's own earlier files of it are recognised after the list forgot them.
         // The media links are signed anew on every read and can't tell.
         if (info.id.isNotEmpty() && info.site.isNotEmpty()) {
             val video = LinkedHashMap<String, Any?>()
@@ -1065,7 +1065,7 @@ object VideoSiteInfo {
         } else if (o.extractAudio) {
             opts["extractAudio"] = true
         }
-        // A video Maglev joins (two parts) or rewraps (a stream) carries its title, channel, date, description, chapters
+        // A video One Downloader joins (two parts) or rewraps (a stream) carries its title, channel, date, description, chapters
         // and picture inside the file when the setting says so (Kotlin checks it when the download is added). One file
         // saved as the site sent it is never rewritten, so it gets none, as on Download options.
         if (!o.audioOnly && !o.extractAudio && (o.audio != null || o.stream != null)) videoTagOptions(info).takeIf { it.isNotEmpty() }?.let { opts["videoTags"] = it }

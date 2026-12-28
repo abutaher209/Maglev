@@ -20,16 +20,16 @@ use super::{alldebrid, offcloud, premiumize, realdebrid, torbox, AccountInfo, Ca
 
 pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
-/// How long a call waits for Maglev's own rate limit before giving up. Every window is a minute or less, so this
+/// How long a call waits for One Downloader's own rate limit before giving up. Every window is a minute or less, so this
 /// covers a busy burst; past it the call backs off like a busy service.
 const MAX_PACE_WAIT_MS: u64 = 30_000;
 
-/// Uncached TorBox creates in an hour after which torrents TorBox already has are not sent again. Half of Maglev's 40
+/// Uncached TorBox creates in an hour after which torrents TorBox already has are not sent again. Half of One Downloader's 40
 /// (`Limiter::torbox_uncached_adds`), so new torrents always have the other half.
 const TORBOX_REASKS_AN_HOUR: usize = 20;
 
 /// How old an account's list may be when the create leaves and still say what was there just before it. Its age counts
-/// from when the request for it left: the service may have read it then, however long the reply took. Maglev spaces out
+/// from when the request for it left: the service may have read it then, however long the reply took. One Downloader spaces out
 /// its calls too, so a create can wait up to `MAX_PACE_WAIT_MS` after the list, long enough for another app to add the
 /// same torrent.
 pub(super) const LISTING_FRESH_MS: u64 = 3_000;
@@ -83,7 +83,7 @@ impl Transport for ReqwestTransport {
     }
 }
 
-/// What a torrent is as a source: a magnet link, or a .torrent file Maglev copied into the session folder.
+/// What a torrent is as a source: a magnet link, or a .torrent file One Downloader copied into the session folder.
 pub enum Source {
     Magnet(String),
     File { name: String, bytes: Vec<u8> },
@@ -103,12 +103,12 @@ pub enum AddOutcome {
     /// Premiumize explicitly declined this create. No transfer was made.
     Busy(DebridError),
     /// The service returned this copy on submission. On AllDebrid and Offcloud it also means that the account's complete
-    /// list, read just before, did not hold the torrent (`made_by_this_add`), which makes the copy Maglev's to remove.
+    /// list, read just before, did not hold the torrent (`made_by_this_add`), which makes the copy One Downloader's to remove.
     /// Another app adding the same torrent in that same moment looks the same; that small chance is accepted.
     /// Premiumize gives no such list, so there this result alone cannot authorize deletion.
     Added(Copy),
     /// The service said the torrent was already on the account (TorBox `DUPLICATE_ITEM`, Real-Debrid "torrent already
-    /// active", or an AllDebrid or Offcloud torrent that was in the list before the add), or Maglev can't tell because
+    /// active", or an AllDebrid or Offcloud torrent that was in the list before the add), or One Downloader can't tell because
     /// that list had become old. The copy counts as the user's: it is used and never taken off.
     Existing(Copy),
     /// TorBox, with `add_only_if_cached`: it does not have the torrent, and nothing was added.
@@ -120,7 +120,7 @@ pub enum Status {
     Working { progress: Option<f64>, no_peers: bool, name: String, size: u64 },
     /// The service has the files and can hand out a link for each.
     Ready { files: Vec<ServiceFile>, name: String, size: u64, held_back: u32 },
-    /// Real-Debrid waits for someone to pick the files. Maglev picks for a copy it added (`select_all`); a copy the user
+    /// Real-Debrid waits for someone to pick the files. One Downloader picks for a copy it added (`select_all`); a copy the user
     /// had is theirs to pick.
     NeedsSelection { name: String, size: u64 },
     /// The account's list still has the transfer, but its file or folder was deleted. An error with `Gone` instead says
@@ -226,7 +226,7 @@ impl Client {
         adds.used(now) < TORBOX_REASKS_AN_HOUR && adds.acquire(now).is_ok()
     }
 
-    /// One call through the limiter. A full bucket means Maglev itself is going too fast, not that the service is
+    /// One call through the limiter. A full bucket means One Downloader itself is going too fast, not that the service is
     /// down, so the call waits for a free slot. Only a wait past `MAX_PACE_WAIT_MS` answers `DEBRID_UNAVAILABLE`,
     /// with the wait as `retry_after`, so the job backs off the same way it does for a 429.
     pub async fn call(&self, spec: &RequestSpec) -> Result<HttpReply, DebridError> {
@@ -249,7 +249,7 @@ impl Client {
             let Some(ms) = wait else { break };
             if waited + ms > MAX_PACE_WAIT_MS {
                 let mut e = DebridError::unreachable(spec.service).with_retry_after(Some(Duration::from_millis(ms)));
-                e.message = format!("Maglev is spacing out its calls to {}", spec.service.display());
+                e.message = format!("One Downloader is spacing out its calls to {}", spec.service.display());
                 return Err(e);
             }
             tokio::time::sleep(Duration::from_millis(ms)).await;
@@ -607,7 +607,7 @@ impl Client {
                 }))
             }
             Service::RealDebrid => {
-                // The list is newest first, and a copy Maglev looks for was added moments or days ago: three pages of a
+                // The list is newest first, and a copy One Downloader looks for was added moments or days ago: three pages of a
                 // hundred cover that without walking an account of thousands at every lookup.
                 const PAGE: u32 = 100;
                 for page in 1..=3 {
@@ -958,7 +958,7 @@ impl Client {
         }
     }
 
-    /// Real-Debrid: pick every file of a copy Maglev added, so it starts. The other services need no pick.
+    /// Real-Debrid: pick every file of a copy One Downloader added, so it starts. The other services need no pick.
     /// `current` is asked again just before the pick leaves: it starts the copy, so a job that ended must not send it.
     pub async fn select_all(
         &self, svc: Service, key: &Token, id: &str, current: &(dyn Fn() -> bool + Sync),

@@ -24,7 +24,7 @@ const DEFAULT_POLL_SEC = 5;
 
 /**
  * Services with no sign-in to offer from here, only a pasted API key: Offcloud has none on its website for apps, and
- * Premiumize's OAuth device code needs a registered client id Maglev doesn't have yet.
+ * Premiumize's OAuth device code needs a registered client id One Downloader doesn't have yet.
  */
 const KEY_ONLY: ReadonlySet<DebridService> = new Set<DebridService>(['offcloud', 'premiumize']);
 
@@ -67,7 +67,7 @@ export function DebridAccountSheet({
   useEffect(() => setReplacing(false), [visible]);
   const [asking, setAsking] = useState(false);
   const askInFlight = useRef(false);
-  // An account Maglev is still checking is not signed out: the sheet shows it, and Disconnect works.
+  // An account One Downloader is still checking is not signed out: the sheet shows it, and Disconnect works.
   const connected = !!account?.connected && account.state !== 'sign_in' && !(checking && replacing);
   const checkProblem = checking && account.checkError ? accountCheckCopy(account.checkError, service, { vpnOnly }) : null;
   const [view, setView] = useState<View_>('start');

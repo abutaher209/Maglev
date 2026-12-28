@@ -7,7 +7,7 @@ use crate::http_dl::sign_in::Asking;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-/// A word that stands nowhere else in what Maglev writes down, so finding it means that the password is there.
+/// A word that stands nowhere else in what One Downloader writes down, so finding it means that the password is there.
 const PASSWORD: &str = "Vq7RuneMothKiln";
 /// "ann:" and [`PASSWORD`], as the site gets it.
 const GOOD: &str = "Basic YW5uOlZxN1J1bmVNb3RoS2lsbg==";
@@ -208,7 +208,7 @@ async fn a_waiting_download_goes_on_once_the_site_takes_the_password() {
     wait_for(&d, &id, State::Finished).await;
     assert_eq!(std::fs::read(dir.join("a.bin")).unwrap(), FILE);
     assert!(!holds_one(&d, &id), "a finished download holds no password");
-    // Neither the list nor anything Maglev wrote down has it.
+    // Neither the list nor anything One Downloader wrote down has it.
     d.save();
     let mut texts = vec![("the list".to_string(), Value::from(d.snapshots()).to_string())];
     let mut folders = vec![dir.clone()];
@@ -600,7 +600,7 @@ fn opened(dir: &Path) -> Arc<Downloads> {
     Downloads::build(tokio::runtime::Handle::current(), None, dir, dir, None, Vec::new())
 }
 
-/// Maglev closed and started again: what was in memory only is gone.
+/// One Downloader closed and started again: what was in memory only is gone.
 fn reopened(d: Arc<Downloads>, dir: &Path) -> Arc<Downloads> {
     d.save();
     d.shutdown();
@@ -1293,7 +1293,7 @@ async fn a_part_file_that_cannot_be_read_is_no_reason_to_add_the_download_again(
             let before = (shown(&d, &id), link_of(&d, &id));
             let home = d.update(&id, |r, _| r.folder.clone()).unwrap();
             // The card is out: nothing on it can be seen, and all of it is back with the card.
-            d.update(&id, |r, _| r.folder = "/storage/0A1B-2C3D/Download/Maglev".into());
+            d.update(&id, |r, _| r.folder = "/storage/0A1B-2C3D/Download/One Downloader".into());
             let e = said(&d, &id, port, by_link).await.unwrap_err();
             assert_eq!((e.code, e.message), (ErrorCode::StorageUnavailable, error_message(DlError::StorageUnavailable, None)), "{tag}");
             d.update(&id, |r, _| r.folder = home.clone());

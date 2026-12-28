@@ -63,11 +63,11 @@ pub enum DlError {
     LanAddress,
     /// The server kept the connection open but sent almost nothing, again and again.
     Stalled,
-    /// Stream: encrypted with something Maglev doesn't open, or DRM.
+    /// Stream: encrypted with something One Downloader doesn't open, or DRM.
     StreamProtected,
     /// Stream: a live stream.
     StreamLive,
-    /// Stream: a kind of stream Maglev can't read yet.
+    /// Stream: a kind of stream One Downloader can't read yet.
     StreamUnsupported,
     /// Stream: joining video and audio failed. Retry only runs the join again.
     MuxFailed,
@@ -81,7 +81,7 @@ pub enum DlError {
     ShareFolder,
     /// Share link: the file was deleted, or the link is wrong.
     ShareGone,
-    /// Share link: a page Maglev can't read.
+    /// Share link: a page One Downloader can't read.
     ShareChanged,
 }
 
@@ -203,7 +203,7 @@ pub enum Event {
     MuxFailed,
     /// Extra (streams): Retry after `MuxFailed` runs the join again, nothing is fetched.
     RetryMux,
-    /// Extra: Download again on a finished download whose file was deleted outside Maglev. The driver has already
+    /// Extra: Download again on a finished download whose file was deleted outside One Downloader. The driver has already
     /// dropped every byte the record held, so this is a new probe, not a resume.
     UserRedownload,
     /// Extra: `UserRedownload` while governance blocks. Goes to the pause instead of the network.

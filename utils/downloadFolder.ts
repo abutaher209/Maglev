@@ -9,7 +9,7 @@ export function defaultFolderAccessFailed(pick: PickFolderResult): boolean {
 /** What the folder picker gave back for a single download. */
 export type FolderPick =
   | { kind: 'cancelled' }
-  /** A folder Maglev can write to directly. `path` goes to the download, `label` is what the screen shows. */
+  /** A folder One Downloader can write to directly. `path` goes to the download, `label` is what the screen shows. */
   | { kind: 'ok'; path: string; label: string }
   | { kind: 'staging'; path: string; label: string }
   /** Neither a writable path nor a durable staging destination. */

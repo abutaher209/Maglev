@@ -59,7 +59,7 @@ export const HIGHLIGHTS: Record<string, Highlight> = {
   },
   '1.4': {
     title: 'A new ad blocker, and debrid',
-    body: "Maglev's browser blocks ads like the best blockers do, and torrents can download through TorBox:",
+    body: "One Downloader's browser blocks ads like the best blockers do, and torrents can download through TorBox:",
     icon: 'shield',
     tryRoute: '/settings/browser-blocklists',
     tryLabel: 'See filter lists',
@@ -84,7 +84,7 @@ export const HIGHLIGHTS: Record<string, Highlight> = {
     notesLabel: 'See everything new',
   },
   '1.8': {
-    title: 'Maglev is faster and better!',
+    title: 'One Downloader is faster and better!',
     body: 'Tab groups now have a bottom strip. Switch tabs with one tap.',
     points: [
       'Search and filter videos to find what’s playing',

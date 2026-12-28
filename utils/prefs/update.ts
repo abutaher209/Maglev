@@ -15,7 +15,7 @@ export interface UpdatePrefs {
   lastCheckAt: number | null;
   /** Epoch ms of the last check that failed, or null. An automatic check may try again an hour after it. */
   lastCheckFailedAt: number | null;
-  /** Files that failed Maglev's checks, by SHA-256 and time: the automatic path skips them for a day. */
+  /** Files that failed One Downloader's checks, by SHA-256 and time: the automatic path skips them for a day. */
   refused: { sha256: string; at: number }[];
   /**
    * The release the automatic check ignores, as `skipKey` gives it (the base versionCode, or a version name for an
@@ -39,7 +39,7 @@ const UPDATE_MODES: readonly UpdateMode[] = ['ask', 'download', 'auto'];
 const KEY = 'maglev.update.prefs.v1';
 
 export function defaultUpdatePrefs(): UpdatePrefs {
-  return { updateMode: 'download', updateAutoCheck: true, lastCheckAt: null, lastCheckFailedAt: null, refused: [], skippedVersion: null, pending: null, available: null, notifiedVersion: null, showHighlights: true, videoSitesAuto: true, videoSitesMobile: false };
+  return { updateMode: 'download', updateAutoCheck: false, lastCheckAt: null, lastCheckFailedAt: null, refused: [], skippedVersion: null, pending: null, available: null, notifiedVersion: null, showHighlights: true, videoSitesAuto: true, videoSitesMobile: false };
 }
 
 function normalizeInfo(raw: unknown): UpdateInfo | null {

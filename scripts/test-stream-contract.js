@@ -67,9 +67,9 @@ check('JNI names match between jni.rs, NativeCore.kt and the module', () => {
 });
 
 const CODES = [
-  ['STREAM_PROTECTED', 'STREAM_PROTECTED_MSG', "This stream is protected. Maglev can't save it."],
-  ['STREAM_LIVE', 'STREAM_LIVE_MSG', 'This is a live stream. Maglev can only save videos that have an end.'],
-  ['STREAM_UNSUPPORTED', 'STREAM_UNSUPPORTED_MSG', "Maglev can't save this kind of stream yet."],
+  ['STREAM_PROTECTED', 'STREAM_PROTECTED_MSG', "This stream is protected. One Downloader can't save it."],
+  ['STREAM_LIVE', 'STREAM_LIVE_MSG', 'This is a live stream. One Downloader can only save videos that have an end.'],
+  ['STREAM_UNSUPPORTED', 'STREAM_UNSUPPORTED_MSG', "One Downloader can't save this kind of stream yet."],
   ['MUX_FAILED', 'MUX_FAILED_MSG', "Couldn't join the video and audio. Try again."],
 ];
 

@@ -29,7 +29,7 @@ internal class DownloadSignIn(private val desk: PasswordDesk, private val site: 
     suspend fun namesForLink(url: String, options: Map<String, Any?>): Map<String, Any?> = namesFor { site.linkAsking(url, options) }
 
     /**
-     * The site is asked only when Maglev has something to offer. No answer from it is no names, and no error. `answered`
+     * The site is asked only when One Downloader has something to offer. No answer from it is no names, and no error. `answered`
      * is false then, so that the screen asks again once the site may be reached.
      */
     private suspend fun namesFor(ask: () -> Map<String, Any?>): Map<String, Any?> {

@@ -6,12 +6,12 @@ import android.content.Context
  * Two small things that live in memory only, so a process that Android closed simply forgets them:
  *
  * - The Quick card's one-shot **sign-in tickets**: `issue(site)` makes 128 random bits kept for 2 minutes;
- *   `take(ticket)` answers the site once and deletes the ticket. A `maglev://` link from anywhere else has no ticket
+ *   `take(ticket)` answers the site once and deletes the ticket. A `onedownloader://` link from anywhere else has no ticket
  *   Kotlin issued, so it can't open the sign-in tab.
  * - The sign-in tab's **cookie notes** (`signInBeginTab`, `signInRecordTab`): the domain and name of each cookie the
  *   jar held for the site when the tab's first page had loaded, with a short hash of its value, so only a sign-in cookie
  *   that appeared after that counts (see `SignInCookies.signedInSince`). A site with a login cookie still answers from
- *   the jar when the note is gone (Android closed Maglev during an email or SMS check), unless its stale flag is set:
+ *   the jar when the note is gone (Android closed One Downloader during an email or SMS check), unless its stale flag is set:
  *   then only a changed login cookie counts, and with no note there is nothing to compare against.
  */
 object SignInTickets {
@@ -65,7 +65,7 @@ object SignInTickets {
      * `signInRecordTab`: when the jar now holds a sign-in cookie for [site] that the note didn't, records "signed in here"
      * (and clears the site's stale flag) and returns true. A site with a login cookie answers from the jar: it counts when
      * the cookie is there and the site isn't stale; a stale site needs the cookie's value to differ from the note's. Without a
-     * note (an unknown token, Android closed Maglev) a site with a login cookie counts when the cookie is there and the site
+     * note (an unknown token, Android closed One Downloader) a site with a login cookie counts when the cookie is there and the site
      * isn't stale; any other site records nothing. The note is dropped when the token matches.
      */
     fun recordTab(c: Context, site: String, token: String?): Boolean {

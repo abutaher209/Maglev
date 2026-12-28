@@ -6,7 +6,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * The cookies yt-dlp set while it read a page, kept per read and per media link, in memory only, so Maglev's
+ * The cookies yt-dlp set while it read a page, kept per read and per media link, in memory only, so One Downloader's
  * downloader can fetch that link the way yt-dlp would.
  *
  * Some sites only hand a media file to the session that read the page. TikTok signs each video link for the
@@ -14,7 +14,7 @@ import java.util.TimeZone
  * that cookie gets 403. yt-dlp lists the cookies that apply to each format in the format's `cookies` field, already
  * scoped to that link's host. [VideoSites.trim] drops the field from what the app sees; this keeps it here instead,
  * and `EngineHost.addDownload` and `EngineHost.refreshDownloadUrl` hand it to Rust as per-host `Cookies` for a link
- * from a read (`fromRead`). Nothing is written to disk and nothing reaches JavaScript. After Android closes Maglev the
+ * from a read (`fromRead`). Nothing is written to disk and nothing reaches JavaScript. After Android closes One Downloader the
  * cookies are gone, and the download waits for a fresh read of its page, which brings new ones.
  *
  * One entry per read, not per link: a read lists dozens of links (every quality, its playlist), so a cap on links
@@ -42,7 +42,7 @@ object ReadCookies {
 
     /**
      * Keeps the cookies one read gave, by link (each kept format's `url` and `manifest_url` to its `cookies` field).
-     * Returns true when any link had cookies Maglev can send: such a read must not be served from a cache, since the
+     * Returns true when any link had cookies One Downloader can send: such a read must not be served from a cache, since the
      * cookies live here and only here.
      */
     fun noteRead(fields: Map<String, String>, nowMs: Long = System.currentTimeMillis()): Boolean {
@@ -57,7 +57,7 @@ object ReadCookies {
         return true
     }
 
-    /** The cookies noted for [link] by the newest read that listed it, or none (never read, too old, or Android closed Maglev since). */
+    /** The cookies noted for [link] by the newest read that listed it, or none (never read, too old, or Android closed One Downloader since). */
     fun forLink(link: String, nowMs: Long = System.currentTimeMillis()): List<HostCookie> {
         synchronized(byRead) {
             byRead.entries.removeAll { nowMs - it.value.at > TTL_MS }
@@ -88,7 +88,7 @@ object ReadCookies {
         val ours = LinkedHashMap<String, String>()
         // Two links on one host (a joined pair) may carry different cookies: both go, the first link's value winning a name both have.
         // Rust keys `Cookies` by host, not by link, so one header serves both links; a site that signs each link for its
-        // own value of one cookie name would need per-link cookies in the engine, which no site Maglev reads needs today.
+        // own value of one cookie name would need per-link cookies in the engine, which no site One Downloader reads needs today.
         val secure = HashSet<String>()
         for (l in links) for (c in forLink(l, nowMs)) {
             ours[c.host] = ours[c.host]?.let { joinCookies(it, c.cookie) } ?: c.cookie

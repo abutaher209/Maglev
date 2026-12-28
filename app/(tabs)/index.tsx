@@ -810,7 +810,7 @@ export default function TransfersScreen() {
     if (clipboardMagnet && !isDismissedClip(clipboardMagnet)) openCopied(clipboardMagnet);
   }, [clipboardMagnet, openCopied]);
   // Paste link in the + menu reads the clipboard on the tap: the last foreground read misses a link copied inside
-  // Maglev (its browser), and there is none at all while the offer to download copied links is off.
+  // One Downloader (its browser), and there is none at all while the offer to download copied links is off.
   const pasteLink = useCallback(async () => {
     let clip = '';
     try {

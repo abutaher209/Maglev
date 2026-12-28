@@ -19,7 +19,7 @@ import { haptic } from '../../constants/haptics';
 
 const hideCopy = {
   title: 'Hide from gallery',
-  subtitle: "Gallery apps won't list Maglev's downloads.",
+  subtitle: "Gallery apps won't list One Downloader's downloads.",
   caption: 'Turn it off and new files show in gallery apps at once. Older ones can take a while to appear.',
 } as const;
 
@@ -100,7 +100,7 @@ export default function StorageSettings() {
   };
 
   const rootDisplay = folder ? folder.displayName : friendlyPath(storageStatus?.path || defaultStoragePath);
-  const rootLeaf = (folder?.displayName || rootDisplay).split(/[\\/]/).filter(Boolean).pop() || 'Maglev';
+  const rootLeaf = (folder?.displayName || rootDisplay).split(/[\\/]/).filter(Boolean).pop() || 'One Downloader';
   const unwritableFolder =
     sortByType.enabled && !storageStatus?.safLost && !storageStatus?.fallback
       ? storageStatus?.typeFolders?.find((f) => !f.usable) ?? null

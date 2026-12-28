@@ -3,7 +3,7 @@ package com.maglev.engine.util
 import java.io.File
 
 /**
- * Maglev's own atomic writes go to `<name>.tmp` and are renamed over the real file. A kill between the two leaves the
+ * One Downloader's own atomic writes go to `<name>.tmp` and are renamed over the real file. A kill between the two leaves the
  * temp file behind, and nothing ever reads it again. This deletes such files in one folder (not below it) once they are
  * older than [minAgeMs]: a younger one may belong to a write that is still running. Only names ending in one of
  * [suffixes] are touched. Returns how many went. Pure file work, so it is unit tested.

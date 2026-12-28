@@ -31,12 +31,12 @@ let sentConfig = '';
 let seenRevert = 0;
 let seenFailed = new Set<string>();
 /**
- * Catalog lists Maglev switched on by its own rule in this run, until each is on the phone: a first download that
+ * Catalog lists One Downloader switched on by its own rule in this run, until each is on the phone: a first download that
  * fails is retried, not undone. They are not recorded as applied yet, so a switch that went back is offered again
  * next session.
  */
 const autoThisRun = new Set<string>();
-/** Every list Maglev switched on in this run, even one that went back: not switched on again before the next start. */
+/** Every list One Downloader switched on in this run, even one that went back: not switched on again before the next start. */
 const autoSkip = new Set<string>();
 const listeners = new Set<() => void>();
 
@@ -65,7 +65,7 @@ function onStatus(next: FilterStatus) {
   const failed = new Set(next.lists.filter((l) => l.failed === 'download' || l.failed === 'refused' || l.failed === 'load').map((l) => l.id));
   const newlyFailed = [...failed].filter((id) => !seenFailed.has(id));
   seenFailed = failed;
-  // A list Maglev switched on is recorded as applied only now that it is on and on the phone.
+  // A list One Downloader switched on is recorded as applied only now that it is on and on the phone.
   const landed = next.lists.filter((l) => l.on && l.onPhone && autoThisRun.has(l.id)).map((l) => l.id);
   // One the engine refused to compile is recorded too: switching it on again at every start would download and compile it
   // again each time. Its row says so, and turning it on is a new try. A compile that only ran out of time or hit a file
@@ -108,7 +108,7 @@ function phoneLocale(): PhoneLocale {
 }
 
 /**
- * Switches on the catalog lists Maglev turns on by itself: the four defaults, and the regional lists for the phone's
+ * Switches on the catalog lists One Downloader turns on by itself: the four defaults, and the regional lists for the phone's
  * language or country (once per locale). Run at start and when the app comes back (the phone's language may have
  * changed). A list counts as done only when it is on the phone, or when the user decided about it (toggle); one whose
  * first download failed is offered again next session, and one the user turned off is never switched on again.
@@ -124,7 +124,7 @@ export function applyAutoLists(locale: PhoneLocale = phoneLocale()): void {
   updateBrowserPrefs({ filterLists: r.filterLists });
 }
 
-/** The user switches a list on or off: saved with the decision recorded, so Maglev's own rule leaves it alone. */
+/** The user switches a list on or off: saved with the decision recorded, so One Downloader's own rule leaves it alone. */
 export function toggleFilterList(id: string, on: boolean): void {
   autoThisRun.delete(id);
   autoSkip.add(id);

@@ -27,7 +27,7 @@ async function main() {
   const H1 = 'a'.repeat(40);
   const H2 = 'b'.repeat(40);
   const H3 = 'c'.repeat(40);
-  const FOLDER = '/storage/emulated/0/Download/Maglev';
+  const FOLDER = '/storage/emulated/0/Download/One Downloader';
   const instance = (id) => 'd' + id.slice(0, 31);
   const details = (id, data) => ({ id, addedAt: 1000, backupInstanceId: instance(id), ...data });
   const snap = (id, over = {}) => ({
@@ -431,10 +431,10 @@ async function main() {
 
   // ---- Version and shape --------------------------------------------------------------------
   const future = M.parseBackup(JSON.stringify({ format: 'maglev-backup', v: 3 }));
-  check('future version is refused with a plain message', !future.ok && future.reason === 'too_new' && /newer Maglev/.test(future.message));
+  check('future version is refused with a plain message', !future.ok && future.reason === 'too_new' && /newer One Downloader/.test(future.message));
   for (const [name, input] of [['not JSON', 'nope{'], ['wrong format', '{"format":"x","v":1}'], ['no version', '{"format":"maglev-backup"}'], ['v0', '{"format":"maglev-backup","v":0}'], ['an array', '[]'], ['null', 'null']]) {
     const r = M.parseBackup(input);
-    check(`refuses ${name}`, !r.ok && r.reason === 'not_backup' && r.message === "That isn't a Maglev backup.");
+    check(`refuses ${name}`, !r.ok && r.reason === 'not_backup' && r.message === "That isn't a One Downloader backup.");
   }
   for (const v of [1, 2]) {
     const archive = { format: F.BACKUP_FORMAT, v, prefs: { [F.PREF_KEYS.browser]: { showFilesButton: false } } };

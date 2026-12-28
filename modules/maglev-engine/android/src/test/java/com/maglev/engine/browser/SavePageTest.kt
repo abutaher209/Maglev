@@ -112,7 +112,7 @@ class SavePageTest {
         val save = PageSave()
         val watch = SavePageWatch(screen, save)
         watch.onActivityPaused(screen)
-        assertTrue("the print screen covers Maglev", save.open)
+        assertTrue("the print screen covers One Downloader", save.open)
         watch.onActivityResumed(Activity())
         assertTrue("another screen says nothing", save.open)
         watch.onActivityResumed(screen)

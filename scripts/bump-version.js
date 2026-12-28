@@ -77,7 +77,7 @@ function checkTag(tag, v) {
 }
 
 const ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'];
-const DOWNLOAD_RE = /https:\/\/github\.com\/Kaos599\/Maglev\/releases\/download\/(v[^/\s)]+)\/(SHA256SUMS|Maglev-(v[^\s)/]+?)-(arm64-v8a|armeabi-v7a|x86_64|universal)\.apk)(?=[\s)])/g;
+const DOWNLOAD_RE = /https:\/\/github\.com\/[^/\s)]+\/[^/\s)]+\/releases\/download\/(v[^/\s)]+)\/(SHA256SUMS|OneDownloader-(v[^\s)/]+?)-(arm64-v8a|armeabi-v7a|x86_64|universal)\.apk)(?=[\s)])/g;
 
 /** Reads the release tag the README download links use. Throws unless every ABI and SHA256SUMS are linked, all for one tag. */
 function readmeTag(text) {
@@ -98,7 +98,7 @@ function readmeTag(text) {
 /** Returns the README text with its download links (and the file names shown beside them) moved to the tag. */
 function rewriteReadme(text, tag) {
   const old = readmeTag(text);
-  return text.split(`Maglev-${old}-`).join(`Maglev-${tag}-`).split(`/releases/download/${old}/`).join(`/releases/download/${tag}/`);
+  return text.split(`OneDownloader-${old}-`).join(`OneDownloader-${tag}-`).split(`/releases/download/${old}/`).join(`/releases/download/${tag}/`);
 }
 
 function main(argv) {

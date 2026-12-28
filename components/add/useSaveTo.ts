@@ -27,7 +27,7 @@ import { saveFolder, saveRoot, subfolderName } from '../browser/saveTo';
 
 /** What an add screen tells the card about the download it is for. */
 export interface SaveToInput {
-  /** The type folder name Maglev read from the file or files (the engine's own answer), or null while unknown. */
+  /** The type folder name One Downloader read from the file or files (the engine's own answer), or null while unknown. */
   detectedFolder?: string | null;
   /** Several files at once: no single type, so the card offers "By type" as a whole. */
   batch?: boolean;

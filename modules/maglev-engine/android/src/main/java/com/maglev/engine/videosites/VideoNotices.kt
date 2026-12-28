@@ -46,7 +46,7 @@ object VideoNotices {
     fun resultId(queueId: String, allAdded: Boolean): Int = if (allAdded) ID_ADDED else idFor(queueId)
 
     /**
-     * The ids of Maglev's notices in the shade now, read once per list so Transfers knows which ended queue still has
+     * The ids of One Downloader's notices in the shade now, read once per list so Transfers knows which ended queue still has
      * its Needs you notice up. Null when Android can't say.
      */
     fun showingIds(c: Context): Set<Int>? = try {
@@ -56,7 +56,7 @@ object VideoNotices {
     }
 
     /**
-     * True when a job's failure would reach the user: Maglev's notifications are on (POST_NOTIFICATIONS granted on
+     * True when a job's failure would reach the user: One Downloader's notifications are on (POST_NOTIFICATIONS granted on
      * Android 13 and later, and not turned off) and the Needs you channel isn't blocked. A share with Download right away
      * on checks this first; without it, a failure after the bar would only be a line in Transfers, so the card opens.
      */
@@ -80,7 +80,7 @@ object VideoNotices {
 
     /** Opens [route] in the app through the one-shot store, like every other notification tap. */
     private fun open(c: Context, route: String, code: Int): PendingIntent = PendingIntent.getActivity(
-        c, code, ShareHandoff.routeIntent(c, "maglev://$route"),
+        c, code, ShareHandoff.routeIntent(c, "onedownloader://$route"),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -164,7 +164,7 @@ object VideoNotices {
         if (allAdded) cancel(c, id)
     }
 
-    /** A background job's Try again: the service puts the job back to read again. Not exported, so only Maglev sends it. */
+    /** A background job's Try again: the service puts the job back to read again. Not exported, so only One Downloader sends it. */
     private fun retryJob(c: Context, jobId: String): PendingIntent {
         val i = Intent(c, MaglevTorrentService::class.java)
             .setAction(MaglevTorrentService.ACTION_RETRY_JOB)
@@ -218,7 +218,7 @@ object VideoNotices {
 /** The queue's words, kept apart from Android so a JVM test can read them. */
 object QueueText {
     /**
-     * [added]: what the queue added; [already]: entries that were in Maglev before (not added, not missing either);
+     * [added]: what the queue added; [already]: entries that were in One Downloader before (not added, not missing either);
      * [unreached]: entries the list stopped itself before trying, which have not failed and are not in [notAdded].
      */
     data class Counts(val total: Int, val added: Int, val notAdded: Int, val already: Int = 0, val omittedVideos: Int = 0, val photos: Int = 0, val unreached: Int = 0)
@@ -257,24 +257,24 @@ object QueueText {
         if (!holds) return "The list stopped"
         val site = q.optString("listStoppedSite").ifEmpty { null }
         val why = when (by) {
-            "SIGN_IN_MISSING" -> site?.let { "Maglev isn't signed in to $site." }
+            "SIGN_IN_MISSING" -> site?.let { "One Downloader isn't signed in to $site." }
             "SITE_RATE_LIMITED" ->
                 if (site != null && site != "youtube.com") "$site is limiting your account or connection for now."
                 else "YouTube is limiting your account for up to an hour."
             "SIGN_IN_PRIVATE" -> "Private browsing is on."
             "SIGN_IN_FILE_UNREADABLE" -> "Import your cookies file again."
-            "SIGN_IN_BROWSER_UNSUPPORTED" -> "Maglev's browser can't share its sign-in on this phone."
+            "SIGN_IN_BROWSER_UNSUPPORTED" -> "One Downloader's browser can't share its sign-in on this phone."
             else -> null
         }
         return if (why == null) "The list stopped" else "The list stopped. $why"
     }
 
     /**
-     * A playlist says what it added apart from what was already in Maglev, so adding the same list again never reads as
-     * new downloads ("Added 0 of 11. 11 already in Maglev."). A batch keeps its own words, where both count as added.
+     * A playlist says what it added apart from what was already in One Downloader, so adding the same list again never reads as
+     * new downloads ("Added 0 of 11. 11 already in One Downloader."). A batch keeps its own words, where both count as added.
      */
     fun result(state: String, n: Counts, batch: Boolean = false, songs: Boolean = false): String {
-        val alreadyLine = if (!batch && n.already > 0) " ${n.already} already in Maglev." else ""
+        val alreadyLine = if (!batch && n.already > 0) " ${n.already} already in One Downloader." else ""
         if (n.omittedVideos > 0) {
             val reason = when (state) {
                 "full" -> "Storage full. "

@@ -83,7 +83,7 @@ function StillMark({ width, height }: { width: number; height: number }) {
 type Shot = { from: number; dx: number[] };
 
 /**
- * The Maglev train mark: still, dashing in a loop, or playing a one-shot (tap boost, cold-start
+ * The One Downloader train mark: still, dashing in a loop, or playing a one-shot (tap boost, cold-start
  * arrival). One clock drives every layer of whichever is playing; sprites are native Views moved by
  * the native driver, so nothing re-renders React per frame.
  */
@@ -259,7 +259,7 @@ export function MaglevMark({ height = 96, cruising = false, tappable = false, ar
   // In flight the train crosses its neighbours, so it draws over them.
   const box = { width, height, zIndex: shot ? 1 : 0 };
   // Still an image to a screen reader: the tap is a flourish, not a control.
-  const a11y = { accessible: true, accessibilityRole: 'image', accessibilityLabel: 'Maglev' } as const;
+  const a11y = { accessible: true, accessibilityRole: 'image', accessibilityLabel: 'One Downloader' } as const;
 
   return tappable ? (
     <Pressable ref={root} style={box} onPress={onPress} onLayout={onLayout} hitSlop={hitSlopFor(width, height)} {...a11y}>

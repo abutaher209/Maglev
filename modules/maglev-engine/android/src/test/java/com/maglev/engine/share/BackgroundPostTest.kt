@@ -266,7 +266,7 @@ class BackgroundPostTest {
         for (state in listOf("done", "full", "stopped")) {
             val message = QueueText.result(state, counts)
             assertTrue(message, message.contains("1 video"))
-            assertTrue(message, message.contains("Added 1 of 3. 1 already in Maglev."))
+            assertTrue(message, message.contains("Added 1 of 3. 1 already in One Downloader."))
         }
         assertTrue(QueueText.result("done", counts.copy(omittedVideos = 2)).contains("2 videos"))
         queue.remove("omittedVideos")

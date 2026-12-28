@@ -6,7 +6,7 @@ export const clipboardCopy = {
   notNow: 'Not now',
   torrentFallback: 'Torrent from your clipboard',
   settingTitle: 'Ask about copied links',
-  settingSubtitle: 'Maglev reads the clipboard when you open it. Android 12+ shows a notice.',
+  settingSubtitle: 'One Downloader reads the clipboard when you open it. Android 12+ shows a notice.',
 } as const;
 
 const MAGNET = /^magnet:/i;

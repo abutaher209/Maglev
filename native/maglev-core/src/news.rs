@@ -454,7 +454,7 @@ impl Torrents {
         staging: &Staging,
         folder: &Path,
     ) -> Option<Box<dyn Fn() + Send + Sync>> {
-        // librqbit may restore a record older than Maglev's metadata. A
+        // librqbit may restore a record older than One Downloader's metadata. A
         // restored seed alone cannot fire this hook.
         self.register(id, false);
         let key = self.state.lock().book.key(id)?.to_owned();

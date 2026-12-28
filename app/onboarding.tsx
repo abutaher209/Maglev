@@ -32,7 +32,7 @@ type StepId = 'welcome' | 'notifications' | 'folder' | 'background' | 'mobileDat
 const API_LEVEL = typeof Platform.Version === 'number' ? Platform.Version : parseInt(String(Platform.Version), 10) || 0;
 const NEEDS_NOTIFICATION_STEP = Platform.OS !== 'android' || API_LEVEL >= 33;
 const NEEDS_LEGACY_STORAGE = Platform.OS === 'android' && API_LEVEL <= 29;
-const DEFAULT_FOLDER_LABEL = 'Download/Maglev';
+const DEFAULT_FOLDER_LABEL = 'Download/One Downloader';
 
 const STEPS: StepId[] = NEEDS_NOTIFICATION_STEP
   ? ['welcome', 'notifications', 'folder', 'background', 'mobileData']
@@ -181,7 +181,7 @@ export default function OnboardingScreen() {
 
   const folder = settings.downloadFolder;
   // On Android 10 and older the public folder only works once storage access is allowed, which "Use this folder" asks
-  // for next. Until then the status reads app storage, but the folder this step is about to use is Download/Maglev.
+  // for next. Until then the status reads app storage, but the folder this step is about to use is Download/One Downloader.
   const legacyAccessPending = NEEDS_LEGACY_STORAGE && permissionStatus?.legacyStorage !== 'granted';
   const folderLabel = folder
     ? folder.displayName

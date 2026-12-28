@@ -35,7 +35,7 @@ export default function BrowserGeneralSettings() {
   const selected = resolveEngine(prefs.searchEngine, customs).id;
   const full = customs.length >= MAX_CUSTOM_ENGINES;
 
-  // Whether Maglev is the phone's default browser: read when the screen shows, since it changes in Android's settings.
+  // Whether One Downloader is the phone's default browser: read when the screen shows, since it changes in Android's settings.
   const [isDefault, setIsDefault] = useState(false);
   useFocusEffect(useCallback(() => setIsDefault(openLinksState()?.isDefault === true), []));
 
@@ -52,7 +52,7 @@ export default function BrowserGeneralSettings() {
     const wasDefault = isDefault;
     if (!setLinks(on)) return;
     if (on || !wasDefault) return;
-    // Android drops Maglev as the default browser now that it no longer qualifies. Undo turns the switch back on, but does
+    // Android drops One Downloader as the default browser now that it no longer qualifies. Undo turns the switch back on, but does
     // not give the role back: that is Android's to give.
     setIsDefault(false);
     showNotice({ message: copy.openLinksOffNotice, actionLabel: copy.undo, onAction: () => void setLinks(true) }, UNDO_MS);

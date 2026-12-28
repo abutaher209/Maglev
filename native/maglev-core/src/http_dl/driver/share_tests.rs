@@ -48,7 +48,7 @@ struct Host {
     log: std::sync::Mutex<Vec<String>>,
     gens: std::sync::Mutex<HashSet<u32>>,
     uses: std::sync::Mutex<HashMap<u32, u32>>,
-    /// The addresses that have sent Maglev a whole part (`PartsExpire`, `PartGone`).
+    /// The addresses that have sent One Downloader a whole part (`PartsExpire`, `PartGone`).
     sent: std::sync::Mutex<HashSet<u32>>,
     auth_seen: AtomicBool,
 }
@@ -185,7 +185,7 @@ async fn answer(mut sock: TcpStream, host: Arc<Host>) -> std::io::Result<()> {
         sock.flush().await?;
         sock.shutdown().await?;
         if matches!(host.kind, Kind::PartsExpire(_) | Kind::PartGone(_)) {
-            // Maglev closes its side once it has read all of it.
+            // One Downloader closes its side once it has read all of it.
             let _ = sock.read(&mut tmp).await;
             host.sent.lock().unwrap().insert(gen);
         }
@@ -317,7 +317,7 @@ async fn a_restored_share_download_reads_the_share_link_before_its_first_byte() 
     let id = "shareRestored00001";
     let (dir, host) = (tmpdir("restored"), serve(id, Kind::RefuseFirst).await);
     let d = build(&dir);
-    // As after Android closed Maglev: the record holds the share link, and no address is in memory.
+    // As after Android closed One Downloader: the record holds the share link, and no address is in memory.
     let rec = DlRecord {
         id: "dl_s".into(),
         url: link(id),

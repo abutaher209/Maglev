@@ -181,7 +181,7 @@ export function useDownloadActions(): DownloadActions {
         case 'resumeAnyway':
           resumeAnyway(d.id);
           break;
-        // Too big for the card's format: the file goes from app storage to Download/Maglev on the phone.
+        // Too big for the card's format: the file goes from app storage to Download/One Downloader on the phone.
         case 'moveToPhone':
           if (inFlightRef.current.has(d.id)) break;
           inFlightRef.current.add(d.id);

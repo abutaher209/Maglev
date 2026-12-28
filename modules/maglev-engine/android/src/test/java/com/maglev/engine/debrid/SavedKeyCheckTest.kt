@@ -99,7 +99,7 @@ class SavedKeyCheckTest {
 
     @Test fun aServiceThatAnsweredIsNotAskedAgainEveryFewSeconds() {
         val p = CheckPacer()
-        // Each new try may send the user another email, so Maglev leaves time to act on the first one.
+        // Each new try may send the user another email, so One Downloader leaves time to act on the first one.
         p.run({ 0 }, answered = { true }) { false }
         assertFalse(p.due(CheckPacer.LONGEST_WAIT_MS - 1))
         assertTrue("opening the app or a tap does not wait", p.due(1, skipWait = true))
@@ -126,7 +126,7 @@ class SavedKeyCheckTest {
         assertTrue("opening the app does not wait", pacer.due(1_001, skipWait = true))
     }
 
-    // A check only the user can end would go on every 5 minutes for as long as Maglev is installed.
+    // A check only the user can end would go on every 5 minutes for as long as One Downloader is installed.
     @Test fun everyAnswerThatSettlesNothingDoublesTheWaitUpToSixHours() {
         val minute = 60_000L
         val waits = (1..10).map { SavedKeyCheck.waitLeft("DEBRID_UNKNOWN", 0, 0, it) / minute }

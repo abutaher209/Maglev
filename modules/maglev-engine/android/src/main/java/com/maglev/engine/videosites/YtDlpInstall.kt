@@ -20,7 +20,7 @@ import org.json.JSONObject
 
 /**
  * The yt-dlp file on disk: where it lives, the lock that keeps a swap away from a running read, the swap itself with
- * its test run and rollback, and the start-up repair after Android closed Maglev mid-swap.
+ * its test run and rollback, and the start-up repair after Android closed One Downloader mid-swap.
  *
  * The library always runs `noBackupFilesDir/youtubedl-android/yt-dlp/yt-dlp` (YoutubeDL.init sets that path and copies
  * its built-in copy there only when the file is missing), so a new copy has to land at exactly that path. Python opens
@@ -118,7 +118,7 @@ object YtDlpInstall {
     private var recovered = false
 
     /**
-     * Start-up repair, before the library's init. A `yt-dlp.prev` means Android closed Maglev after a swap and before
+     * Start-up repair, before the library's init. A `yt-dlp.prev` means Android closed One Downloader after a swap and before
      * the new copy's test run finished: the untested copy goes and the previous one comes back. A half download goes.
      */
     fun recover(context: Context) {

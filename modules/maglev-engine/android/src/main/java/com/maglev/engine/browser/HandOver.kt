@@ -19,7 +19,7 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
 /**
- * Hands a file Maglev already holds (one a page built itself) to the download engine, so it is saved, named, sorted and
+ * Hands a file One Downloader already holds (one a page built itself) to the download engine, so it is saved, named, sorted and
  * listed exactly like a link. The engine only fetches addresses, so the file is offered at an unguessable address on
  * this phone's loopback port. Range requests are answered, so the engine's size check (a one-byte range) and parts both
  * work.
@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
  * A copy lives as long as its download needs it: the engine's poll reports each download ([reportDownloads]), and the
  * copy goes when its download finished or was removed. A copy whose download never appeared (the save sheet was closed)
  * goes after [UNLISTED_MS]. A run that ended takes its copies with it (the address names a port that no longer exists),
- * so a download that was interrupted by Android closing Maglev has to be saved again from the page.
+ * so a download that was interrupted by Android closing One Downloader has to be saved again from the page.
  */
 object HandOver {
     private const val DIR = "page-files"

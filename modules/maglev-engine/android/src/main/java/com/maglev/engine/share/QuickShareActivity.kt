@@ -34,8 +34,8 @@ import kotlin.math.pow
 /**
  * The quick share card. A translucent activity that floats over the app the user
  * shared from. It receives magnet, .torrent, text and http(s) file links, shows what they are, and adds them to the
- * engine without opening Maglev's own window. "Open in Maglev" leaves the link in [ShareHandoff] and starts MainActivity
- * plainly. The same activity is the way in for Maglev's own notification and tile taps ([ShareHandoff.routeIntent]), so
+ * engine without opening One Downloader's own window. "Open in One Downloader" leaves the link in [ShareHandoff] and starts MainActivity
+ * plainly. The same activity is the way in for One Downloader's own notification and tile taps ([ShareHandoff.routeIntent]), so
  * that no page link is ever the start intent of the task.
  */
 class QuickShareActivity : Activity() {
@@ -111,7 +111,7 @@ class QuickShareActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         EngineHost.attach(applicationContext)
         original = intent ?: Intent()
-        // Maglev's own notification and tile taps: no card, straight to the app through the one-shot store. The card is
+        // One Downloader's own notification and tile taps: no card, straight to the app through the one-shot store. The card is
         // exported, so only an allowlisted route is accepted; a rejected one just closes. Reading an extra unpacks the
         // whole extras bundle, and a caller can put a class we do not have in it, which throws. An uncaught throw here
         // would take the engine's process down with the card, so the read is guarded like every other one in this file.
@@ -120,8 +120,8 @@ class QuickShareActivity : Activity() {
             if (ShareHandoff.allowedRoute(route)) launchApp(route) else rejectRoute()
             return
         }
-        // Maglev's own route intents carry maglev:// data and no action. One whose route we could not read is rejected.
-        // Only a maglev:// route may close the card without showing anything: whatever another app sends ends on a card,
+        // One Downloader's own route intents carry onedownloader:// data and no action. One whose route we could not read is rejected.
+        // Only a onedownloader:// route may close the card without showing anything: whatever another app sends ends on a card,
         // an add or the app, at worst the "No link" card with Copy details, so a hand-off we misread still gets reported.
         if (original.action == null && original.data?.scheme.equals("maglev", ignoreCase = true)) {
             rejectRoute()
@@ -173,7 +173,7 @@ class QuickShareActivity : Activity() {
             val found = if (id == null) classifyHandOff() else null
             ui.post {
                 if (isDestroyed || isFinishing) return@post
-                if (found == null) launchApp("maglev://add-links?file=" + Uri.encode(id)) else showCard(shapeAsSent, found)
+                if (found == null) launchApp("onedownloader://add-links?file=" + Uri.encode(id)) else showCard(shapeAsSent, found)
             }
         }
     }
@@ -224,14 +224,14 @@ class QuickShareActivity : Activity() {
             startVideo(link, viaPage = false, fromPage = fromBrowser, viaAlias = aliasLink != null)
             return
         }
-        // Any other link that came through the alias is a page: it opens in Maglev's browser with the rules of a tapped link
+        // Any other link that came through the alias is a page: it opens in One Downloader's browser with the rules of a tapped link
         // (the same route as Find videos), with no card and no request from here. A link that is really a file is caught by
         // the browser's own download handling.
         // A cloud share link (Drive, MediaFire, OneDrive) is the exception: the browser would only show the host's page, so
         // it takes the server check below, which asks the same host the browser would have opened.
         val aliasShare = aliasLink != null && QuickShareAdd.isCloudShareLink(aliasLink)
         if (aliasLink != null && cls.kind == ShareKind.WEB_PAGE && !aliasShare) {
-            launchApp("maglev://browser?url=" + Uri.encode(aliasLink))
+            launchApp("onedownloader://browser?url=" + Uri.encode(aliasLink))
             return
         }
         // With a debrid service connected, a magnet is not read from peers before the user chose where it downloads: it goes
@@ -257,7 +257,7 @@ class QuickShareActivity : Activity() {
             return
         }
         // A link whose name doesn't say what it is (10Mb.dat, /get?id=5) may still be a file: ask its server before
-        // calling it a page. A BROWSABLE VIEW can come from a web page, which must not make Maglev send requests, so a share
+        // calling it a page. A BROWSABLE VIEW can come from a web page, which must not make One Downloader send requests, so a share
         // link there waits on the page card too (Find videos opens it on a tap). Open with on a share link asks (above),
         // unless the alias was reached by a BROWSABLE VIEW, which a web page can send.
         checking = cls.kind == ShareKind.WEB_PAGE &&
@@ -273,7 +273,7 @@ class QuickShareActivity : Activity() {
         setContentView(c.view)
     }
 
-    /** A shared text file: `text/plain` with a content:// stream. Never a file:// path, which another app could aim at Maglev's own files. */
+    /** A shared text file: `text/plain` with a content:// stream. Never a file:// path, which another app could aim at One Downloader's own files. */
     @Suppress("DEPRECATION")
     private fun textStream(i: Intent): Uri? {
         if (i.action != Intent.ACTION_SEND || i.type?.lowercase()?.startsWith("text/plain") != true) return null
@@ -420,7 +420,7 @@ class QuickShareActivity : Activity() {
         val i = Intent(launcher)
         i.component = main
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        // A content address this card could read is passed on with its grant, so Maglev's main screen can read it too
+        // A content address this card could read is passed on with its grant, so One Downloader's main screen can read it too
         // (the grant the sender gave dies with this card, but a grant on the start intent lives as long as the screen).
         if (grantRead && link != null && link.startsWith("content://", ignoreCase = true)) {
             i.clipData = ClipData.newRawUri("", Uri.parse(link))
@@ -436,7 +436,7 @@ class QuickShareActivity : Activity() {
 
     /**
      * Copies each local .torrent into the cache (off the main thread) and hands over the copies, because the read grant
-     * of the original dies with this card. Several files travel as one packed maglev://share link. A file that cannot be
+     * of the original dies with this card. Several files travel as one packed onedownloader://share link. A file that cannot be
      * kept is skipped and a toast says how many were kept; if none can, the card says so and nothing opens.
      */
     private fun keepLocalTorrents(sources: List<String>, packed: Boolean) {
@@ -450,14 +450,14 @@ class QuickShareActivity : Activity() {
                     unreadable -> {
                         tryRepick(false)
                     }
-                    // One file that could not be copied (the sender's grant, or a path Maglev may not read): Add torrent opens on it
+                    // One file that could not be copied (the sender's grant, or a path One Downloader may not read): Add torrent opens on it
                     // and says so with a way to pick the file again, instead of the card closing on a toast.
                     kept.isEmpty() && !packed && sources.size == 1 -> launchApp(sources[0], grantRead = true)
                     kept.isEmpty() -> { toast(QuickShareText.COULD_NOT_ADD); finish() }
                     !packed && kept.size == 1 -> launchApp(kept[0])
                     else -> {
                         if (kept.size < sources.size) toast(QuickShareText.someKept(kept.size, sources.size))
-                        launchApp("maglev://share?" + kept.joinToString("&") { "u=" + Uri.encode(it) })
+                        launchApp("onedownloader://share?" + kept.joinToString("&") { "u=" + Uri.encode(it) })
                     }
                 }
             }
@@ -647,7 +647,7 @@ class QuickShareActivity : Activity() {
         val b = QuickShareBar(this, QuickShareCard.palette(this, QuickSharePrefs.appearanceMode(applicationContext)))
         bar = b
         barJob = job
-        val open = QuickShareBar.Action(QuickShareText.OPEN) { launchApp("maglev://from/notification") }
+        val open = QuickShareBar.Action(QuickShareText.OPEN) { launchApp("onedownloader://from/notification") }
         val actions = if (job != null) listOf(QuickShareBar.Action(QuickShareText.UNDO) { undo() }, open) else listOf(open)
         b.show(title, line, actions)
         setContentView(b.view)
@@ -680,7 +680,7 @@ class QuickShareActivity : Activity() {
                     val rowRemoved = (result["details"] as? Map<*, *>)?.get("row_removed") == true
                     val retry = !rowRemoved && result["code"] !in setOf("STALE_TRANSFER", "NOT_FOUND", "INVALID_STATE")
                     if (retry) barJob = id
-                    val open = QuickShareBar.Action(QuickShareText.OPEN) { launchApp("maglev://from/notification") }
+                    val open = QuickShareBar.Action(QuickShareText.OPEN) { launchApp("onedownloader://from/notification") }
                     val actions = if (retry) listOf(QuickShareBar.Action(QuickShareText.UNDO) { undo() }, open) else listOf(open)
                     bar?.show(QuickShareText.BAR_UNDO_FAILED, result["message"] as? String, actions)
                     ui.postDelayed(closeBar, QuickShareBar.showMs(this))
@@ -700,7 +700,7 @@ class QuickShareActivity : Activity() {
         val open = CardButton(CardAction.OPEN_IN_MAGLEV, QuickShareText.OPEN_IN_MAGLEV)
         val close = CardButton(CardAction.CLOSE, QuickShareText.CLOSE)
         if (handoffRetry != null) return CardState(
-            Glyph.WARNING, "Couldn't open Maglev", null, null, "Try again to open Maglev.",
+            Glyph.WARNING, "Couldn't open One Downloader", null, null, "Try again to open One Downloader.",
             CardButton(CardAction.TRY_AGAIN, "Try again"),
         )
         return when (cls.kind) {
@@ -721,7 +721,7 @@ class QuickShareActivity : Activity() {
                         if (shareProblem!!.final) CardButton(CardAction.PASTE_ANOTHER, QuickShareText.PASTE_ANOTHER)
                         else CardButton(CardAction.TRY_AGAIN, QuickShareText.TRY_AGAIN),
                     )
-                    // Find videos opens the link in Maglev's browser, which also handles a link that turns out to be a file.
+                    // Find videos opens the link in One Downloader's browser, which also handles a link that turns out to be a file.
                     u != null -> CardState(
                         Glyph.WARNING, if (u == Unsure.BUSY) QuickShareText.SERVER_BUSY else QuickShareText.COULD_NOT_CHECK,
                         host(cls.source), null, null,
@@ -763,7 +763,7 @@ class QuickShareActivity : Activity() {
                         CardButton(CardAction.PASTE_ANOTHER, QuickShareText.PASTE_ANOTHER),
                     )
                     cls.kind == ShareKind.FILE_LINK && (checkLink || info.plan == null) ->
-                        CardState(glyph, title, "Check the file name and folder in Maglev.", null, null, open)
+                        CardState(glyph, title, "Check the file name and folder in One Downloader.", null, null, open)
                     cls.kind == ShareKind.FILE_LINK && e != null -> CardState(
                         glyph, title, "A matching file or transfer was found.", null, null,
                         CardButton(CardAction.OPEN_IN_MAGLEV, "Review choices"),
@@ -1022,7 +1022,7 @@ class QuickShareActivity : Activity() {
                 CardAction.ASK_YES -> v.answerNextTime(true)
                 CardAction.ASK_NO -> v.answerNextTime(false)
                 CardAction.CHANGE_SETTINGS -> v.changeSettings()
-                CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("maglev://free-space"))
+                CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("onedownloader://free-space"))
                 CardAction.OPEN_IN_MAGLEV, CardAction.COPY_DETAILS, CardAction.PASTE_ANOTHER, CardAction.RESTORE -> Unit
             }
             return
@@ -1030,10 +1030,10 @@ class QuickShareActivity : Activity() {
         when (a) {
             CardAction.CLOSE -> finish()
             CardAction.OPEN_IN_MAGLEV -> openMaglev(null)
-            CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("maglev://free-space"))
+            CardAction.FREE_UP_SPACE -> openMaglev(Uri.parse("onedownloader://free-space"))
             CardAction.TRY_AGAIN -> retryAsk()
-            CardAction.PASTE_ANOTHER -> openMaglev(Uri.parse("maglev://add-download"))
-            CardAction.FIND_VIDEOS -> openMaglev(Uri.parse("maglev://browser?url=" + Uri.encode(cls.source ?: "")))
+            CardAction.PASTE_ANOTHER -> openMaglev(Uri.parse("onedownloader://add-download"))
+            CardAction.FIND_VIDEOS -> openMaglev(Uri.parse("onedownloader://browser?url=" + Uri.encode(cls.source ?: "")))
             CardAction.DOWNLOAD, CardAction.DOWNLOAD_ANYWAY -> download()
             CardAction.ADD_TO_QUEUE -> download(queued = true)
             CardAction.RESTORE -> download(restore = true)
@@ -1048,7 +1048,7 @@ class QuickShareActivity : Activity() {
     private fun copyDetails() {
         try {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("Maglev share details", shape))
+            cm.setPrimaryClip(ClipData.newPlainText("One Downloader share details", shape))
             Toast.makeText(this, QuickShareText.DETAILS_COPIED, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             // Nothing else to do: the card stays.
@@ -1214,8 +1214,8 @@ class QuickShareActivity : Activity() {
     private companion object {
         const val TAG = "MaglevShare"
 
-        /** The manifest alias that makes Maglev a browser (plugins/withShareIntents.js), fully qualified like the app icon aliases. */
-        const val OPEN_WEB_LINK = "com.maglev.OpenWebLink"
+        /** The manifest alias that makes One Downloader a browser (plugins/withShareIntents.js), fully qualified like the app icon aliases. */
+        const val OPEN_WEB_LINK = "com.onedownloader.OpenWebLink"
 
         /** An http(s) address and nothing else, the only data the alias filter lets in. */
         val WEB_LINK = Regex("^https?://\\S+$", RegexOption.IGNORE_CASE)

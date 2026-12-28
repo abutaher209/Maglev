@@ -144,7 +144,7 @@ pub(super) fn has_name_note(folder: &Path) -> bool {
 }
 
 /// Moves the row's file to a final name nobody has. Where that name must be reserved with an empty file first, a note
-/// says so before: Android can close Maglev inside the call that makes the file, so writing it down after is too late.
+/// says so before: Android can close One Downloader inside the call that makes the file, so writing it down after is too late.
 fn take_name(rec: &DlRecord, from: &Path, name: &str) -> io::Result<()> {
     let mut note = None;
     let done = rename_no_replace_noted(from, &final_path(Path::new(&rec.folder), name), || note = write_note(rec, name));
@@ -816,7 +816,7 @@ mod tests {
         }
     }
 
-    /// Android closes Maglev after the final name was reserved and before the part moved there.
+    /// Android closes One Downloader after the final name was reserved and before the part moved there.
     fn stopped_on_the_final_name(tag: &str, stream: bool, closed: bool) -> (PathBuf, DlRecord) {
         let (folder, mut rec) = if stream { unrecorded_stream(tag) } else { record(tag) };
         let part = part_path(&folder, &rec.name);

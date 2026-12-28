@@ -313,7 +313,7 @@ check('session replacement and shutdown cancel outstanding governance retries',
   ['cycleSessionLocked', 'shutdownEngineLocked'].every(name =>
     host.split('private fun ' + name + '(')[1].split('\n    }')[0].includes('cancelGovernanceRetry()')));
 check('no fake-unvalidated hold is left', !/SWITCH_HOLD_MS|endSwitch/.test(mgr));
-check('the manager no longer reads the Wi-Fi name (it needs the location permission Maglev does not ask for)', !/currentSsid|WifiManager/.test(mgr));
+check('the manager no longer reads the Wi-Fi name (it needs the location permission One Downloader does not ask for)', !/currentSsid|WifiManager/.test(mgr));
 
 // Android reports the current network to every new callback at once. Taken for a gained one, it cleared no_peers the
 // moment it was set, and the ten-minute search for peers ran again without end.

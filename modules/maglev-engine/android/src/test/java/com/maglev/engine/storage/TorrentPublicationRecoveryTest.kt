@@ -254,7 +254,7 @@ class TorrentPublicationRecoveryTest {
         assertTrue(TorrentPublications.proofStillNeeded(proof, null) { false })
         // Gone, even if the delete call reported a failure.
         assertFalse(TorrentPublications.proofStillNeeded(proof, null) { true })
-        // Changed since: the proof can never match again, and the file is not Maglev's to delete.
+        // Changed since: the proof can never match again, and the file is not One Downloader's to delete.
         assertFalse(TorrentPublications.proofStillNeeded(proof, proof.copy(changed = 9)) { error("the file was read") })
     }
 

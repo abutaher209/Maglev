@@ -15,7 +15,7 @@ export interface BlockedPageProps {
   url: string;
   /** `list`: a filter list blocks the address as a page. `couldntStart`: the first engine never came. */
   reason: 'list' | 'couldntStart';
-  /** The list that holds the rule, or null when Maglev can't tell. */
+  /** The list that holds the rule, or null when One Downloader can't tell. */
   list: string | null;
   onGoBack: () => void;
   onOpenAnyway: () => void;

@@ -21,7 +21,7 @@ export function openQuickShare(url: string): boolean {
 /**
  * The link the share card left for the app, once, or null (nothing waiting, too old, web, mock or any error). [startUp]
  * is true for the take at start-up: it accepts a link up to ten minutes old and tidies old copies. A take while running
- * accepts only a link from the last minute and does no disk work when nothing waits. Maglev's own taps and the card hand
+ * accepts only a link from the last minute and does no disk work when nothing waits. One Downloader's own taps and the card hand
  * a link over this way instead of as the start intent, so a later start from the launcher icon never brings an old
  * share back.
  */
@@ -72,7 +72,7 @@ export function onShareWaiting(cb: () => void): () => void {
 }
 
 /**
- * Switches the alias that lists Maglev for a plain web link ("Open with"). True when it now matches [on]; false when
+ * Switches the alias that lists One Downloader for a plain web link ("Open with"). True when it now matches [on]; false when
  * Android refused. With no native module (web, mock) there is nothing to switch, so it reports success.
  */
 export function setOpenLinks(on: boolean): boolean {
@@ -84,7 +84,7 @@ export function setOpenLinks(on: boolean): boolean {
   }
 }
 
-/** Whether Maglev answers web links now, and whether it is the phone's default browser. Null when it can't be read. */
+/** Whether One Downloader answers web links now, and whether it is the phone's default browser. Null when it can't be read. */
 export function openLinksState(): { on: boolean; isDefault: boolean } | null {
   try {
     const s = Native?.openLinksState?.();
@@ -95,7 +95,7 @@ export function openLinksState(): { on: boolean; isDefault: boolean } | null {
 }
 
 /**
- * Opens Android's share sheet with [url] and nothing else, without Maglev among the choices. `noApp`: no other app takes
+ * Opens Android's share sheet with [url] and nothing else, without One Downloader among the choices. `noApp`: no other app takes
  * a shared link, so nothing opened. `failed`: Android refused, or there is no native module (web, mock).
  */
 export function openLinkElsewhere(url: string): 'opened' | 'noApp' | 'failed' {

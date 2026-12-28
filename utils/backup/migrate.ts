@@ -33,8 +33,8 @@ import {
 } from './format.ts';
 
 const MESSAGES = {
-  notBackup: "That isn't a Maglev backup.",
-  tooNew: 'This backup is from a newer Maglev. Update the app and try again.',
+  notBackup: "That isn't a One Downloader backup.",
+  tooNew: 'This backup is from a newer One Downloader. Update the app and try again.',
 } as const;
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; reason: 'not_backup' | 'too_new'; message: string };
@@ -316,7 +316,7 @@ function migrateBackup(raw: unknown): ParseResult {
   const entries = Array.isArray(raw.torrents) ? raw.torrents : [];
   // An entry that still carries Search's restriction is left out. Normalization rebuilds the magnet without custom
   // parameters, so exclude both identities before deduplication, or an earlier unmarked copy would start public discovery.
-  // Maglev's own export never writes such an entry: it leaves restricted torrents out. A backup from an earlier version may
+  // One Downloader's own export never writes such an entry: it leaves restricted torrents out. A backup from an earlier version may
   // hold private torrents that nothing here can tell apart (a tracker's address proves nothing). Those are restored as
   // ordinary magnets, and the private rules apply once their metadata shows the flag.
   const restricted = restrictedHashes(entries);

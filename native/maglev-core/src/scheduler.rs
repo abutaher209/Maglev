@@ -59,7 +59,7 @@ pub const HEALTH_NO_PEERS: &str = "no_peers";
 /// The torrent's folder holds its files from an earlier install, which this install can't open for writing
 /// (Android 11+). The torrent waits for the user's choice and is never added to the session meanwhile.
 pub const HEALTH_FILES_FOREIGN: &str = "files_foreign";
-/// Files of Maglev's own were in the torrent's folder before the add, and some of them match nothing in the torrent.
+/// Files of One Downloader's own were in the torrent's folder before the add, and some of them match nothing in the torrent.
 /// Set after librqbit's check, before anything is written; the torrent waits for Skip them or Replace.
 pub const HEALTH_FILES_MISMATCH: &str = "files_mismatch";
 pub const HEALTH_TAGS: [&str; 7] = [

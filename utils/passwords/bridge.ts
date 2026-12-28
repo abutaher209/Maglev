@@ -1,5 +1,5 @@
 /**
- * The one door from the screens to Maglev's saved passwords (handbook/engine-boundary.md, "Saved passwords"). Every call
+ * The one door from the screens to One Downloader's saved passwords (handbook/engine-boundary.md, "Saved passwords"). Every call
  * resolves; without the native store it answers PW_NOT_AVAILABLE. Nothing here keeps, logs or copies a reply.
  */
 import { Platform } from 'react-native';
@@ -151,7 +151,7 @@ async function afterNativeClear(result: ClearReply): Promise<ClearReply> {
 }
 
 /**
- * Deletes a store that Maglev can't read for good. The native side decides that from a new read, so nothing here has to be
+ * Deletes a store that One Downloader can't read for good. The native side decides that from a new read, so nothing here has to be
  * known first. Tried again after a deletion that wasn't finished, it only finishes that one.
  */
 function clearUnreadable(): Promise<ClearReply> {

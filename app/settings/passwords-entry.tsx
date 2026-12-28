@@ -154,7 +154,7 @@ export default function PasswordEntry() {
 }
 
 /**
- * The password goes from the box when Maglev leaves the front, whatever was typed: its text started as the saved one, and
+ * The password goes from the box when One Downloader leaves the front, whatever was typed: its text started as the saved one, and
  * the eye would show it to whoever comes back. `onRead`: the box has it, so the page drops its own copy.
  */
 function EditEntry({ start, row, onRead, onClose }: { start: Edit; row: PasswordRow; onRead(): void; onClose(): void }) {
@@ -170,7 +170,7 @@ function EditEntry({ start, row, onRead, onClose }: { start: Edit; row: Password
   const ofSaved = useRef(true);
   /** Something typed was dropped. Said under the box, or Save would seem to take it. */
   const [cleared, setCleared] = useState(false);
-  /** The unlock for a late save covers Maglev on older phones. That is no leave. */
+  /** The unlock for a late save covers One Downloader on older phones. That is no leave. */
   const saving = useRef(false);
   const [readable, setReadable] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -189,7 +189,7 @@ function EditEntry({ start, row, onRead, onClose }: { start: Edit; row: Password
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active' && !saving.current) empty();
     });
-    // The recent apps keep Maglev "active". The notification shade looks the same, so a password of its own stays.
+    // The recent apps keep One Downloader "active". The notification shade looks the same, so a password of its own stays.
     const stop = onWindowFocus((focused) => {
       if (!focused && ofSaved.current && !saving.current) empty();
     });
@@ -199,7 +199,7 @@ function EditEntry({ start, row, onRead, onClose }: { start: Edit; row: Password
     };
   }, []);
   const help = row.lost ? c.entry.lost : cleared ? c.entry.cleared : c.entry.unchanged;
-  // TalkBack reads the line only with the focus on the box, and nothing it is given while Maglev is behind is heard.
+  // TalkBack reads the line only with the focus on the box, and nothing it is given while One Downloader is behind is heard.
   useEffect(() => {
     if (!cleared) return;
     const say = () => AccessibilityInfo.announceForAccessibility(help);
@@ -235,7 +235,7 @@ function EditEntry({ start, row, onRead, onClose }: { start: Edit; row: Password
   };
   const save = async () => {
     if (busy) return;
-    // The new password that was typed is gone, so "Saved." would sound as if Maglev had it.
+    // The new password that was typed is gone, so "Saved." would sound as if One Downloader had it.
     const renamed = username !== start.username;
     if (cleared && !renamed) {
       showNotice({ message: c.entry.keptOld(false) }, 5000);

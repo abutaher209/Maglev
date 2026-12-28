@@ -361,7 +361,7 @@ impl MaglevEngine {
         if self.session.has_deferred_restores() {
             handles.retain(|h| !self.session.is_restore_deferred(&h.info_hash().as_string()));
         }
-        // Torrents whose check hasn't ended yet and that hold files of Maglev's own: judged first, and left out of
+        // Torrents whose check hasn't ended yet and that hold files of One Downloader's own: judged first, and left out of
         // the plan until they are.
         let gated = self.run_gates(&handles).await;
         if allow_starts {

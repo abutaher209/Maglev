@@ -59,7 +59,7 @@ export default function FilterListsSettings() {
   const [addOpen, setAddOpen] = useState(false);
   const [regionsOpen, setRegionsOpen] = useState(false);
   const catalog = useUboLists();
-  // uBlock Origin's own group sits with Maglev's lists; the rest follow in its order.
+  // uBlock Origin's own group sits with One Downloader's lists; the rest follow in its order.
   const groupLists = (g: UboList['group']) => catalog.filter((l) => l.group === g);
   const regions = groupLists('regions');
 

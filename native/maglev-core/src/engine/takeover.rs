@@ -21,7 +21,7 @@ pub(crate) struct TakeoverRun {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case", tag = "end")]
 pub enum TakeoverEnd {
-    /// Every file that matched is Maglev's now; the torrent is being added. `different` files wait for an answer.
+    /// Every file that matched is One Downloader's now; the torrent is being added. `different` files wait for an answer.
     Done { taken: u32, different: u32 },
     /// Cancel: back to Needs your choice, the originals untouched.
     Cancelled,
@@ -55,7 +55,7 @@ impl MaglevEngine {
         Ok(Plan { layout, dir, included })
     }
 
-    /// Ids whose take-over was under way when Maglev last stopped: Kotlin runs them again once the engine is up.
+    /// Ids whose take-over was under way when One Downloader last stopped: Kotlin runs them again once the engine is up.
     /// A saved record counts as well as a run in progress: a run that ended with entries left (storage out of sight)
     /// clears `takeover` but keeps its record, and the next run is what puts that record straight.
     pub fn take_overs_waiting(&self) -> Vec<String> {
@@ -156,7 +156,7 @@ impl MaglevEngine {
         let plan = self.takeover_plan(pending)?;
         let jpath = journal_path(&self.session_dir, id);
         let mut journal = Journal::load(&jpath);
-        let save = |j: &Journal| j.save(&jpath).map_err(|_| EngineError::internal("Maglev couldn't save its place. Try again."));
+        let save = |j: &Journal| j.save(&jpath).map_err(|_| EngineError::internal("One Downloader couldn't save its place. Try again."));
         if !plan.dir.is_dir() {
             return Ok(TakeoverEnd::Failed(TakeoverFailed::new("removed", 0)));
         }
@@ -199,7 +199,7 @@ impl MaglevEngine {
                 }
                 Source::Missing
             } else if journal.files.get(&(i as u32)).is_some_and(|e| e.step == Step::Copied) {
-                // Copied before Android closed Maglev: the copy is complete, and the original is opened only to be
+                // Copied before Android closed One Downloader: the copy is complete, and the original is opened only to be
                 // looked at again before it is deleted.
                 foreign.push(i);
                 Source::Own(temp_path(&path, &tag))
@@ -316,7 +316,7 @@ impl MaglevEngine {
                     let temp = temp_path(&real, &tag);
                     if real.symlink_metadata().is_ok() {
                         // `deleting` is saved before the look, so the look and the delete follow each other with no save
-                        // between. Android closing Maglev anywhere here leaves `deleting` with the original there, which
+                        // between. Android closing One Downloader anywhere here leaves `deleting` with the original there, which
                         // start-up turns back into `copied`: the original is looked at again before any delete.
                         if let Some(e) = journal.files.get_mut(&key) {
                             e.step = Step::Deleting;
@@ -421,7 +421,7 @@ impl MaglevEngine {
         self.save_meta();
     }
 
-    /// After a take-over the folder holds only Maglev's files, plus any of the other app's that match nothing: those
+    /// After a take-over the folder holds only One Downloader's files, plus any of the other app's that match nothing: those
     /// are kept out of the torrent and asked about once librqbit's own check of the rest has ended.
     fn add_after_take_over(self: &Arc<Self>, id: &str, pending: PendingAdd) -> Result<(), EngineError> {
         let source = pending.source.clone();

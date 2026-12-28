@@ -1,5 +1,5 @@
 // Cloudflare challenge detection: a 403 or 503 whose headers or body show Cloudflare is a challenge, anything else
-// is a plain block. Pure: no network, no React Native imports. Maglev never solves a challenge itself: the user passes
+// is a plain block. Pure: no network, no React Native imports. One Downloader never solves a challenge itself: the user passes
 // it once in a real WebView.
 
 export interface HeaderReader {

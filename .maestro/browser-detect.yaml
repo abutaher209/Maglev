@@ -5,8 +5,8 @@ appId: com.maglev
 name: browser-detect
 ---
 - runFlow: subflows/onboard-if-needed.yaml
-# maglev://browser?url= loads the page in a new tab (utils/browserUrl.ts browserIntentRoute).
-- openLink: "maglev://browser?url=https%3A%2F%2Ftest-videos.co.uk%2Fbigbuckbunny%2Fmp4-h264"
+# onedownloader://browser?url= loads the page in a new tab (utils/browserUrl.ts browserIntentRoute).
+- openLink: "onedownloader://browser?url=https%3A%2F%2Ftest-videos.co.uk%2Fbigbuckbunny%2Fmp4-h264"
 - extendedWaitUntil:
     visible: "Address.*"
     timeout: 30000

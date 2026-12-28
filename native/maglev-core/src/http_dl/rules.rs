@@ -1572,10 +1572,10 @@ mod tests {
     #[test]
     fn removable_cards_are_told_from_phone_storage() {
         use std::path::Path;
-        assert!(on_removable_card(Path::new("/storage/1234-ABCD/Download/Maglev")));
+        assert!(on_removable_card(Path::new("/storage/1234-ABCD/Download/One Downloader")));
         assert!(on_removable_card(Path::new("/storage/1234-ABCD")));
         assert!(on_removable_card(Path::new("/mnt/media_rw/1234-ABCD/Movies")));
-        assert!(!on_removable_card(Path::new("/storage/emulated/0/Download/Maglev")));
+        assert!(!on_removable_card(Path::new("/storage/emulated/0/Download/One Downloader")));
         assert!(!on_removable_card(Path::new("/storage/emulated/0/Android/data/com.maglev/files/Download/Staging")));
         assert!(!on_removable_card(Path::new("/storage/self/primary/Download")));
         assert!(!on_removable_card(Path::new("/sdcard/Download")));
@@ -1596,7 +1596,7 @@ mod tests {
 /dev/block/dm-5 /data ext4 rw,lazytime 0 0
 ";
         // The card is seen through FUSE at /storage/<id>; its real type is on the /mnt/media_rw/<id> line.
-        assert!(card_is_fat(Path::new("/storage/6BB2-130E/Download/Maglev"), mounts));
+        assert!(card_is_fat(Path::new("/storage/6BB2-130E/Download/One Downloader"), mounts));
         assert!(card_is_fat(Path::new("/mnt/media_rw/6BB2-130E/Movies"), mounts));
         // exFAT, a card not in the table, and the phone's own storage are not FAT.
         assert!(!card_is_fat(Path::new("/storage/1A2B-3C4D/Download"), mounts));

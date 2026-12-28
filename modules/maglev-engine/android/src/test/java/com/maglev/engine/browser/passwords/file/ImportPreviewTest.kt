@@ -36,7 +36,7 @@ class ImportPreviewTest {
         val keep = preview.choose(replace = false)
         assertEquals(listOf("one"), keep.add.passwords())
         assertEquals(emptyList<String>(), keep.replace.passwords())
-        // The file's other password isn't in Maglev.
+        // The file's other password isn't in One Downloader.
         assertTrue(keep.keepFileFirst)
 
         val take = preview.choose(replace = true)
@@ -66,7 +66,7 @@ class ImportPreviewTest {
         assertEquals("three", login.password)
         assertEquals(listOf("one", "two"), login.earlier)
         assertEquals(1, ImportPreview.of(rows, store()).repeated)
-        // Maglev has the last one already, so nothing is written and the others are only in the file.
+        // One Downloader has the last one already, so nothing is written and the others are only in the file.
         val there = ImportPreview.of(rows, store("https://a.example anna" to "three"))
         assertEquals(1, there.same.size)
         assertTrue(there.choose(replace = true).keepFileFirst)

@@ -1,15 +1,15 @@
 //! Taking over another app's files in a torrent's folder.
 //!
-//! On Android 11 and later a file another app wrote (or an earlier install of Maglev) can be seen by path but not
+//! On Android 11 and later a file another app wrote (or an earlier install of One Downloader) can be seen by path but not
 //! opened, so librqbit can't read it. Once the user has allowed the folder, Kotlin opens each such file read-only
-//! through the document provider and hands the descriptor here. The bytes are copied into a temporary file Maglev
+//! through the document provider and hands the descriptor here. The bytes are copied into a temporary file One Downloader
 //! owns (`.<name>.maglev-take`) while the torrent's pieces are hashed, reading across file ends in torrent order so a
 //! piece shared by two files is checked whole. A file most of whose checked pieces match (pieces of only zeros don't
 //! count) is swapped in: the original is
 //! looked at again (size, date, first and last MiB), deleted through the provider, and the copy renamed to the real
 //! name without replacing anything. A file with nothing checkable stays as it is and is asked about.
 //!
-//! Every step is written to a small journal first, so Android closing Maglev at any point leaves either the original
+//! Every step is written to a small journal first, so Android closing One Downloader at any point leaves either the original
 //! file or a complete copy of it, and `recover` puts things straight on the next start.
 
 use std::collections::BTreeMap;
@@ -186,7 +186,7 @@ impl Layout {
 pub enum Source {
     /// Another app's file, through the descriptor the provider gave.
     Fd(File),
-    /// Maglev's own file, by path.
+    /// One Downloader's own file, by path.
     Own(PathBuf),
     /// A padding file: zeros by definition.
     Zeros,
@@ -461,10 +461,10 @@ pub fn drop_copy(e: &Entry, real: &Path, temp: &Path) -> bool {
     std::fs::remove_file(temp).is_ok() || missing(temp)
 }
 
-/// Puts one journal straight after Android closed Maglev, and before every run. A copy cut short is deleted (the
+/// Puts one journal straight after Android closed One Downloader, and before every run. A copy cut short is deleted (the
 /// original is untouched). A complete copy whose original is gone is renamed into place, or, when a file came back at
 /// the name, beside it under a free name: a later copy must never be written over the only one. An empty file at the name
-/// is one Maglev reserved it with, and the copy takes its place. A copy whose delete may not have happened goes back to
+/// is one One Downloader reserved it with, and the copy takes its place. A copy whose delete may not have happened goes back to
 /// `Copied` while the original's size and date are there, so the next run looks at it again before deleting it. An entry
 /// with no copy left has nothing to put anywhere and goes; no file is touched for it.
 /// Returns the names copies were put aside under, for the user.
@@ -560,7 +560,7 @@ pub fn forget(session_dir: &Path, id: &str) {
     let _ = j.save(&path);
 }
 
-/// Records of torrents that aren't in the list any more: Android closed Maglev between the removal and `forget`, or the
+/// Records of torrents that aren't in the list any more: Android closed One Downloader between the removal and `forget`, or the
 /// storage couldn't be seen then. Nothing else would ever look at them.
 pub fn forget_removed(session_dir: &Path, listed: impl Fn(&str) -> bool) {
     for id in journal_ids(session_dir) {
@@ -972,7 +972,7 @@ mod tests {
         std::fs::remove_dir_all(d).unwrap();
     }
 
-    // Android closed Maglev after the copy got its name and before the record was saved: nothing is left to move.
+    // Android closed One Downloader after the copy got its name and before the record was saved: nothing is left to move.
     #[test]
     fn a_stop_after_the_rename_and_before_the_record_leaves_nothing_owed() {
         for step in [Step::Copied, Step::Deleting, Step::Gone] {

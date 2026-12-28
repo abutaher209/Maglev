@@ -255,7 +255,7 @@ const row = (o = {}) => ({
   check('manual torrent Resume and Resume anyway stop at an outstanding import gate',
     /stagedImportBusy\(id\)[\s\S]*NativeCore\.nativeResume\(id\)/.test(resumeTorrent) &&
     /stagedImportBusy\(id\)[\s\S]*NativeCore\.nativeResumeAnyway\(id\)/.test(method('resumeAnyway')));
-  // Files deleted while Maglev stays on screen (split screen, a file manager on top) show up within a minute.
+  // Files deleted while One Downloader stays on screen (split screen, a file manager on top) show up within a minute.
   const fg = kt.slice(kt.indexOf('fun onForeground()'), kt.indexOf('fun onForeground()') + 900);
   const bg = kt.slice(kt.indexOf('fun onBackground()'), kt.indexOf('fun onBackground()') + 200);
   const loop = kt.slice(kt.indexOf('private fun startForegroundScans()'), kt.indexOf('private fun startForegroundScans()') + 700);

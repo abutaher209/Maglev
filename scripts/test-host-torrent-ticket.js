@@ -194,7 +194,7 @@ test('an ambiguous compensating pause saves bulk intent after confirmed Resume w
 test('unreadable add and recovery replies plus a refused abandon give restart guidance without an id', () => {
   assert.match(localAdd, /receiptId\(res\) \?: run \{[\s\S]*?addUnresolved = nativeReplyMayHaveApplied\(added\) &&\s*\(nativeReplyMayHaveApplied\(res\)/);
   const cleanup = localAdd.split('} finally {')[1];
-  assert.match(cleanup, /abandoned != NativeCore\.TICKET_FINISH_PUBLISHED && \(id != null \|\| addUnresolved\)[\s\S]*?Restart Maglev[\s\S]*?cleanupError = if \(id == null\) restart else/);
+  assert.match(cleanup, /abandoned != NativeCore\.TICKET_FINISH_PUBLISHED && \(id != null \|\| addUnresolved\)[\s\S]*?Restart One Downloader[\s\S]*?cleanupError = if \(id == null\) restart else/);
 });
 
 test('a bulk tap retains membership when both the Resume and compensating Pause replies are ambiguous', () => {
@@ -206,5 +206,5 @@ test('a bulk tap retains membership when both the Resume and compensating Pause 
 test('a missing recovery receipt does not rule out a commit after an ambiguous add reply', () => {
   assert.match(localAdd, /receiptId\(res\) \?: run \{[\s\S]*?addUnresolved = nativeReplyMayHaveApplied\(added\) &&\s*\(nativeReplyMayHaveApplied\(res\) \|\| res\["code"\] == "NOT_FOUND"\)/);
   const cleanup = localAdd.split('} finally {')[1];
-  assert.match(cleanup, /abandoned != NativeCore\.TICKET_FINISH_PUBLISHED && \(id != null \|\| addUnresolved\)[\s\S]*?Restart Maglev/);
+  assert.match(cleanup, /abandoned != NativeCore\.TICKET_FINISH_PUBLISHED && \(id != null \|\| addUnresolved\)[\s\S]*?Restart One Downloader/);
 });

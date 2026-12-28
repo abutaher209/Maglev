@@ -40,11 +40,11 @@ internal class PasswordPage<C : Any>(
     /** Counts documents, so that a box of one is never taken for the same box of the next. */
     private var document = 0
     private var origin = ""
-    /** Maglev is in charge of the page that started last. */
+    /** One Downloader is in charge of the page that started last. */
     private var ours = false
     private var privateTab = true
     private var saves = false
-    /** The box that had the focus last. Losing it doesn't end this: the unlock and Maglev's own list take it from the page. */
+    /** The box that had the focus last. Losing it doesn't end this: the unlock and One Downloader's own list take it from the page. */
     private var box: Box? = null
     private var focused = false
     /** The names on screen are those of a box here. */
@@ -110,7 +110,7 @@ internal class PasswordPage<C : Any>(
         if (!saves) return m.password.wipe()
         waiting = if (m.fresh) null else Waiting(from, personLoads())
         // WebView's listener said it is https, and the view shows no page whose certificate is wrong. The script sends only
-        // text that the person typed or Maglev filled in.
+        // text that the person typed or One Downloader filled in.
         desk.sent(SentForm(
             tab, origin, privateTab = false, certError = false, typed = true, filled = m.filled, isNew = m.fresh,
             username = m.username, password = m.password,

@@ -1,4 +1,4 @@
-// What Maglev remembers about the checks you pass for search sources. In memory only, so it lasts until Maglev closes.
+// What One Downloader remembers about the checks you pass for search sources. In memory only, so it lasts until One Downloader closes.
 // You pass a check in a web page, but the search goes out through another part of the app, and some sites refuse that
 // part whatever you pass. Asking for the same check again would never end, so the first word on a new pass decides:
 // an answer means it works, a refusal means the check doesn't help here and Fix leaves the source alone.
@@ -109,7 +109,7 @@ function siteOf(page: string): string {
   return site && site.includes('.') ? site : host;
 }
 
-/** True once the source refused Maglev right after its check was passed. */
+/** True once the source refused One Downloader right after its check was passed. */
 export function refusesAfterCheck(id: string, address: string): boolean {
   return refusals.get(id)?.address === address;
 }
@@ -123,7 +123,7 @@ export function stillRefused(key: string): boolean {
   return refusesAfterCheck(key.slice(0, space), key.slice(space + 1));
 }
 
-/** True while any source is remembered as refusing Maglev, so Settings can offer to forget it. */
+/** True while any source is remembered as refusing One Downloader, so Settings can offer to forget it. */
 export const hasRefusals = (): boolean => refusals.size > 0;
 
 /** Forgets the refusals and unconfirmed passes: the user cleared the checks they passed. */

@@ -115,7 +115,7 @@ class DebridDestinationTest {
         val others = listOf("copied", "copied_uri:dl_1", "tree_uri")
         val jobs = listOf(
             mapOf("id" to "dj_waiting", "folder" to "/stage/.debrid/waiting"),
-            mapOf("id" to "dj_plain", "folder" to "/storage/emulated/0/Download/Maglev"),
+            mapOf("id" to "dj_plain", "folder" to "/storage/emulated/0/Download/One Downloader"),
         )
         val rows = listOf(
             mapOf("debrid_batch_id" to "dj_gone_job", "folder" to "/stage/.debrid/child/Show/Season"),

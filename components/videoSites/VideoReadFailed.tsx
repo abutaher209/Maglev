@@ -20,8 +20,8 @@ export interface VideoReadFailedProps {
 }
 
 /**
- * A video link Maglev couldn't read, for no reason it knows (`offersOtherApps`). Try again is the main button; above it
- * are the two other ways on: another app on the phone, which gets the link and nothing else, and Maglev's browser.
+ * A video link One Downloader couldn't read, for no reason it knows (`offersOtherApps`). Try again is the main button; above it
+ * are the two other ways on: another app on the phone, which gets the link and nothing else, and One Downloader's browser.
  */
 export function VideoReadFailed({ title, body, url, onTryAgain, onBrowser }: VideoReadFailedProps) {
   const { colors } = useTheme();

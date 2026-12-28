@@ -1,3 +1,12 @@
+# One Downloader
+
+One Downloader is Boss's modified fork of Maglev by Kaos (Kaos599), under
+GPL-3.0. See [NOTICE.md](NOTICE.md) for attribution and what changed.
+The upstream Maglev README follows below for reference; its download,
+sponsor and update links belong to the original project, not this fork.
+
+---
+
 <div align="center">
 
 <img src="assets/brand/readme-header.svg" alt="Maglev, an open-source Android app that downloads videos, files and torrents" width="100%">
@@ -23,7 +32,6 @@
   <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-00E5FF?style=flat-square&labelColor=05070A">
   <img alt="Engine: Rust + librqbit" src="https://img.shields.io/badge/engine-Rust%20%C2%B7%20librqbit-E8ECEF?style=flat-square&labelColor=05070A">
   <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-E8ECEF?style=flat-square&labelColor=05070A"></a>
-  <a href="https://github.com/sponsors/Kaos599"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/Sponsor-GitHub-CCFF00?style=flat-square&logo=githubsponsors&logoColor=CCFF00&labelColor=05070A"></a>
 </p>
 
 <p>

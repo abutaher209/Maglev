@@ -63,7 +63,7 @@ internal class SafStatusProbe(private val timeoutMs: Long = 1000) {
                 } ?: break
                 if (previous.abandoned || !previous.done.await(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)) return null
             }
-            thread(name = "Maglev SAF status", isDaemon = true) {
+            thread(name = "One Downloader SAF status", isDaemon = true) {
                 try {
                     if (!slot.abandoned) result = probe()
                 } catch (_: Exception) {

@@ -94,7 +94,7 @@ check('the jsDelivr fallback is pinned to a commit at least a day old', () => {
   must(/DAY_MS = 24 \* 60 \* 60 \* 1000L/.test(fetcher), 'no one-day pin');
   must(/api\.github\.com\/repos\/\$\{gh\.repo\}\/commits\?/.test(fetcher) && /until=/.test(fetcher), 'no commits lookup');
   must(/cdn\.jsdelivr\.net\/gh\/\$\{gh\.repo\}@\$sha\//.test(fetcher), 'jsDelivr copy not pinned to the sha');
-  must(/USER_AGENT = "Maglev"/.test(fetcher) && /setRequestProperty\("User-Agent", USER_AGENT\)/.test(fetcher), 'no User-Agent: Maglev');
+  must(/USER_AGENT = "One Downloader"/.test(fetcher) && /setRequestProperty\("User-Agent", USER_AGENT\)/.test(fetcher), 'no User-Agent: One Downloader');
   must(/MAX_INCLUDES = 20/.test(fetcher) && /byteCount\(/.test(fetcher), 'includes not capped');
   must(/isPublicHttpsAddress\(url\)/.test(fetcher), 'redirect hops not checked for a public https address');
   must(/pinnedFirst/.test(fetcher) && /haveCopy/.test(fetcher), 'catalog lists not taken pinned-first');

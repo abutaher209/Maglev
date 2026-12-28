@@ -93,7 +93,7 @@ export function unansweredSources(sources: SourceStatus[], nameOf: (id: string) 
 /** True for a status the source gave by refusing: a check, or a plain refusal. */
 export const isRefusal = (s: SourceStatus): boolean => s.state === 'challenge' || s.state === 'blocked';
 
-/** A source that refused Maglev right after its check needs no check any more: it counts as one that didn't respond. */
+/** A source that refused One Downloader right after its check needs no check any more: it counts as one that didn't respond. */
 export function asRefused(s: SourceStatus): SourceStatus {
   return { ...s, state: 'blocked', message: refusedSourceCopy.reason };
 }

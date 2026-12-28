@@ -16,7 +16,7 @@ export function subfolderName(input: string): string {
 
 /**
  * The folder a subfolder goes under: the folder downloads really land in (`storageStatus.path`, so a custom folder is
- * honoured). A folder reached only through the Android picker is staged, has no path Maglev can write into per
+ * honoured). A folder reached only through the Android picker is staged, has no path One Downloader can write into per
  * download, and gives null: the sheets then offer no subfolder.
  */
 export function saveRoot(storagePath: string | null | undefined, downloadFolder: { mode: string } | null | undefined): string | null {

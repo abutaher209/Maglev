@@ -7,7 +7,7 @@ import { buildSavePreview, friendlySavePath, type SavePreviewInput } from './sor
 /**
  * Where one download goes, as the "Save to" card offers it. The default folder setting never changes because of a pick.
  *  - `default`: straight into the download folder, no type folder.
- *  - `auto`: sorted by type, the type Maglev reads from the file (Sort by type is on and nothing else was picked).
+ *  - `auto`: sorted by type, the type One Downloader reads from the file (Sort by type is on and nothing else was picked).
  *  - `type`: one type folder (Videos, Music...), under the name the person gave it in Settings.
  *  - `folder`: a folder of the person's own, as a plain path.
  */
@@ -47,7 +47,7 @@ export function effectiveChoice(picked: SaveChoice | null, sortEnabled: boolean)
 }
 
 /**
- * The options for one download or torrent. `detectedId` is the type Maglev read from the file, or null while it is
+ * The options for one download or torrent. `detectedId` is the type One Downloader read from the file, or null while it is
  * unknown: the engine then decides when the download starts. `other` is left to the engine too, as it always was.
  */
 export function saveTarget(choice: SaveChoice, detectedId: SortCategoryId | null): SaveTarget {
@@ -113,7 +113,7 @@ export function typeForPath(path: string, root: string | null, folders: SortByTy
 
 export interface SaveCardPreviewInput {
   choice: SaveChoice;
-  /** The type folder name Maglev read from the file(s), or null while unknown. */
+  /** The type folder name One Downloader read from the file(s), or null while unknown. */
   detectedFolder: string | null;
   /** Several files at once: there is no single type, each file goes to its own. */
   batch: boolean;

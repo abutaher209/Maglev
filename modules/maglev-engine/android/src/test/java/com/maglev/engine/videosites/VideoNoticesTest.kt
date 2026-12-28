@@ -57,9 +57,9 @@ class VideoNoticesTest {
 
     @Test fun aPlaylistSaysWhatWasAlreadyInMaglevApartFromWhatItAdded() {
         // Adding the same playlist again adds nothing: the result must not read as 11 new downloads.
-        assertEquals("Added 0 of 11. 11 already in Maglev.", QueueText.result("done", QueueText.Counts(11, 0, 0, already = 11)))
-        assertEquals("Added 2 of 5. 2 already in Maglev. 1 couldn't be downloaded.", QueueText.result("done", QueueText.Counts(5, 2, 1, already = 2)))
-        assertEquals("Stopped. Added 1 of 4. 1 already in Maglev.", QueueText.result("stopped", QueueText.Counts(4, 1, 2, already = 1)))
+        assertEquals("Added 0 of 11. 11 already in One Downloader.", QueueText.result("done", QueueText.Counts(11, 0, 0, already = 11)))
+        assertEquals("Added 2 of 5. 2 already in One Downloader. 1 couldn't be downloaded.", QueueText.result("done", QueueText.Counts(5, 2, 1, already = 2)))
+        assertEquals("Stopped. Added 1 of 4. 1 already in One Downloader.", QueueText.result("stopped", QueueText.Counts(4, 1, 2, already = 1)))
         // A batch keeps its own words: a link already in Transfers counts as in.
         assertEquals("Added all 3 links.", QueueText.result("done", QueueText.Counts(3, 1, 0, already = 2), batch = true))
     }
@@ -73,7 +73,7 @@ class VideoNoticesTest {
             )
         assertEquals("The list stopped. pinterest.com is limiting your account or connection for now.", line("SITE_RATE_LIMITED", "pinterest.com"))
         assertEquals("The list stopped. YouTube is limiting your account for up to an hour.", line("SITE_RATE_LIMITED"))
-        assertEquals("The list stopped. Maglev isn't signed in to pinterest.com.", line("SIGN_IN_MISSING", "pinterest.com"))
+        assertEquals("The list stopped. One Downloader isn't signed in to pinterest.com.", line("SIGN_IN_MISSING", "pinterest.com"))
         assertEquals("The list stopped", line("SIGN_IN_MISSING"))
         assertEquals("The list stopped. Private browsing is on.", line("SIGN_IN_PRIVATE"))
         assertNull(line(null))
@@ -96,7 +96,7 @@ class VideoNoticesTest {
         assertEquals("Added 2 of 5. 3 couldn't be added.", QueueText.result("done", stopped, batch = true))
         assertEquals("Added 1 of 2. 1 couldn't be added.", QueueText.result("done", QueueText.counts(queue("duplicate", "listStopped")), batch = true))
         val afterRetry = QueueText.counts(queue("added", "duplicate", "listStopped"))
-        assertEquals("Added 1 of 3. 1 already in Maglev.", QueueText.result("done", afterRetry))
+        assertEquals("Added 1 of 3. 1 already in One Downloader.", QueueText.result("done", afterRetry))
         assertEquals("Added 1 of 2.", QueueText.result("done", QueueText.counts(queue("added", "listStopped"))))
         assertFalse(QueueText.allAdded("done", afterRetry))
     }

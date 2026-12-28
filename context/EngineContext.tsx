@@ -937,7 +937,7 @@ export const EngineProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
     const offCompleted = maglevEngine.onTorrentCompleted((e) => setLastCompleted(e));
     const offAction = maglevEngine.onNotificationAction(async (e) => {
-      // Sent once on app open after Android killed Maglev. Not in the TS union yet.
+      // Sent once on app open after Android killed One Downloader. Not in the TS union yet.
       const ev = e as { action: string; message?: string };
       if (ev.action === 'stopped_by_android') {
         if (ev.message) showNotice({ message: ev.message }, 6000);
@@ -1071,7 +1071,7 @@ export const EngineProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (bootLogged.current || telemetry.torrents.length === 0) return;
     bootLogged.current = true;
     // Hermes performance.now() counts from device boot, so measure from bundle load instead.
-    console.log('[Maglev] boot', Date.now() - JS_LOADED_AT);
+    console.log('[One Downloader] boot', Date.now() - JS_LOADED_AT);
     // Device perf marker: read against the logcat timestamp of ActivityTaskManager's START line.
     console.log('[maglev-perf] list-ready');
   }, [telemetry.torrents.length]);

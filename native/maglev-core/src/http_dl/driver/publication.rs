@@ -129,7 +129,7 @@ fn look(r: &super::DlRecord, path: &Path) -> Whose {
     let file = match read_regular(path) {
         Ok(file) => file,
         Err(e) if e.kind() == ErrorKind::NotFound => return Whose::Nobody,
-        // A folder, a link, or another app's file that Maglev may not read, in a folder that can be read.
+        // A folder, a link, or another app's file that One Downloader may not read, in a folder that can be read.
         Err(e) if e.kind() == ErrorKind::InvalidData || e.raw_os_error() == Some(libc::ELOOP)
             || (e.kind() == ErrorKind::PermissionDenied && std::fs::read_dir(folder).is_ok()) => return Whose::NotOwn,
         Err(e) => return refused(&e),
@@ -316,7 +316,7 @@ pub(super) fn matches_checkpoint(r: &super::DlRecord, file: &File) -> bool {
 }
 
 /// Removes an empty file, which is all a reserved name holds. True when there was one and it is gone. For a name only
-/// Maglev uses; a final name goes through [`retire_empty`].
+/// One Downloader uses; a final name goes through [`retire_empty`].
 pub(super) fn drop_empty(path: &Path) -> bool {
     is_reserved(path) && std::fs::remove_file(path).is_ok()
 }
@@ -525,7 +525,7 @@ pub(super) fn recover_legacy_part(rec: &mut super::DlRecord) {
 /// How much never-written space at the end of a range shows that a file is still being downloaded.
 const BLANK: u64 = 1024 * 1024;
 
-/// Whether everything past the saved positions is what Maglev leaves there: space nobody has written yet, perhaps after a
+/// Whether everything past the saved positions is what One Downloader leaves there: space nobody has written yet, perhaps after a
 /// writer that was a little ahead of its last saved position. Going on then overwrites nothing of anybody else's. A file
 /// with other bytes up to its end is not explained by the record.
 fn only_unwritten_past(file: &File, sc: &super::Sidecar) -> bool {
@@ -543,7 +543,7 @@ fn only_unwritten_past(file: &File, sc: &super::Sidecar) -> bool {
 }
 
 /// For a file that holds bytes its record doesn't explain. Copy only checkpointed ranges into an exclusively created file.
-/// The old inode is never opened for writing and remains available in recovery: nothing shows Maglev made it.
+/// The old inode is never opened for writing and remains available in recovery: nothing shows One Downloader made it.
 fn isolate_legacy(path: &Path, row: &super::DlRecord, fresh: bool,
     journal: impl FnOnce(super::record::LegacyRecovery) -> io::Result<()>) -> io::Result<(File, Identity)> {
     use std::io::{Read, Seek, SeekFrom};
@@ -710,7 +710,7 @@ impl super::Downloads {
             Whose::CannotTell(ev) => return Err(ev),
             Whose::Own(part) => {
                 let same = expected == Some(part.id) && (row.part_created || row.part_migrated);
-                // Maglev made it, only in an older version.
+                // One Downloader made it, only in an older version.
                 let created = part.older || (same && row.part_created);
                 (part.open().map_err(map_error)?, part.id, created, !created)
             }

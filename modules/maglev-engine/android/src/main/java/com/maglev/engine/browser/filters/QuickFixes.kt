@@ -3,7 +3,7 @@ package com.maglev.engine.browser.filters
 /**
  * When uBlock Origin's quick fixes are checked on their own, between two daily updates (the lists marked
  * [FilterList.fastRefresh]). uBlock Origin itself checks them every 8 hours. FilterStore looks when a page finishes
- * loading: with Maglev closed no engine is loaded, so there is nothing a fresher list would help.
+ * loading: with One Downloader closed no engine is loaded, so there is nothing a fresher list would help.
  */
 internal object QuickFixes {
     const val EVERY_MS = 8 * 60 * 60 * 1000L

@@ -42,7 +42,7 @@ export function queueAllAdded(q: VideoQueue): boolean {
   return !q.omittedVideos && q.state === 'done' && q.total > 0 && addedCount(q.entries) + alreadyCount(q.entries) === q.total && retryableEntries(q.entries, q.state).length === 0;
 }
 
-/** Held by Stop Maglev: it does not run until Resume all or Resume. It is not ended, and not a problem to fix. */
+/** Held by Stop One Downloader: it does not run until Resume all or Resume. It is not ended, and not a problem to fix. */
 export function queuePaused(q: VideoQueue): boolean {
   return q.state === 'paused';
 }
@@ -104,7 +104,7 @@ const told = new Set<string>();
 /**
  * The ended queues the first read of this app run found that an earlier run already showed as a row (seenQueues):
  * they are cleared (see staleQueueIds) instead of coming back after every restart. One that ended unseen, in the
- * background or before Maglev was opened, is not in it and keeps its row. Null until that first read.
+ * background or before One Downloader was opened, is not in it and keeps its row. Null until that first read.
  */
 let carriedIds: Set<string> | null = null;
 
@@ -122,7 +122,7 @@ export interface VideoWork {
   tryWithAccount: (id: string) => Promise<void>;
   /** A finished playlist runs its failed videos again in the same list; what went in stays. */
   retryFailed: (id: string) => Promise<void>;
-  /** Resume on a paused queue or job: that one carries on, and anything else Stop Maglev held stays paused. */
+  /** Resume on a paused queue or job: that one carries on, and anything else Stop One Downloader held stays paused. */
   resume: (id: string) => Promise<void>;
   stopAccount: (id: string) => Promise<void>;
 }

@@ -10,13 +10,13 @@ import androidx.core.content.ContextCompat
 import java.io.File
 
 /**
- * Where the engine writes new torrents. By default that is `Download/Maglev`, visible in file managers. A custom folder
- * is written directly when Maglev can write to its path, and otherwise staged and copied when the torrent completes.
+ * Where the engine writes new torrents. By default that is `Download/One Downloader`, visible in file managers. A custom folder
+ * is written directly when One Downloader can write to its path, and otherwise staged and copied when the torrent completes.
  */
 data class DownloadTarget(
     /** Absolute POSIX directory handed to Rust as the output folder. */
     val path: String,
-    /** True when the public Download/Maglev folder was not usable. */
+    /** True when the public Download/One Downloader folder was not usable. */
     val fallback: Boolean,
     /** Tree URI of the user's custom folder, or null. */
     val treeUri: String?,
@@ -62,9 +62,9 @@ object StorageManager {
 
     /** Resolving a path for Open folder must never recreate a deleted directory. */
     @Suppress("DEPRECATION")
-    fun publicDownloadDir(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Maglev")
+    fun publicDownloadDir(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "One Downloader")
 
-    /** Public `Download/Maglev`, only when it exists or can be created, and a write probe passes. */
+    /** Public `Download/One Downloader`, only when it exists or can be created, and a write probe passes. */
     fun resolveDefaultDownloadDir(context: Context): Pair<File, Boolean> {
         val canTryPublic = Build.VERSION.SDK_INT > Build.VERSION_CODES.Q ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
@@ -80,7 +80,7 @@ object StorageManager {
         }
         val fallbackDir = File(
             context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir,
-            "Maglev",
+            "One Downloader",
         )
         fallbackDir.mkdirs()
         return fallbackDir to true
@@ -823,7 +823,7 @@ object StorageManager {
     private fun copiedUriKey(id: String) = "copied_uri:$id"
     private fun copiedPrefixKey(id: String) = "copied_prefix:$id"
 
-    /** The document Maglev created in the user's tree for a link download, so Delete file removes exactly it. */
+    /** The document One Downloader created in the user's tree for a link download, so Delete file removes exactly it. */
     fun copiedUri(context: Context, id: String): String? = synchronized(copiedSetLock) {
         // Do not expose the tentative URI while markCopied can still roll it back.
         prefs(context).getString(copiedUriKey(id), null)
@@ -844,7 +844,7 @@ object StorageManager {
     fun tempName(context: Context, uri: String): String? = prefs(context).getString(tempNameKey(uri), null)
 
     /**
-     * Remembers a temp document Maglev created in a picked folder, before any byte is written. Startup removes exactly
+     * Remembers a temp document One Downloader created in a picked folder, before any byte is written. Startup removes exactly
      * these URIs after an interrupted copy and never anything by name, so a user's own file can't be swept. Written
      * with commit() so the entry is on disk before the copy can be killed. [name] is set after a delete failed: only a
      * document that still has it is that file.
@@ -886,7 +886,7 @@ object StorageManager {
     private fun pendingDocKey(id: String) = "pending_final_doc:$id"
 
     /**
-     * A link copy Maglev made in the user's folder and hasn't marked copied yet: its [name], the [folder] document it
+     * A link copy One Downloader made in the user's folder and hasn't marked copied yet: its [name], the [folder] document it
      * was made in and the [doc] itself. A retry after process death checks only that document in that folder. A mark
      * saved by an older build holds only the name (both others null) and is never acted on.
      */
@@ -968,7 +968,7 @@ object StorageManager {
     /**
      * What a torrent's copy into the user's tree wrote: the torrent's own relative path of each file mapped to the
      * path in the tree it was actually saved under (`Videos/Movie (1).mkv` when the user's `Movie.mkv` was in the way).
-     * Null when no copy of this torrent started under this version. A path in here was free or Maglev's own when it
+     * Null when no copy of this torrent started under this version. A path in here was free or One Downloader's own when it
      * was recorded, which is how a redone copy tells its own earlier file from one the user put there. The paths belong
      * to the folder [copiedFilesTree] names, so anything that replaces or deletes through them must go through
      * [copiedFilesIn] or resolve them in that folder, never in whichever folder is picked now.
@@ -1006,7 +1006,7 @@ object StorageManager {
 
     /**
      * The folder and the tree paths Delete with files may remove for [id]: the record's own folder, and only while the
-     * app still holds access to it. Null when nothing is known to be Maglev's, so nothing is deleted.
+     * app still holds access to it. Null when nothing is known to be One Downloader's, so nothing is deleted.
      */
     fun copiesToDelete(context: Context, id: String): Pair<android.net.Uri, List<String>>? {
         val recorded = copiedFiles(context, id) ?: return null

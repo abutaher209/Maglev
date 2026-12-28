@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{Cached, Service};
 
-/// Creates the service may answer in a way Maglev doesn't know, with no copy to show for it, before the job ends.
+/// Creates the service may answer in a way One Downloader doesn't know, with no copy to show for it, before the job ends.
 pub(super) const ADD_TRIES: usize = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -159,12 +159,12 @@ pub struct Job {
     /// An add was sent and its answer is not saved yet.
     pub sent: bool,
     /// When (poller's clock, ms) a create with no answer may be looked up. Saved with `sent` and kept through a restart
-    /// and a new sign-in, because the service may still be making the copy however Maglev's own state changed.
+    /// and a new sign-in, because the service may still be making the copy however One Downloader's own state changed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub settle_at_ms: Option<i64>,
     /// The service's id for its copy.
     pub service_id: Option<String>,
-    /// Maglev made the copy, so Maglev takes it off. False when the lookup found it already on the account.
+    /// One Downloader made the copy, so One Downloader takes it off. False when the lookup found it already on the account.
     // Both names were written only for confirmed creation; never accept the old ambiguous flag.
     #[serde(rename = "creation_confirmed", alias = "confirmed_creation")]
     pub added_by_maglev: bool,
@@ -189,16 +189,16 @@ pub struct Job {
     pub error: Option<JobError>,
     pub retry_at_ms: Option<i64>,
     pub failures: u32,
-    /// Answers to a create that Maglev doesn't know, since the job last had a copy. Saved, so a restart can't start the
+    /// Answers to a create that One Downloader doesn't know, since the job last had a copy. Saved, so a restart can't start the
     /// count again (`RefusedCreate.tla`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(super) odd_adds: Vec<JobError>,
     /// Answers in a row since the service said that it has the torrent, while its list doesn't show it. Above 0, a full
-    /// account or an answer Maglev doesn't know means wait, and Remove says that a copy may stay. Saved, and cleared
+    /// account or an answer One Downloader doesn't know means wait, and Remove says that a copy may stay. Saved, and cleared
     /// only by a copy (`RefusedCreate.tla`).
     #[serde(skip_serializing_if = "is_zero")]
     pub(super) there_answers: u32,
-    /// Answers to this copy's removal that came from something between Maglev and the service.
+    /// Answers to this copy's removal that came from something between One Downloader and the service.
     #[serde(skip_serializing_if = "is_zero")]
     pub remove_pages: u32,
     pub added_at: i64,
@@ -208,7 +208,7 @@ pub struct Job {
     /// The account's own list said that the copy is gone. A file or link that is gone says nothing about the copy.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub(super) transfer_gone: bool,
-    /// A copy Maglev could not take off the service.
+    /// A copy One Downloader could not take off the service.
     pub still_on_service: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(super) retained_copies: Vec<RetainedCopy>,
@@ -291,16 +291,16 @@ pub enum Event {
     BadToken(JobError),
     Loaded,
     Looked(Cached),
-    /// `ours`: the add's own answer says Maglev made this copy. False when the service said the torrent was already on
+    /// `ours`: the add's own answer says One Downloader made this copy. False when the service said the torrent was already on
     /// the account (TorBox `DUPLICATE_ITEM`, an AllDebrid id the list already held): such a copy is never taken off.
     Added { service_id: String, ready: bool, ours: bool },
     /// The service refused the call for a reason the user can fix by waiting or freeing a slot: the job stops on a card
     /// with "Try again". Used for the add (the model's AddRefused) and for the same refusal at a lookup or a link.
     Refused(JobError),
-    /// The service refused or gave up for good: the job stops with the reason and "Download with Maglev".
+    /// The service refused or gave up for good: the job stops with the reason and "Download with One Downloader".
     Fail(JobError),
     AddNotCached,
-    /// `None`: not on the account. A copy found after Maglev sent an add (`sent`) is Maglev's; one found with no add
+    /// `None`: not on the account. A copy found after One Downloader sent an add (`sent`) is One Downloader's; one found with no add
     /// sent was the user's and stays.
     CopyFound(Option<Found>),
     /// The key now signed in belongs to another account than the one the job was sent with.
@@ -339,7 +339,7 @@ impl Job {
     }
 
     /// Where a job goes once the service has its copy and the job holds the id. Ready if the service has the files.
-    /// Uncached copies need approval before Maglev waits on them. An unowned copy stays on the service;
+    /// Uncached copies need approval before One Downloader waits on them. An unowned copy stays on the service;
     /// a confirmed look-only copy is removed before asking.
     fn after_add(&self, pol: &Policy) -> Phase {
         if self.cached == Seen::Yes {
@@ -492,7 +492,7 @@ impl Job {
             // Add: the service made its copy and the answer came back with the id.
             Event::Added { service_id, ready, ours } if p == Adding && self.service_id.is_none() => {
                 self.got_copy(service_id);
-                // Only the add's own answer decides. A copy the service already had is never marked as Maglev's.
+                // Only the add's own answer decides. A copy the service already had is never marked as One Downloader's.
                 self.odd_adds.clear();
                 self.added_by_maglev = ours;
                 if ready {
@@ -583,7 +583,7 @@ impl Job {
                 self.start_again();
                 true
             }
-            // The service answered in a way Maglev doesn't know, so it can have the torrent after all: look it up by hash
+            // The service answered in a way One Downloader doesn't know, so it can have the torrent after all: look it up by hash
             // before another create. Premiumize has no such lookup.
             Event::TryAgain if p == Failed && self.service != Service::Premiumize && !self.retained_selection
                 && self.error.as_ref().is_some_and(|e| e.code == "DEBRID_UNKNOWN") =>

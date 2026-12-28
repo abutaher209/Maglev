@@ -138,7 +138,7 @@ export interface TorrentTelemetry {
   stalledSecs?: number | null;
   /** Type folder segment chosen for this torrent, or null when unsorted. */
   sortedInto?: string | null;
-  /** True when Maglev fell back to the root download folder because the type folder wasn't writable. */
+  /** True when One Downloader fell back to the root download folder because the type folder wasn't writable. */
   sortFallback?: boolean;
   /** True on a finished torrent whose move into the chosen folder failed. The files wait in app storage and the move is tried again. */
   copyFailed?: boolean;
@@ -315,7 +315,7 @@ export type EngineErrorCode =
   | 'STREAM_LIVE'
   | 'STREAM_UNSUPPORTED'
   | 'MUX_FAILED'
-  /** Google Drive, MediaFire and OneDrive share links: private, Drive's quota, a Docs file, a folder, deleted, a page Maglev can't read. */
+  /** Google Drive, MediaFire and OneDrive share links: private, Drive's quota, a Docs file, a folder, deleted, a page One Downloader can't read. */
   | 'SHARE_PRIVATE'
   | 'SHARE_QUOTA'
   | 'SHARE_NOT_A_FILE'
@@ -348,7 +348,7 @@ export type EngineErrorCode =
   | 'ZIP_UNREADABLE'
   | 'ZIP_ENTRY_NOT_FOUND'
   | 'ZIP_ENTRY_TOO_BIG'
-  /** The page has video, but none Maglev can save (TS decides this one). */
+  /** The page has video, but none One Downloader can save (TS decides this one). */
   | 'SITE_NO_FORMAT'
   /** The read failed while the yt-dlp that came with the app still runs: Update now. */
   | 'VIDEO_SITES_OUTDATED'
@@ -613,7 +613,7 @@ export interface Snapshot {
   takingOver?: boolean;
   /** With `files_foreign`: why the last Continue stopped, for the "Can't use these files" sheet. Null or absent otherwise. */
   takeOverFailed?: TakeOverFailed | null;
-  /** Names Maglev's copies were saved under because a file came back at their own name during Continue. Empty or absent otherwise. */
+  /** Names One Downloader's copies were saved under because a file came back at their own name during Continue. Empty or absent otherwise. */
   keptAside?: string[];
   /** `pendingNeed = sum(max(0, includedBytes - progressBytes))` over unfinished torrents. */
   includedBytes: number;
@@ -649,7 +649,7 @@ export interface Snapshot {
   boostMobileBytes?: number;
   /** Type folder segment chosen for this torrent, or null when unsorted. */
   sortedInto?: string | null;
-  /** True when Maglev fell back to the root download folder because the type folder wasn't writable. */
+  /** True when One Downloader fell back to the root download folder because the type folder wasn't writable. */
   sortFallback?: boolean;
   /** True on a finished torrent whose move into the chosen folder failed. The files wait in app storage and the move is tried again. */
   copyFailed?: boolean;
@@ -719,7 +719,7 @@ export interface TorrentExport {
   /** The saved file. It exists and can be shared. */
   path: string;
   name: string;
-  /** Where to tell the user it went, for example "Download/Maglev". */
+  /** Where to tell the user it went, for example "Download/One Downloader". */
   folder: string;
   bytes: number;
 }
@@ -740,7 +740,7 @@ export interface SortPreviewResult {
   known: boolean;
 }
 
-/** Whether a file is as expected, gone, or changed outside Maglev. */
+/** Whether a file is as expected, gone, or changed outside One Downloader. */
 export type FileHealthState = 'ok' | 'missing' | 'changed';
 
 export interface FileHealthEntry {
@@ -853,7 +853,7 @@ export interface BoostStatus {
 }
 
 /** Pushed whenever the default network changes while a listener is attached. Same meaning as {@link NetworkState}. */
-/** Files a removal left in the picked folder, because Maglev couldn't confirm it saved them or couldn't delete them. */
+/** Files a removal left in the picked folder, because One Downloader couldn't confirm it saved them or couldn't delete them. */
 export interface FilesLeftEvent {
   count: number;
   /** The folder's display name. */
@@ -957,9 +957,9 @@ export interface DownloadError {
 
 /** A file already in the folder when a link or video was added. */
 export interface ExistingFile {
-  /** `finished`: a file with the wanted name. `part`: Maglev's own unfinished files of this link or video. */
+  /** `finished`: a file with the wanted name. `part`: One Downloader's own unfinished files of this link or video. */
   kind: 'finished' | 'part';
-  /** Maglev wrote it in this install and can open it. Another app's file can be seen but not read. */
+  /** One Downloader wrote it in this install and can open it. Another app's file can be seen but not read. */
   own: boolean;
   /** Its bytes were compared with the link, or its length and picture height with the site's. */
   checked: boolean;
@@ -1028,7 +1028,7 @@ export interface DownloadSnapshot {
   unprovenWhole?: boolean;
   /**
    * A `needs_link` download with a pause kept for it (`resume_paused`): you had paused it before the restart that lost
-   * its link, or Pause all or Stop Maglev paused it while it waited. The link it takes leaves it paused, so while the app
+   * its link, or Pause all or Stop One Downloader paused it while it waited. The link it takes leaves it paused, so while the app
    * reads its page again for a link the row says Paused (until a read fails), not why it waits. Resume and Resume all
    * clear it. Absent means false.
    */
@@ -1073,7 +1073,7 @@ export interface DownloadSnapshot {
   /** While `muxNeeded` and a sound conversion runs: how far it is, 0 to 1000 thousandths. `null` is unknown (show "Making MP3…" with no number); 1000 means the file is in place and the engine is taking it (show "Finishing"). */
   muxProgress?: number | null;
   /**
-   * True on a `finished` download whose file the latest check found absent: deleted or moved outside Maglev. Kotlin
+   * True on a `finished` download whose file the latest check found absent: deleted or moved outside One Downloader. Kotlin
    * sets it; a check that can't look (storage unmounted, permission revoked) leaves it as it was. Absent means false.
    * `retryDownload` on such a download is Download again: from 0, same name.
    */
@@ -1109,7 +1109,7 @@ export interface DownloadSnapshot {
   boostMobileBytes?: number;
   /** Type folder segment chosen for this download, or null when unsorted. */
   sortedInto?: string | null;
-  /** True when Maglev fell back to the root download folder because the type folder wasn't writable. */
+  /** True when One Downloader fell back to the root download folder because the type folder wasn't writable. */
   sortFallback?: boolean;
   /** Where the add came from, as the app tagged it. Absent on items added before the tag existed. */
   stats?: StatsTag | null;
@@ -1126,7 +1126,7 @@ export type DebridService = 'torbox' | 'alldebrid' | 'realdebrid' | 'offcloud' |
 
 /**
  * `sign_in`: the service refused the saved key, so the account needs "Sign in again". `checking`: an older version saved
- * the key without its account, and Maglev is asking the service about it. Nothing can be sent there until it answers.
+ * the key without its account, and One Downloader is asking the service about it. Nothing can be sent there until it answers.
  */
 export type DebridAccountStatus = 'ok' | 'checking' | 'sign_in';
 
@@ -1229,16 +1229,16 @@ export interface DebridJob {
   error: DebridJobError | null;
   /** Epoch ms of the next automatic try, or null. */
   retryAtMs: number | null;
-  /** The torrent was sent but the service did not answer, or holds it in its queue: epoch ms at which Maglev looks for it. Null or absent otherwise. */
+  /** The torrent was sent but the service did not answer, or holds it in its queue: epoch ms at which One Downloader looks for it. Null or absent otherwise. */
   addCheckAtMs?: number | null;
   /** Stopped or removed while the request was still out. Nothing more can be done until the service answers. */
   waitingForAnswer?: boolean;
   /** The torrent is, or may be, on the service now. Absent from an older engine. */
   onService?: boolean;
-  /** A copy Maglev could not remove from the service. */
+  /** A copy One Downloader could not remove from the service. */
   privateDiscovery?: boolean;
   stillOnService: boolean;
-  /** Maglev put the copy on the service, so Remove takes it off again. False for a torrent that was already there. Absent from an older engine. */
+  /** One Downloader put the copy on the service, so Remove takes it off again. False for a torrent that was already there. Absent from an older engine. */
   addedByMaglev?: boolean;
   /** The saved copy accepts more file keys. Absent on older engines. */
   canAddFiles?: boolean;
@@ -1416,7 +1416,7 @@ export interface DownloadOptions {
   /** The download saves sound only, so a later video of the same page isn't taken for a duplicate. */
   sound?: boolean;
   /**
-   * Which video this add is, so Maglev's own earlier files of it can be recognised: `origin` is the site and video id,
+   * Which video this add is, so One Downloader's own earlier files of it can be recognised: `origin` is the site and video id,
    * `key` the quality. `skipExisting` is for a playlist: a finished file is skipped without asking.
    */
   video?: { origin: string; key: string; durationSec?: number; height?: number; skipExisting?: boolean };
@@ -1529,7 +1529,7 @@ export interface StorageStatus {
   typeFolders?: TypeFolderHealth[];
 }
 
-/** `path` is the plain folder path when Maglev can write there directly, null when the folder is staged. */
+/** `path` is the plain folder path when One Downloader can write there directly, null when the folder is staged. */
 export type PickFolderResult = ({ ok?: true; path?: string | null; permissionPersisted?: boolean; stagingPath?: string | null } & DownloadFolder) | { cancelled: true; permissionPersisted?: false };
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
@@ -1537,7 +1537,7 @@ export interface NativePermissionStatus {
   notifications: NotificationPermission;
   batteryUnrestricted: boolean;
   legacyStorage: 'granted' | 'denied' | 'n/a';
-  /** Times Android killed Maglev while transfers were running (headless restarts after an unclean stop). */
+  /** Times Android killed One Downloader while transfers were running (headless restarts after an unclean stop). */
   backgroundKills?: number;
   /** Manufacturer known for aggressive background killing (link to dontkillmyapp.com), else null. */
   /** Android 16+ Live Updates. 'n/a' below API 36. */
@@ -1557,7 +1557,7 @@ export interface TorrentLimits {
   upBps: number;
 }
 
-/** 11.3. `default` is Download/Maglev; `tree` comes from the folder picker. */
+/** 11.3. `default` is Download/One Downloader; `tree` comes from the folder picker. */
 export type MoveTarget = { kind: 'default' } | { kind: 'tree'; uri: string };
 
 /** 11.5. `days`: 0 = Monday ... 6 = Sunday. `start` and `end` are "HH:MM". */
@@ -1710,7 +1710,7 @@ export interface MaglevEngineApi {
    */
   resolveFiles(id: string, action: ResolveFilesAction, indices: number[], dir: string, selection?: FileRemovalSelection): Promise<EngineResult>;
   /**
-   * Continue for a torrent held for another app's files: takes them over through a folder Maglev may read and write.
+   * Continue for a torrent held for another app's files: takes them over through a folder One Downloader may read and write.
    * `treeUri` is the folder the picker just gave, or null to use one allowed before. `needsFolder` asks for the picker at
    * `pickAt`; with `wrongFolder` the picked folder doesn't hold `folder`. Otherwise the copy runs in the background and
    * the torrent shows as checking (`takingOver`).
@@ -1833,7 +1833,7 @@ export interface MaglevEngineApi {
   /** Subtitle members (.srt/.ass/.ssa/.vtt, base name) of a zip, in memory. Error: ARCHIVE_UNSAFE. */
   unzipSubtitles(base64: string): Promise<SubtitleZipEntry[]>;
   // In-app updates
-  /** Who installed Maglev. `managedBy` is non-null when F-Droid, Obtainium, Google Play, Accrescent or another app store owns updates. */
+  /** Who installed One Downloader. `managedBy` is non-null when F-Droid, Obtainium, Google Play, Accrescent or another app store owns updates. */
   getInstallSource(): Promise<InstallSource>;
   /** Downloads and verifies the APK. Errors: NETWORK, HTTP_STATUS, STORAGE_FULL, BLOCKED (VPN only and no VPN), UPDATE_INVALID, MANAGED, CANCELLED. */
   downloadUpdate(url: string, sha256: string, size: number, requireVpn: boolean): Promise<EngineResult<{ path: string }>>;
@@ -1843,7 +1843,7 @@ export interface MaglevEngineApi {
   /** Errors: UPDATE_INVALID, MANAGED, INSTALL_FAILED, STORAGE_FULL. */
   /** `sha256` is the release hash from `pending`; native verifies against it, not the file name. */
   installUpdate(path: string, silent: boolean, sha256: string): Promise<EngineResult<{ status: 'started' | 'needs_permission' | 'needs_user'; sessionId?: number }>>;
-  /** Opens "Install unknown apps" for Maglev. */
+  /** Opens "Install unknown apps" for One Downloader. */
   openInstallPermissionSettings(): Promise<EngineResult>;
   /** Deletes downloaded updates except the pending one. */
   cleanupUpdates(keepPath: string | null, keepSha?: string | null): Promise<EngineResult>;
@@ -1983,14 +1983,14 @@ export interface MaglevEngineApi {
   /** Takes a finished queue's notification down and keeps the queue: Done on a list with entries that wait, for their site or for space. */
   videoWorkSeen(id: string): Promise<EngineResult<{}>>;
   /**
-   * Resume on a queue or job Stop Maglev left `paused`: carries on that one only, and the others stay held. With no id,
+   * Resume on a queue or job Stop One Downloader left `paused`: carries on that one only, and the others stay held. With no id,
    * every held item carries on, as Resume all does.
    */
   videoWorkResume(id?: string): Promise<EngineResult<{}>>;
   /**
-   * Whether Transfers is what the person sees (Maglev in front, Transfers focused, the All filter, no name filter, the
+   * Whether Transfers is what the person sees (One Downloader in front, Transfers focused, the All filter, no name filter, the
    * list at its top). While it is, Kotlin skips the adding progress, "Added …" and "N saved" notices (never a Needs you
-   * one), and opening Transfers clears the reminders that only said "open Maglev".
+   * one), and opening Transfers clears the reminders that only said "open One Downloader".
    */
   setTransfersOnScreen(onScreen: boolean): Promise<void>;
   /**
@@ -2021,7 +2021,7 @@ export interface MaglevEngineApi {
   signInRecordTab(site: string, tabToken?: string | null): Promise<EngineResult<{ recorded: boolean }>>;
   /** The Quick card's one-shot sign-in ticket: the site it was issued for, once, or null. */
   signInTakeTicket(ticket: string): Promise<EngineResult<{ site: string | null }>>;
-  /** Takes the site off the list (and its queue grants). With `signOut`, also signs out of it in Maglev's browser. */
+  /** Takes the site off the list (and its queue grants). With `signOut`, also signs out of it in One Downloader's browser. */
   signInRemoveSite(site: string, signOut: boolean): Promise<EngineResult<{ signedOut: number }>>;
   /** Imports a Netscape cookies.txt (a content URI), replacing any earlier file. Errors are `COOKIES_FILE_*`. */
   signInImportCookies(contentUri: string): Promise<EngineResult<{ sites: string[]; cookies: number; skipped: number }>>;
@@ -2049,16 +2049,16 @@ export interface MaglevEngineApi {
   removeDownload(id: string, deleteFiles: boolean, transferInstance: string): Promise<EngineResult>;
   /** Allows the download's host and pins its addresses. Does not retry: call `retryDownload` next. NOT_FOUND, INVALID_STATE (not LAN_ADDRESS), NETWORK (host does not resolve). */
   allowLanHost(id: string): Promise<EngineResult>;
-  /** Opens a finished download in another app. NO_APP when none can open it; PERMISSION when Maglev can't read the folder it is in. An APK goes to the system installer, which asks about "Install unknown apps" itself. */
+  /** Opens a finished download in another app. NO_APP when none can open it; PERMISSION when One Downloader can't read the folder it is in. An APK goes to the system installer, which asks about "Install unknown apps" itself. */
   openDownload(id: string): Promise<EngineResult>;
   /** Opens the share sheet for a finished download. NOT_FOUND, INVALID_STATE (not finished). */
   shareDownload(id: string): Promise<EngineResult>;
   shareDownloads(files: readonly ShareDownloadFile[]): Promise<EngineResult>;
   /**
    * A finished download or torrent whose copy into the picked folder is too big for the card's format
-   * (`copyFailedReason: 'too_big'`): moves it from app storage into Download/Maglev on the phone. `folder` is where it went,
-   * `name` the file's name there. NOT_FOUND, INVALID_STATE (not finished), UNSUPPORTED (Download/Maglev can't be written),
-   * INTERNAL (the move failed; the file stays in Maglev).
+   * (`copyFailedReason: 'too_big'`): moves it from app storage into Download/One Downloader on the phone. `folder` is where it went,
+   * `name` the file's name there. NOT_FOUND, INVALID_STATE (not finished), UNSUPPORTED (Download/One Downloader can't be written),
+   * INTERNAL (the move failed; the file stays in One Downloader).
    */
   moveToPhoneStorage(id: string): Promise<EngineResult<{ folder: string; name?: string }>>;
   /** Whether the phone is online and on mobile data. Cheap: reads the active network. */
@@ -2437,7 +2437,7 @@ export interface SignInStatus {
   listed: boolean;
   /** You answered No to the next-time question. */
   declined: boolean;
-  /** Maglev knows you're signed in. */
+  /** One Downloader knows you're signed in. */
   known: boolean;
   status: SignInStatusWord;
   browser: { available: boolean; found: boolean; signedIn: boolean | null; here: boolean };

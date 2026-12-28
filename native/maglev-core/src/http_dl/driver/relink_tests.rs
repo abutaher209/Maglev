@@ -370,7 +370,7 @@ async fn start_over_rechecks_destination_when_the_size_becomes_known() {
     }
 }
 
-/// A download you paused (by hand, or with Stop Maglev) that a restart sent to wait for its link: the fresh link (the
+/// A download you paused (by hand, or with Stop One Downloader) that a restart sent to wait for its link: the fresh link (the
 /// app reads a video-site page again as soon as it opens) is taken with the bytes, and the download stays paused.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_download_paused_before_the_restart_takes_its_new_link_and_stays_paused() {
@@ -411,8 +411,8 @@ async fn a_download_paused_before_the_restart_takes_its_new_link_and_stays_pause
 }
 
 /// The whole way through a restart: a download you paused, whose link lived in memory only, waits for its link with
-/// the mark after Android closes Maglev. The page read's link leaves it paused; a plain Download of the link starts it.
-/// A pause while it waits (Stop Maglev's pause owed from a stop that couldn't pause) sets the same mark.
+/// the mark after Android closes One Downloader. The page read's link leaves it paused; a plain Download of the link starts it.
+/// A pause while it waits (Stop One Downloader's pause owed from a stop that couldn't pause) sets the same mark.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_download_paused_across_a_restart_stays_paused_for_the_page_read_and_runs_for_a_plain_add() {
     let (dir, port) = (tmp("paused-restart"), serve().await);
@@ -434,7 +434,7 @@ async fn a_download_paused_across_a_restart_stays_paused_for_the_page_read_and_r
     assert_eq!(rec(&d).state, State::Paused(PauseReason::User));
     assert_eq!(d.snapshots()[0]["keeps_pause"], false);
 
-    // Running when Android closed Maglev (a stop whose pause was refused): it waits with no mark, until the pause
+    // Running when Android closed One Downloader (a stop whose pause was refused): it waits with no mark, until the pause
     // owed from the stop marks it. Then the page read leaves it paused too.
     d.update("dl_a", |r, _| {
         r.state = State::Downloading;
@@ -1191,7 +1191,7 @@ fn held_as(id: &str, dir: &Path, port: u16) -> Arc<Downloads> {
 }
 
 // Two Continues for one file at once: the second is refused while the first runs, so neither deletes what the other
-// still needs, and the file's bytes end in Maglev's part.
+// still needs, and the file's bytes end in One Downloader's part.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn two_continues_of_one_file_never_lose_it() {
     struct Overlap {
@@ -1223,12 +1223,12 @@ async fn two_continues_of_one_file_never_lose_it() {
     .unwrap();
     assert!(second.is_some_and(|r| r.is_err()), "the second Continue waits for the first");
     first.unwrap();
-    assert_eq!(std::fs::read(part_path(&dir, "same.bin")).unwrap(), vec![7u8; 1000], "the bytes are in Maglev's part");
+    assert_eq!(std::fs::read(part_path(&dir, "same.bin")).unwrap(), vec![7u8; 1000], "the bytes are in One Downloader's part");
     assert!(!dir.join("same.bin").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// Added with Add to queue, then started with Continue while its turn is still to come. Android closing Maglev right then
+// Added with Add to queue, then started with Continue while its turn is still to come. Android closing One Downloader right then
 // must not bring it back as one that was never started: Resume all would leave it out.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_queued_download_you_continue_is_saved_as_started() {
@@ -1257,7 +1257,7 @@ async fn a_queued_download_whose_continue_fails_still_waits() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// A part at the download's name that isn't provably Maglev's leftover copy is never deleted to make room.
+// A part at the download's name that isn't provably One Downloader's leftover copy is never deleted to make room.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_part_that_is_not_maglevs_leftover_is_left_alone() {
     let (dir, port) = (tmp("take-part"), serve().await);
@@ -1271,7 +1271,7 @@ async fn a_part_that_is_not_maglevs_leftover_is_left_alone() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// Android closing Maglev after a Continue saved its record and before its copy took the part's name leaves the record
+// Android closing One Downloader after a Continue saved its record and before its copy took the part's name leaves the record
 // and the copy under this download's temp name. The next Continue carries on from there, and Start over clears both.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_continue_cut_short_before_its_rename_can_be_tried_again() {
@@ -1304,7 +1304,7 @@ async fn a_continue_cut_short_before_its_rename_can_be_tried_again() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// A Continue cut short after its copy and before the delete leaves Maglev's part and record beside the other app's
+// A Continue cut short after its copy and before the delete leaves One Downloader's part and record beside the other app's
 // file. Start over removes them (the original still holds those bytes) and saves under a new name.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn start_over_clears_a_leftover_copy_beside_the_original() {
@@ -1554,7 +1554,7 @@ async fn a_kept_link_is_not_sent_while_the_card_is_out() {
     put(&d, &dir, port, State::NeedsLink);
     d.update("dl_a", |r, _| {
         r.url = format!("http://127.0.0.1:{port}/kept-card-out.bin");
-        r.folder = "/storage/0A1B-2C3D/Download/Maglev".into();
+        r.folder = "/storage/0A1B-2C3D/Download/One Downloader".into();
         r.keep_link = true;
         r.error = Some(not_kept_info());
     });
@@ -2944,7 +2944,7 @@ async fn a_resume_with_the_card_out_says_so_and_keeps_the_download() {
     put(&d, &dir, 1234, State::Paused(PauseReason::User));
     checkpoint(&d, &dir);
     renumber(&d, &dir);
-    d.update("dl_a", |r, _| r.folder = "/storage/0A1B-2C3D/Download/Maglev".into());
+    d.update("dl_a", |r, _| r.folder = "/storage/0A1B-2C3D/Download/One Downloader".into());
     for kept in [false, true] {
         d.update("dl_a", |r, _| r.keep_started = kept);
         let e = d.resume("dl_a").unwrap_err();
@@ -3002,7 +3002,7 @@ async fn a_paused_download_without_its_saved_record_starts_again_beside_the_old_
     let _ = std::fs::remove_dir_all(dir);
 }
 
-// Android closed Maglev after the part's name was reserved: the record and an empty part are there.
+// Android closed One Downloader after the part's name was reserved: the record and an empty part are there.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_continue_cut_short_on_a_reserved_name_can_be_tried_again() {
     let (dir, port) = (tmp("take-reserved"), serve().await);
@@ -3017,7 +3017,7 @@ async fn a_continue_cut_short_on_a_reserved_name_can_be_tried_again() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// The part was deleted while its record still names a position. Android closes Maglev right after the new part got its
+// The part was deleted while its record still names a position. Android closes One Downloader right after the new part got its
 // full size: the zeros in it must never be read as the bytes the record stood for.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_stop_after_a_new_part_is_sized_never_resumes_over_zeros() {
@@ -3502,7 +3502,7 @@ async fn a_kept_copy_without_its_part_or_record_starts_from_zero_under_a_free_na
     }
 }
 
-// "Keep both", with Android closing Maglev at any point after the last byte. The list on disk still says downloading.
+// "Keep both", with Android closing One Downloader at any point after the last byte. The list on disk still says downloading.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_kept_copy_killed_at_any_step_of_its_finish_goes_home_by_itself() {
     for step in ["record at 0", "record whole", "captured", "published", "record removed"] {
@@ -3578,7 +3578,7 @@ async fn a_try_again_with_the_card_out_changes_nothing_and_the_next_one_works() 
             kept_part(&d, &dir, format!("http://127.0.0.1:{port}{path}"), Some("https://old.example/a.bin".into()), 1000, State::Error(DlError::StorageUnavailable));
             if !kept { plain_part(&d, &dir); }
             let home = rec(&d);
-            d.update("dl_a", |r, _| r.folder = "/storage/0A1B-2C3D/Download/Maglev".into());
+            d.update("dl_a", |r, _| r.folder = "/storage/0A1B-2C3D/Download/One Downloader".into());
             let _ = d.retry("dl_a");
             let r = ended(&d).await;
             assert_eq!(r.state, State::Error(DlError::StorageUnavailable), "{what}");

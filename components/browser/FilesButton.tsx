@@ -32,7 +32,7 @@ export interface FilesButtonProps {
   /** A drop or the screen reader's move action: the new spot to remember. */
   onMove: (spot: FilesButtonSpot) => void;
   onOpen: () => void;
-  /** The one-line "Maglev found 3 files" note, for when the button is off: drawn where it would be. Null when none is due. */
+  /** The one-line "One Downloader found 3 files" note, for when the button is off: drawn where it would be. Null when none is due. */
   hint: string | null;
 }
 

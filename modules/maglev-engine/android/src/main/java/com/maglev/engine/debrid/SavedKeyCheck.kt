@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import java.util.function.BooleanSupplier
 
 /**
- * Asks a service once whose key Maglev holds, for a key saved by a version that did not record it.
+ * Asks a service once whose key One Downloader holds, for a key saved by a version that did not record it.
  *
  * The answer's account ID is saved with the key and handed to Rust together, through the same commit as a sign-in. The
  * ID saved by the old version is never used: it may belong to an earlier sign-in. While the service can't be asked (no
@@ -66,7 +66,7 @@ internal object SavedKeyCheck {
 
     /**
      * Starts the checks that are due, off this thread. [now] skips the wait after a check that got no answer. A service
-     * that did answer is asked again early only when the user [opened] Maglev: they may just have done what it asked for,
+     * that did answer is asked again early only when the user [opened] One Downloader: they may just have done what it asked for,
      * and every try on their behalf may send them another email. That holds after a restart too, see [hold].
      */
     fun runDue(c: Context, now: Boolean = false, opened: Boolean = false) {

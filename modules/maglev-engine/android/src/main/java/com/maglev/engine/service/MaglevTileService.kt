@@ -51,9 +51,9 @@ class MaglevTileService : TileService() {
     }
 
     private fun openApp() {
-        // maglev://from/tile opens Transfers and counts as a non-plain launch (no new-feature dialog). It reaches the app
+        // onedownloader://from/tile opens Transfers and counts as a non-plain launch (no new-feature dialog). It reaches the app
         // through the one-shot store, so it is never the start intent of the task.
-        val launch = ShareHandoff.routeIntent(this, "maglev://from/tile")
+        val launch = ShareHandoff.routeIntent(this, "onedownloader://from/tile")
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE))
         } else {
@@ -65,7 +65,7 @@ class MaglevTileService : TileService() {
     private fun refresh() {
         val tile = qsTile ?: return
         val m = TileModel.from(EngineHost.tileSummary())
-        tile.label = "Maglev"
+        tile.label = "One Downloader"
         tile.state = if (m.state == TileUiState.ACTIVE) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         if (Build.VERSION.SDK_INT >= 29) tile.subtitle = m.subtitle
         tile.updateTile()

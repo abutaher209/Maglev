@@ -1,5 +1,5 @@
 import { privateMagnet } from '../search/magnet.ts';
-// Watch for a title: pure logic. A watch is a saved search that Maglev re-runs in the background. The first check only
+// Watch for a title: pure logic. A watch is a saved search that One Downloader re-runs in the background. The first check only
 // records what exists; after that, a check that finds unseen results posts one notification for the best of them.
 // No React, no storage, no native calls, so scripts/test-watch.js can run it in Node.
 
@@ -282,20 +282,20 @@ export function watchNotificationText(w: Watch, r: MergedResult, risk: RiskHandl
 }
 
 export function openUrl(w: Pick<Watch, 'query' | 'category'>): string {
-  return `maglev://search?q=${encodeURIComponent(w.query)}&c=${w.category}`;
+  return `onedownloader://search?q=${encodeURIComponent(w.query)}&c=${w.category}`;
 }
 
 /**
  * The Add screen, which runs the usual space and safety checks. Nothing is added from the notification itself.
  * [riskyIds] are the sources of a copy only risky sources list. They ride in the route itself, so the Add screen's
- * warning survives Android closing Maglev between the tap and the screen (the route waits on disk until then).
+ * warning survives Android closing One Downloader between the tap and the screen (the route waits on disk until then).
  */
 export function downloadUrl(r: Pick<MergedResult, 'magnet' | 'trackerPolicy'>, riskyIds?: readonly string[] | null): string | undefined {
   if (r.trackerPolicy === 'private' || r.trackerPolicy === 'unknown' ||
       privateMagnet(r.magnet)) return undefined;
   if (!/^magnet:\?/i.test(r.magnet ?? '')) return undefined;
   const risky = riskyIds && riskyIds.length > 0 ? `&risky=${encodeURIComponent(riskyIds.join(','))}` : '';
-  return `maglev://add-torrent?source=${encodeURIComponent(r.magnet)}${risky}`;
+  return `onedownloader://add-torrent?source=${encodeURIComponent(r.magnet)}${risky}`;
 }
 
 /** What a watch needs to judge a copy the way Search does. Built from the search prefs for each background run. */
@@ -324,7 +324,7 @@ export function notificationFor(w: Watch, r: MergedResult, safety: WatchSafety):
 /**
  * The Add screen's banner for a route that carries `risky=<ids>`: the names of the sources and the reason Search gives
  * for them. Ids that are unknown, or no longer flagged, are dropped; null when none is left, so a made-up link
- * cannot put a banner on screen for a source Maglev does not flag.
+ * cannot put a banner on screen for a source One Downloader does not flag.
  */
 export function riskyNotice(
   param: unknown,

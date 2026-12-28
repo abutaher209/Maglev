@@ -17,7 +17,7 @@ import expo.modules.kotlin.views.ExpoView
 import java.util.WeakHashMap
 
 /**
- * Goes around Maglev's own name and password boxes and decides what the phone's password app sees of them.
+ * Goes around One Downloader's own name and password boxes and decides what the phone's password app sees of them.
  *
  * With [site], it is what a web page is to Android: a node that carries the site's address, with the boxes inside, so the
  * app can offer that site's sign-in. The address belongs on "a container for a HTML document", so the text boxes stay

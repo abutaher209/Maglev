@@ -582,7 +582,7 @@ async function runProvider(a: RunArgs): Promise<RunOutcome> {
       }
       const out =
         e.kind === 'timeout' ? finish('timeout', [], e.message) : e.kind === 'blocked' ? finish('blocked', [], e.message, e) : finish('error', [], e.message);
-      // A source known to refuse Maglev is not paused as well: the pause would hide the reason. Asked after finish,
+      // A source known to refuse One Downloader is not paused as well: the pause would hide the reason. Asked after finish,
       // which is what learns of this refusal.
       if (e.kind !== 'blocked' || !refusesAfterCheck(p.id, address)) recordFailure(p.id);
       return out;

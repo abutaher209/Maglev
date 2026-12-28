@@ -39,7 +39,7 @@ import java.util.concurrent.TimeoutException
  * staging-<epoch>/         a job's texts and engine; deleted at every start and when the job is given up
  * kept/<id>.txt            texts set aside when the APK's took over at start ([keepTextsLocked]), and a manifest.json naming their lists
  * ```
- * A generation is whole before the rename of `current` and after it, so Android can close Maglev at any step.
+ * A generation is whole before the rename of `current` and after it, so Android can close One Downloader at any step.
  *
  * Every job reads the epoch when it starts. A switch, a page that stopped waiting, or a compile that failed or ran out
  * of time adds one, so every running job is stale: a compile in Rust can't be stopped, but its result can only go
@@ -60,7 +60,7 @@ object FilterStore {
     private const val BACKGROUND_BUDGET_MS = 120_000L
     /**
      * The most compiles that run in Rust at once, given-up ones included. Each holds every list's rules (58 to 200 MB),
-     * and a run of switches gave up one compile after another, each still running, until a 2 GB phone closed Maglev.
+     * and a run of switches gave up one compile after another, each still running, until a 2 GB phone closed One Downloader.
      */
     private const val MAX_RUST_COMPILES = 2
     private const val DEBOUNCE_MS = 500L
@@ -137,7 +137,7 @@ object FilterStore {
     private var custom: Map<String, String> = emptyMap()
     /** The switched-on lists of uBlock Origin's catalog: id to (address, format). Sent by JS and saved with the switches. */
     private var catalog: Map<String, Pair<String, String>> = emptyMap()
-    /** Catalog lists Maglev switched on itself (not a tap): their first download that fails is retried, not undone. */
+    /** Catalog lists One Downloader switched on itself (not a tap): their first download that fails is retried, not undone. */
     private var quiet: Set<String> = emptySet()
     /** The current epoch's job: idle, fetch, compile or test. */
     private var job = "idle"
@@ -326,7 +326,7 @@ object FilterStore {
                     active = gen
                     engineSerial++
                     writeTries(c, 0)
-                    // Android closed Maglev between the swap that brought these lists back and this.
+                    // Android closed One Downloader between the swap that brought these lists back and this.
                     dropKeptLocked(gen.have)
                     afterLiveLocked()
                     lock.notifyAll()
@@ -389,7 +389,7 @@ object FilterStore {
     /**
      * Called for every main-frame request before anything else. Waits for an engine built from the lists switched on
      * now, at most one budget. Then, with an engine in use, the change being applied is given up (the switches go
-     * back) and the page opens on it; with none, Maglev drops to the APK's texts and keeps waiting for them as long as
+     * back) and the page opens on it; with none, One Downloader drops to the APK's texts and keeps waiting for them as long as
      * they compile. Returns false only when they failed (a broken build): the page shows "Blocking couldn't start",
      * never an unblocked page.
      */
@@ -612,7 +612,7 @@ object FilterStore {
                 val otherChange = (before - next) + ((next - before) - newOff)
                 if (otherChange.isEmpty() && newOff.isNotEmpty() && job == "idle") {
                     // A list that isn't on the phone: download it first; pages keep the engine in use until it is in.
-                    // A list Maglev switched on itself (a default, the phone's region) is not a tap: it obeys "Update
+                    // A list One Downloader switched on itself (a default, the phone's region) is not a tap: it obeys "Update
                     // lists automatically" and stays on, retrying, if the first download fails.
                     startFetchLocked("download", newOff, user = newOff.any { it !in quiet })
                 } else {
@@ -808,7 +808,7 @@ object FilterStore {
                 e != epoch -> "gone"
                 rustCompiles >= MAX_RUST_COMPILES -> "full"
                 // Counted right as it starts, not before its wait: a try is a compile that ran. When the count can't be
-                // saved (a full disk), it doesn't start: if it closed Maglev, every start would run it again.
+                // saved (a full disk), it doesn't start: if it closed One Downloader, every start would run it again.
                 !countTriesLocked(count) -> "unsaved"
                 else -> {
                     rustCompiles++
@@ -831,7 +831,7 @@ object FilterStore {
         val future = try {
             pool.submit<String> {
                 try {
-                    // Saved before the compile, so one that takes Maglev down is counted (the model is QuickFixStop.tla).
+                    // Saved before the compile, so one that takes One Downloader down is counted (the model is QuickFixStop.tla).
                     if (kind == "quickFix") ListsUpdater.markQuickFixRun(c, true)
                     NativeCore.nativeFiltersCompile(e, specs.toString(), out.path)
                 } finally {
@@ -860,7 +860,7 @@ object FilterStore {
         } catch (_: TimeoutException) {
             Log.w(TAG, "the $kind compile ran over its budget of $limit ms")
             // The compile keeps going in Rust; once it ends, whatever it kept is freed and its files deleted. A quick
-            // fix stays counted, then too: it was too slow, and until it ends it can still take Maglev down.
+            // fix stays counted, then too: it was too slow, and until it ends it can still take One Downloader down.
             pool.execute {
                 try {
                     future.get()
@@ -935,7 +935,7 @@ object FilterStore {
                     want = enabled intersect have2
                     return "behind"
                 }
-                // The compile ended, whether its engine goes live or not: leaving Maglev can't cut it off any more.
+                // The compile ended, whether its engine goes live or not: leaving One Downloader can't cut it off any more.
                 counted = null
                 if (a == null && floor && staged.isEmpty()) keepTextsLocked(c)
                 val promoted = if (manifestReady) promote(c, staging, finalMetas, built) else null
@@ -1057,11 +1057,11 @@ object FilterStore {
         startFetchLocked("download", next, user = false, again = again, tried = tried)
     }
 
-    /** Maglev is on screen or its download service runs. Otherwise Android may freeze or close it at any moment. */
+    /** One Downloader is on screen or its download service runs. Otherwise Android may freeze or close it at any moment. */
     private fun keptRunning(c: Context): Boolean = NoticeGate.appInFront(c) || MaglevTorrentService.instance?.isForeground == true
 
     /**
-     * Maglev came on screen: the lists set aside that waited for that get their turn. Off the main thread, as it asks the
+     * One Downloader came on screen: the lists set aside that waited for that get their turn. Off the main thread, as it asks the
      * system about the battery and the link.
      */
     fun onScreen() {
@@ -1069,8 +1069,8 @@ object FilterStore {
     }
 
     /**
-     * Maglev left the screen. With no download keeping it running, Android may now stop a compile of lists set aside half
-     * way, by freezing or closing Maglev. That says nothing about them, so the try is taken back ([SetAside.cutOff]); if
+     * One Downloader left the screen. With no download keeping it running, Android may now stop a compile of lists set aside half
+     * way, by freezing or closing One Downloader. That says nothing about them, so the try is taken back ([SetAside.cutOff]); if
      * the compile ends well all the same, they go live as usual. Off the main thread, as [lock] is held while an engine
      * loads.
      */
@@ -1443,7 +1443,7 @@ object FilterStore {
 
     /**
      * Whether the lost text of a list set aside may be downloaded now. Nobody just switched the list on, so by itself
-     * Maglev doesn't do it on a metered link.
+     * One Downloader doesn't do it on a metered link.
      */
     private fun mayDownloadAside(asked: Boolean): Boolean {
         val c = app ?: return false
@@ -1950,7 +1950,7 @@ object FilterStore {
 
     /**
      * Saves the `load` marks and the [retry] counts. [now] is for the count taken as a compile starts: written before
-     * the compile, so a start after Android closed Maglev during it finds the try counted. False when that failed.
+     * the compile, so a start after Android closed One Downloader during it finds the try counted. False when that failed.
      */
     private fun saveMarksLocked(now: Boolean = false): Boolean {
         val c = app ?: return false
@@ -1972,7 +1972,7 @@ object FilterStore {
         counted = epoch to ids.associateWith { retry[it] }
         retry = retry + ids.associateWith { SetAside.counted(retry[it], now) }
         if (!saveMarksLocked(now = true)) return false
-        // Maglev left the screen before the compile got this far.
+        // One Downloader left the screen before the compile got this far.
         if (app?.let { keptRunning(it) } == false) cutOffLocked()
         return true
     }
@@ -2047,7 +2047,7 @@ object FilterStore {
      * page's wait after an app update has to download them again, and has nothing while it is offline.
      *
      * The lists are named first and the texts then moved, so each text is whole in one of the two places however Android
-     * closes Maglev, and [startUp] finds it. A move needs no space, and no time while pages wait for [lock].
+     * closes One Downloader, and [startUp] finds it. A move needs no space, and no time while pages wait for [lock].
      */
     private fun keepTextsLocked(c: Context) {
         loadKeptLocked(c)

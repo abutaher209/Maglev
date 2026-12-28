@@ -32,14 +32,14 @@ export type TabData = {
   lastUrl: string;
   blockedRedirects?: readonly BlockedRedirect[];
   notes: Set<string>;
-  // The "Maglev found N files" hint: once per page load.
+  // The "One Downloader found N files" hint: once per page load.
   hint: FoundHintState;
   // A main-frame load the filter lists blocked as a page, or the first engine that never came: the blocked page covers
   // the empty page under it until the tab goes elsewhere.
   blockedPage: BrowserBlockedPageEvent | null;
-  /** The last load failed (no such site, no connection, refused); Maglev's own page shows over WebView's raw one. */
+  /** The last load failed (no such site, no connection, refused); One Downloader's own page shows over WebView's raw one. */
   loadError: BrowserLoadErrorEvent | null;
-  /** Try again was tapped: Maglev's page stays over WebView's raw error page until the new load shows a page. */
+  /** Try again was tapped: One Downloader's page stays over WebView's raw error page until the new load shows a page. */
   loadRetrying: boolean;
   /** The saved names for the sign-in box that has the focus. Names only: no password is ever in here. */
   passwordFill?: FillEvent;

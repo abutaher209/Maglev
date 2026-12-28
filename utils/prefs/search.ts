@@ -245,7 +245,7 @@ onClearancesChange(() => {
  */
 export function clearSiteChecks(): Clearance[] {
   const had = clearAllClearances();
-  // The row promises to ask again, so a source that refused Maglev after its check gets a new chance too.
+  // The row promises to ask again, so a source that refused One Downloader after its check gets a new chance too.
   forgetRefusals();
   updateSearchPrefs({ clearances: [] });
   return had;

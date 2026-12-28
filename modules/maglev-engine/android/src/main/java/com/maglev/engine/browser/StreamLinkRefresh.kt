@@ -44,7 +44,7 @@ object StreamLinkRefresh {
         val html = try {
             fetch(page, userAgent, cookie, frameUrl, if (outer != null) null else referer, readMs, homeStart)
         } catch (e: IllegalArgumentException) {
-            return Json.failure("INVALID_SOURCE", "That page address isn't one Maglev can read.")
+            return Json.failure("INVALID_SOURCE", "That page address isn't one One Downloader can read.")
         } catch (e: java.net.SocketTimeoutException) {
             return Json.failure("NETWORK", "The page took too long to answer.")
         } catch (e: Exception) {

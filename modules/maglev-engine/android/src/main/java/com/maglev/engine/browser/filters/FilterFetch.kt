@@ -31,7 +31,7 @@ class Fetched(val text: String?, val validators: Validators?, val mirror: Boolea
  * any GitHub repository, so a fresh commit there gets no more trust than a day's wait gives the list's makers to
  * notice it. If GitHub can't name that commit, there is no fallback and the update waits for the next day.
  *
- * Every request says `User-Agent: Maglev` (the default one names the phone's model). Every redirect hop must again be
+ * Every request says `User-Agent: One Downloader` (the default one names the phone's model). Every redirect hop must again be
  * https on a public host name, so a list's host can't send the phone to its own network.
  */
 object FilterFetch {
@@ -44,7 +44,7 @@ object FilterFetch {
     private const val DAY_MS = 24 * 60 * 60 * 1000L
     /** The most `!#include` files one list may pull in. uBlock Origin's `filters.txt` uses about a dozen. */
     const val MAX_INCLUDES = 20
-    const val USER_AGENT = "Maglev"
+    const val USER_AGENT = "OneDownloader"
     /** A lookup that failed (GitHub's API limit) is not asked again for this long, so 60 lists don't hammer it. */
     private const val LOOKUP_RETRY_MS = 60 * 60 * 1000L
     /** The commit a repository's branch had a day ago, by `repo@branch`: resolved at, and the commit (null when it failed). */
@@ -63,11 +63,11 @@ object FilterFetch {
     /**
      * Fetches [list]. [validators] are sent only for a list without includes: a 304 for `filters.txt` says nothing
      * about the files it includes, which change every day. [haveCopy] is whether the phone holds a copy of the list,
-     * [user] whether the user tapped it on (as against Maglev's own rule or an update).
+     * [user] whether the user tapped it on (as against One Downloader's own rule or an update).
      *
      * A list from uBlock Origin's catalog on GitHub is taken the safe way first, like the catalog file: jsDelivr's copy
      * at a commit a day old. When that can't be had (GitHub's API limits, a 403) a list the phone already holds keeps
-     * its copy and tries again next time, and so does a list Maglev switched on by itself; only a list the user just
+     * its copy and tries again next time, and so does a list One Downloader switched on by itself; only a list the user just
      * tapped on, with no copy yet, is taken from its own address, so the tap isn't left hanging.
      *
      * [fallback] false leaves jsDelivr's day-old copy out when the list's own host fails.

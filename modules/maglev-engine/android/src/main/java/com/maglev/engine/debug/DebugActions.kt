@@ -33,7 +33,7 @@ object DebugActions {
     private const val APP_WAIT_SECS = 120L
     private const val MAX_SHARE_CHARS = 4000
 
-    /** How long an app action waits for Maglev to come to the front before it answers app_not_ready. */
+    /** How long an app action waits for One Downloader to come to the front before it answers app_not_ready. */
     private const val FRONT_WAIT_MS = 2500L
 
     /** How long a dump waits for the app to send a fresh screen state before it writes what it has. */
@@ -45,15 +45,15 @@ object DebugActions {
 
     /** The JS handlers in utils/debug/debugActions.ts must name exactly the "app" entries (scripts/test-debug-log.js checks). */
     private val catalog = listOf(
-        Entry("open", "route (a path like /settings/network), params? {k:v}; or link (a maglev:// link)", "app", "Go to a screen through the router and answer with the route it landed on. Fails with unknown_route for a path no screen has, and with redirected when the app sent you elsewhere (onboarding, for one); the landed route is in result."),
+        Entry("open", "route (a path like /settings/network), params? {k:v}; or link (a onedownloader:// link)", "app", "Go to a screen through the router and answer with the route it landed on. Fails with unknown_route for a path no screen has, and with redirected when the app sent you elsewhere (onboarding, for one); the landed route is in result."),
         Entry("add_link", "url, quality? (a height like 720, or audio), parts? (1, 2, 4, 8, 16 or 32), folder? (a path), start? (default true)", "app", "Add a link through the Add a link screen: read it, set the options, press Start."),
         Entry("add_links", "urls [..], review? (stop at the review list), quality?, paused?", "app", "Add several links through Add multiple links and its review list."),
         Entry("add_torrent", "source (magnet, .torrent link or file path), start? (default true), anyway? (press Add anyway when the screen offers it, for a duplicate or a magnet with no metadata yet)", "app", "Open Add torrent with the source and press its start button. A torrent the app starts by itself (Add without asking) counts as started."),
-        Entry("share_text", "text", "native", "Send text to Maglev's share entry, as a share from another app does."),
+        Entry("share_text", "text", "native", "Send text to One Downloader's share entry, as a share from another app does."),
         Entry("set_setting", "key (a dotted path in the settings store, like appearance.theme; browser.<pref> for a browser pref like browser.privateBrowsing; tabs.<tab> for a tab, like tabs.browse), value", "app", "Change one setting that exists in the settings, browser prefs or tab prefs; unknown keys are refused. The dump's appSettings section shows the current values."),
         Entry("transfer", "id (from the dump), op (pause|resume|remove|remove_keep_files|retry), transferInstance (required for removal, from the selected row in the dump)", "app", "Act on one torrent or link download the way its row does."),
         Entry("undo", "none", "app", "Press the Undo on the notice or bar that offers it. Waits up to 3 s for it to show, so it can follow add_links at once."),
-        Entry("stop_maglev", "none", "native", "Settings > Stop Maglev, without the dialog."),
+        Entry("stop_maglev", "none", "native", "Settings > Stop One Downloader, without the dialog."),
         Entry("sheet", "button (the label of a button on the open sheet or dialog)", "app", "Press a named button of the sheet or dialog that is open now."),
         Entry("press", "button (a label: the visible text or the accessibility label of a button, icon button, switch row, tab or settings row; the whole label, or a prefix that only one control has)", "app", "Press a named control as a tap would. A switch row is toggled and the answer says what it was. A label that is not found, or a prefix that fits several, fails and lists what is pressable."),
         Entry("back", "none", "app", "Go back one screen."),
@@ -106,7 +106,7 @@ object DebugActions {
     }
 
     /**
-     * True when Maglev has a screen the user can see (foreground or visible). A background process still runs its
+     * True when One Downloader has a screen the user can see (foreground or visible). A background process still runs its
      * engine service, but its JS side is throttled and an action sent to it would hang until the timeout.
      */
     private fun inFront(c: Context): Boolean = try {
@@ -160,13 +160,13 @@ object DebugActions {
     private fun sendToApp(c: Context, id: String, name: String, args: JSONObject) {
         val send = toApp
         if (send == null || !appReady) {
-            return finish(c, id, name, false, "app_not_ready: the Maglev app is not running or its screens have not started; open the app and send it again", null)
+            return finish(c, id, name, false, "app_not_ready: the One Downloader app is not running or its screens have not started; open the app and send it again", null)
         }
         // A cold start or a screen that has just come up needs a moment; after that a background app answers at once, not in 120 s.
         val frontBy = System.currentTimeMillis() + FRONT_WAIT_MS
         while (!inFront(c) && System.currentTimeMillis() < frontBy) Thread.sleep(100)
         if (!inFront(c)) {
-            return finish(c, id, name, false, "app_not_ready: Maglev is in the background or the screen is off; bring it to the front (adb shell monkey -p " + c.packageName + " -c android.intent.category.LAUNCHER 1) and send it again", null)
+            return finish(c, id, name, false, "app_not_ready: One Downloader is in the background or the screen is off; bring it to the front (adb shell monkey -p " + c.packageName + " -c android.intent.category.LAUNCHER 1) and send it again", null)
         }
         val timeout = timers.schedule(Runnable {
             if (running.remove(id) != null) finish(c, id, name, false, "app_no_answer: the app did not answer in $APP_WAIT_SECS s", null)
@@ -228,7 +228,7 @@ object DebugActions {
             finish(c, id, name, true, null, JSONObject().put("sent", true))
         } catch (e: Exception) {
             // Android 10+ can refuse to start a screen from the background; the answer says so.
-            finish(c, id, name, false, "start_blocked: " + e.javaClass.simpleName + ". Bring Maglev to the front and send it again.", null)
+            finish(c, id, name, false, "start_blocked: " + e.javaClass.simpleName + ". Bring One Downloader to the front and send it again.", null)
         }
     }
 

@@ -1,7 +1,7 @@
 /**
  * "Test this download's connection" on a file the browser found, in pull request builds only (`debugActionsOn`). The
  * native side (debug/ConnectionTest.kt) sends that file's request four ways with the headers a download of it sends:
- * Maglev's downloader over HTTP/1.1 and HTTP/2, OkHttp, and Android's HttpEngine. This file makes the call and words
+ * One Downloader's downloader over HTTP/1.1 and HTTP/2, OkHttp, and Android's HttpEngine. This file makes the call and words
  * the answers; header values never come back from native, only which headers were sent.
  */
 import { Platform } from 'react-native';
@@ -22,7 +22,7 @@ export interface ConnAnswer {
   /** Where a 3xx answer points. No client follows it. */
   locationHost: string | null;
   blockPage: boolean;
-  /** What makes Maglev's downloader switch protocol: any 403, or Cloudflare's 503 page. */
+  /** What makes One Downloader's downloader switch protocol: any 403, or Cloudflare's 503 page. */
   refused: boolean;
   bytes: number;
   ms: number;

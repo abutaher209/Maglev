@@ -5,15 +5,15 @@ import { openWebViewSettings, restartMaglev, webViewRestartState, type WebViewRe
 import { EmptyBlock, Screen } from '../ui';
 import { noWebView } from '../../constants/copy';
 
-/** How often the screen asks again whether Maglev can restart now (downloads start and end while it is open). */
+/** How often the screen asks again whether One Downloader can restart now (downloads start and end while it is open). */
 const RESTART_STATE_MS = 3000;
 
 /**
  * The browser's screen on a phone with no working WebView (Chrome and Android System WebView both off or broken): what
  * is missing, that downloads still work, and the system page where the person can turn the WebView's app back on.
- * The WebView is asked again whenever Maglev comes back to the front. When a WebView part broke for the life of this
+ * The WebView is asked again whenever One Downloader comes back to the front. When a WebView part broke for the life of this
  * process (it was asked for while no WebView was on), turning the WebView on is not enough: the screen offers Restart
- * Maglev while nothing is downloading or seeding, and asks to pause downloads first otherwise.
+ * One Downloader while nothing is downloading or seeding, and asks to pause downloads first otherwise.
  */
 export function NoWebView({ inTab = false }: { inTab?: boolean }) {
   const router = useRouter();
