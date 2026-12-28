@@ -41,7 +41,7 @@ interface Closing {
  * they saw. A screen that stays gets its new link from its own effect; `stays` undoes what closing has set.
  *
  * `inFront()` is false when what this screen says will not be read: it is closing, another screen is over it, or a link is
- * on its way to it. With Maglev itself in the back it is true, as the words wait on the screen; `say` then tells them if
+ * on its way to it. With One Downloader itself in the back it is true, as the words wait on the screen; `say` then tells them if
  * a new link takes the screen before the person has read them.
  */
 export function useLeaveScreen(): { leave: (go: () => void, stays?: () => void) => void; inFront: (say?: () => void) => boolean } {

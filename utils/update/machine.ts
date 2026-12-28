@@ -2,7 +2,7 @@
  * The updater state machine. Pure: `reduce(state, event)` returns the next state, and an
  * event that does not apply to the current state returns the same state. No ad-hoc states anywhere else.
  *
- * The model of this machine, with the background check and Android closing Maglev, is specs/app-updater/AppUpdater.tla.
+ * The model of this machine, with the background check and Android closing One Downloader, is specs/app-updater/AppUpdater.tla.
  *
  *   Idle -> Checking -> UpToDate | Available(info) | CheckFailed
  *   Available -> (ask) Waiting | (download/auto, Wi-Fi) Downloading | (mobile data) WaitingForWifi -> Downloading
@@ -73,7 +73,7 @@ export type UpdateEvent =
   /** DownloadFailed returns to Available. */
   | { type: 'dismissFailure' }
   | { type: 'readyRoute'; mode: UpdateMode; safe: boolean }
-  /** The user tapped Install, or Maglev installs on its own after readyRoute. */
+  /** The user tapped Install, or One Downloader installs on its own after readyRoute. */
   | { type: 'install' }
   | { type: 'installStatus'; status: 'started' | 'needs_permission' | 'needs_user' }
   | { type: 'permissionReturned' }

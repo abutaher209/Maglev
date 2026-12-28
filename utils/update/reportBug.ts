@@ -11,6 +11,8 @@ function phoneDetails() {
 
 /** Opens the bug form with version and phone filled in. Settings > About > Report a bug and the video link caption share it. */
 export function openBugReport(): Promise<void> {
+  // One Downloader fork: no issue tracker configured yet.
+  if (!buildIssueUrl({ version: '', android: '', device: '' }).startsWith('http')) return Promise.resolve();
   const { android, device } = phoneDetails();
   return Linking.openURL(buildIssueUrl({ version: Constants.expoConfig?.version ?? '', android, device }));
 }

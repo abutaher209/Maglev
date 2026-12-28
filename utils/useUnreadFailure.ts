@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { linksArrived } from './linkArrivals';
 
-/** Maglev in front this long with no new link: what the screen says has been read. */
+/** One Downloader in front this long with no new link: what the screen says has been read. */
 const READ_MS = 1000;
 
 /**

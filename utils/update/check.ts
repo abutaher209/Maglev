@@ -10,8 +10,8 @@
  * The 20 most recent releases, not `/releases/latest`: a newest release with a tag this version can't read, or with
  * no APK for this phone, must not hide an older one it can install. GitHub doesn't document the order, so we compare versions instead of taking the first.
  */
-const RELEASES_URL = 'https://api.github.com/repos/Kaos599/Maglev/releases?per_page=20';
-const ISSUES_URL = 'https://github.com/Kaos599/Maglev/issues/new';
+const RELEASES_URL = ''; // One Downloader fork: self-update is disabled until Boss configures his own release repo.
+const ISSUES_URL = ''; // One Downloader fork: no issue tracker configured.
 const CHECK_TIMEOUT_MS = 15_000;
 const NOTES_MAX_CHARS = 4000;
 /** versionCode % 10 per plugins/withAbiSplits.js. */
@@ -142,14 +142,14 @@ interface RawAsset {
   size?: unknown;
 }
 
-/** The asset `Maglev-<tag>-<abi>.apk` with a `sha256:<64 hex>` digest, or null. */
+/** The asset `OneDownloader-<tag>-<abi>.apk` with a `sha256:<64 hex>` digest, or null. */
 function chooseAsset(
   assets: unknown,
   tag: string,
   abi: Abi | null,
 ): { apkUrl: string; sha256: string; size: number } | null {
   if (!abi || !Array.isArray(assets)) return null;
-  const wanted = `Maglev-${tag}-${abi}.apk`;
+  const wanted = `OneDownloader-${tag}-${abi}.apk`;
   const a = (assets as RawAsset[]).find((x) => x && x.name === wanted);
   if (!a || typeof a.browser_download_url !== 'string') return null;
   const d = typeof a.digest === 'string' ? /^sha256:([0-9a-fA-F]{64})$/.exec(a.digest) : null;
@@ -172,7 +172,7 @@ export function parseRelease(json: unknown, installed: Installed): UpdateInfo | 
     version: tag.slice(1),
     tag,
     notes,
-    pageUrl: typeof r.html_url === 'string' ? r.html_url : `https://github.com/Kaos599/Maglev/releases/tag/${tag}`,
+    pageUrl: typeof r.html_url === 'string' ? r.html_url : '',
     apkUrl: asset.apkUrl,
     sha256: asset.sha256,
     size: asset.size,
@@ -208,13 +208,14 @@ export async function checkForUpdate(
   installed: Installed,
   timeoutMs: number = CHECK_TIMEOUT_MS,
 ): Promise<UpdateInfo | null> {
+  if (!RELEASES_URL) return null;
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     let res;
     try {
       res = await fetchImpl(RELEASES_URL, {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Maglev/${installed.version}` },
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': `OneDownloader/${installed.version}` },
         signal: controller?.signal,
         // Never send the browser's github.com cookies.
         credentials: 'omit',

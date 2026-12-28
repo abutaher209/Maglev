@@ -3,8 +3,8 @@
  * rules.ts. This file owns the one store the About screen reads, and the triggers: the app becoming active,
  * telemetry (safe-to-install), network changes, and the native download and install events.
  *
- * A background job (UpdateCheckWorker.kt) checks once a day while Maglev is closed. This file tells it the settings
- * (`configureUpdates`) and picks up what it found when Maglev opens (`takeBackgroundUpdate`). Both download through
+ * A background job (UpdateCheckWorker.kt) checks once a day while One Downloader is closed. This file tells it the settings
+ * (`configureUpdates`) and picks up what it found when One Downloader opens (`takeBackgroundUpdate`). Both download through
  * the same native call, which lets only one of them write the file.
  */
 import { useSyncExternalStore } from 'react';
@@ -56,7 +56,7 @@ export function setPlayerOpen(open: boolean): void {
 }
 
 /** Where a copy that can't update itself gets the release build. */
-export const RELEASES_PAGE_URL = 'https://github.com/Kaos599/Maglev/releases/latest';
+export const RELEASES_PAGE_URL = ''; // One Downloader fork: self-update disabled, no releases page configured.
 
 /**
  * What the last check said besides its find: why it offered nothing (`unverified`: the newest release's signed
@@ -105,8 +105,8 @@ let installCalling = false;
 let installSession: number | null = null;
 /**
  * While Installing, the same reconcile as a resume runs every couple of minutes. An answer Android sends for a session
- * Maglev no longer has a record of (a background check dropped a pulled release, say) is ignored natively, and with
- * Maglev in front no resume comes, so without this the card could wait for ever.
+ * One Downloader no longer has a record of (a background check dropped a pulled release, say) is ignored natively, and with
+ * One Downloader in front no resume comes, so without this the card could wait for ever.
  */
 let installWatch: ReturnType<typeof setTimeout> | null = null;
 function armInstallWatch(): void {
@@ -174,9 +174,9 @@ export function getUpdateState(): UpdateState {
 export function getManagedCheck(): ManagedCheck {
   return managedCheck;
 }
-/** True when something other than Maglev installed it, so the first update needs a tap. */
+/** True when something other than One Downloader installed it, so the first update needs a tap. */
 export function firstUpdateAsks(): boolean {
-  return installer !== 'com.maglev';
+  return installer !== 'com.onedownloader';
 }
 export function getManagedBy(): ManagedBy | null {
   return managedBy;
@@ -215,7 +215,7 @@ function notify(kind: 'available' | 'ready', version: string, file?: { path: str
   void maglevEngine.postUpdateNotice(kind, version, file?.path ?? null, file?.sha256 ?? null).catch(() => {});
 }
 
-/** Reads who installed Maglev. Called once at start. */
+/** Reads who installed One Downloader. Called once at start. */
 async function loadSource(): Promise<void> {
   try {
     const src = await maglevEngine.getInstallSource();
@@ -411,8 +411,8 @@ async function routeFound(t: UpdateTrigger = 'auto'): Promise<void> {
 }
 
 /**
- * Waits for Wi-Fi on Android's network change event while Maglev runs, and asks the background job for one run on the
- * next unmetered network in case Maglev is closed by then.
+ * Waits for Wi-Fi on Android's network change event while One Downloader runs, and asks the background job for one run on the
+ * next unmetered network in case One Downloader is closed by then.
  */
 function startWifiWatch() {
   void syncUpdateSchedule();
@@ -465,7 +465,7 @@ export async function downloadNow(): Promise<void> {
 
 /**
  * Tells the background job what to follow: the settings it can't read itself, and whether the app waits for Wi-Fi.
- * Called at start, when the settings change, when Maglev leaves the screen, and on entering or leaving Waiting for Wi-Fi.
+ * Called at start, when the settings change, when One Downloader leaves the screen, and on entering or leaving Waiting for Wi-Fi.
  */
 export async function syncUpdateSchedule(): Promise<void> {
   if (managedBy || signer === 'foreign') return;
@@ -605,7 +605,7 @@ function handleInstallResult(e: UpdateResultEvent): void {
 }
 
 /**
- * On resume while Installing (and every two minutes in front): replay a result that arrived while Maglev wasn't
+ * On resume while Installing (and every two minutes in front): replay a result that arrived while One Downloader wasn't
  * listening; else, if Android holds no session for it, or thirty minutes passed with no answer while the session stays
  * live (two when the session can't be read), the install didn't finish. Back to Ready with Install, never a
  * silent retry and never a dead end.
@@ -682,7 +682,7 @@ async function onActive(): Promise<void> {
   if (state.kind === 'waitingForWifi') await pollWifi();
   const p = getUpdatePrefs();
   const due = autoCheckDue({ now: Date.now(), lastCheckAt: p.lastCheckAt, lastFailAt: p.lastCheckFailedAt, autoCheck: p.updateAutoCheck, managedBy });
-  // A failed download or install waits for the next daily check, not for Maglev to restart.
+  // A failed download or install waits for the next daily check, not for One Downloader to restart.
   const settled = ['idle', 'upToDate', 'checkFailed', 'skipped', 'downloadFailed', 'installFailed'].includes(state.kind);
   // A find nothing is happening to yet is checked again too, so a pull or a newer release reaches the card.
   const holding = HOLDING.includes(state.kind);
@@ -756,7 +756,7 @@ export function recheckNow(): Promise<'same' | 'changed' | 'failed' | null> {
 }
 
 /**
- * What the background job found while Maglev was closed. A downloaded file becomes `pending` (restored as Ready, and
+ * What the background job found while One Downloader was closed. A downloaded file becomes `pending` (restored as Ready, and
  * checked again before any install); a version alone becomes `available`. Only a version newer than what is already
  * kept, and not skipped, is taken.
  */
@@ -848,7 +848,7 @@ export function startUpdates(): () => void {
   );
   const app = AppState.addEventListener('change', (next) => {
     if (next === 'active') void onActive();
-    // Settings changed on screen reach the background job when Maglev leaves it.
+    // Settings changed on screen reach the background job when One Downloader leaves it.
     else if (next === 'background') void syncUpdateSchedule();
   });
   subs.push(() => app.remove());
