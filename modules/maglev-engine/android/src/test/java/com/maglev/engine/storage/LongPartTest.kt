@@ -26,10 +26,10 @@ import java.nio.ByteBuffer
 import java.util.concurrent.TimeUnit
 
 /**
- * Reading very long parts. The video sites Maglev joins from send fragmented MP4 or WebM, which are read a piece at a time.
+ * Reading very long parts. The video sites One Downloader joins from send fragmented MP4 or WebM, which are read a piece at a time.
  * A plain MP4 has one index for the whole file, and Media3 keeps all of it in memory: 32 bytes for every picture and piece
  * of sound, and the index itself on top while it is read. The video part and the sound part are open together, in a small
- * heap, beside everything else Maglev has in it. Android gives an app 96 MB on the smallest phones and 192 MB on many.
+ * heap, beside everything else One Downloader has in it. Android gives an app 96 MB on the smallest phones and 192 MB on many.
  *
  * The rule: such a part opens, or [Mp4IndexMemory] refuses it before anything is allocated. Memory never runs out. That a
  * file just opens says too little: a heap filled to the brim opens it, and the next allocation of any other thread closes
@@ -124,7 +124,7 @@ class LongPartTest {
 
     /**
      * The longest a site keeps of one stream, at the highest usual frame rate. The video part alone would still open, and
-     * leave less than a quarter of the heap for the rest of Maglev: it is refused for that.
+     * leave less than a quarter of the heap for the rest of One Downloader: it is refused for that.
      */
     @Test fun twelveHourPlainMp4PartsAreRefusedInASmallHeap() {
         val said = open(192, *parts(12))
@@ -142,7 +142,7 @@ class LongPartTest {
 internal object OpenLongParts {
     private const val MB = 1024 * 1024L
 
-    /** Stands in for what the rest of Maglev has in memory during a join. */
+    /** Stands in for what the rest of One Downloader has in memory during a join. */
     private val restOfTheApp = ArrayList<ByteArray>()
     private val parts = ArrayList<Extractor>()
 

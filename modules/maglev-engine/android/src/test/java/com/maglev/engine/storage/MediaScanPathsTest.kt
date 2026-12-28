@@ -10,7 +10,7 @@ class MediaScanPathsTest {
         MediaScanPaths.select(base, files, pub, priv) { exists }
 
     @Test fun keepsPublicFiles() =
-        assertEquals(listOf("$pub/Download/Maglev/a/b.mkv"), sel("$pub/Download/Maglev", listOf("a/b.mkv")))
+        assertEquals(listOf("$pub/Download/One Downloader/a/b.mkv"), sel("$pub/Download/One Downloader", listOf("a/b.mkv")))
 
     @Test fun skipsStaging() =
         assertEquals(emptyList<String>(), sel(priv[0], listOf("a.mkv")))
@@ -24,7 +24,7 @@ class MediaScanPathsTest {
         assertEquals(emptyList<String>(), sel("/storage/ABCD-1234/Movies", listOf("a.mkv")))
 
     @Test fun skipsTraversal() =
-        assertEquals(emptyList<String>(), sel("$pub/Download/Maglev", listOf("../../Android/data/x.bin")))
+        assertEquals(emptyList<String>(), sel("$pub/Download/One Downloader", listOf("../../Android/data/x.bin")))
 
     @Test fun skipsMissingFiles() =
         assertEquals(emptyList<String>(), sel("$pub/Download", listOf("a.mkv"), exists = false))

@@ -34,14 +34,14 @@ import java.util.concurrent.TimeUnit
  * read has no subtitle track ([lookUp]). The conversion or tag step embeds lyrics already found ([forEmbed]), waiting
  * at most [EMBED_WAIT_MS] for a lookup still running, always as plain text, and leaves a stamp of the file it wrote ([saved]). Lyrics that come after
  * that wait are not lost: once the download is finished they are added to the saved file itself ([retag]: a copy with
- * the tag, renamed over the song) when it is still the file the stamp names and sits in a folder Maglev writes
+ * the tag, renamed over the song) when it is still the file the stamp names and sits in a folder One Downloader writes
  * directly, and synced lyrics are written next to it as `<name>.lrc` ([place]), a folder picked with the system
  * picker included. Plain lyrics are only embedded: players read a `.lrc` without timestamps as no lyrics.
  *
  * Lyrics never fail or mark a download: nothing found, a failed lookup, or one that died with the app writes
  * nothing and shows nothing. Turning the setting off stops a lookup still running, before LRCLIB is asked, and keeps
  * nothing it found: the tag step, the lookup's end and [placeOne] each check it. Removing the download deletes its
- * folder ([discard]) and, with its files, the `.lrc` Maglev wrote ([removePlaced]).
+ * folder ([discard]) and, with its files, the `.lrc` One Downloader wrote ([removePlaced]).
  *
  * One lock ([lock]) guards a folder, as in [SubtitleStaging]: [start] makes it and marks it fetching, the lookup's end
  * writes the result or removes the folder, [place] writes the file next to a finished download, and [discard] removes
@@ -376,7 +376,7 @@ object LyricsStaging {
             } else null
             Triple(read, words, readStamp(staging))
         }
-        // Only a file Maglev wrote straight into its folder: a song copied into a picked folder has no path Maglev can
+        // Only a file One Downloader wrote straight into its folder: a song copied into a picked folder has no path One Downloader can
         // swap atomically, so it keeps the file as it is (its .lrc still comes).
         val tagged = if (!late.isNullOrEmpty() && !staged && folder != null && name != null) retag(context, id, File(folder, name), late, stamp) else Retag.NO
         var written: String? = null
@@ -441,7 +441,7 @@ object LyricsStaging {
     /** The lyrics file writer's codes for a failure a later try may fix: storage full, or a write that failed. */
     private val LRC_RETRY_CODES = setOf("NO_SPACE", "CANT_WRITE", "IO")
 
-    /** What makes a file the one Maglev wrote: [saved] records it, [retag] compares it. */
+    /** What makes a file the one One Downloader wrote: [saved] records it, [retag] compares it. */
     private data class Stamp(val size: Long, val mtime: Long, val inode: Long)
 
     private fun stampOf(f: File): Stamp? = try {
@@ -468,7 +468,7 @@ object LyricsStaging {
      * when a later try may work (storage full, a read or write error), [Retag.NO] when it never will or must not.
      */
     private fun retag(context: Context, id: String, song: File, lyrics: String, stamp: Stamp?): Retag {
-        // No stamp: the tag step did not finish in a run that kept one, so Maglev can't vouch for the file.
+        // No stamp: the tag step did not finish in a run that kept one, so One Downloader can't vouch for the file.
         if (stamp == null || song.extension.lowercase() !in FORMATS || stampOf(song) != stamp) return Retag.NO
         val tmp = File(song.parentFile ?: return Retag.NO, ".$id$TEMP_SUFFIX")
         return try {

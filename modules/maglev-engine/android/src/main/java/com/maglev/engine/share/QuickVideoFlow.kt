@@ -93,7 +93,7 @@ class QuickVideoFlow(
         }
         /** [unavailable] entries are private or removed; [noLink] ones came without an address. */
         class Playlist(val title: String, val count: Int, val shown: Int, val unavailable: Int, val noLink: Int, val truncated: Boolean, var handoff: VideoSites.Answer?, val readAt: Long, val privateRead: Boolean) : Result()
-        /** [site] and [source] are the error's `details`; [snap] is what Maglev knows about [site]'s sign-in, for the block. */
+        /** [site] and [source] are the error's `details`; [snap] is what One Downloader knows about [site]'s sign-in, for the block. */
         class Failed(
             val code: String, val site: String? = null, val source: String? = null, val snap: SignInSources.Snapshot? = null,
             val browserOk: Boolean = true,
@@ -226,7 +226,7 @@ class QuickVideoFlow(
     fun changeSettings() {
         if (leaving) return
         leaving = true
-        host.launch("maglev://settings/video-sites?focus=video-sites-quality", null)
+        host.launch("onedownloader://settings/video-sites?focus=video-sites-quality", null)
     }
 
     /** Kills the card's read and forgets it: `YouClose`, a second share, Try again and the hard limit all go through here. */
@@ -251,7 +251,7 @@ class QuickVideoFlow(
     }
 
     /**
-     * Try again with my account: a fresh read with `signIn: "on"` (Maglev picks where the account comes from). Only from a
+     * Try again with my account: a fresh read with `signIn: "on"` (One Downloader picks where the account comes from). Only from a
      * sign-in error; the job a Download then saves keeps `auto`, so it uses your account only for a listed site.
      */
     fun tryWithAccount() {
@@ -261,7 +261,7 @@ class QuickVideoFlow(
     }
 
     /**
-     * Sign in to {site} (and Sign in with another account): Download options opens with Maglev's sign-in tab on top. The card
+     * Sign in to {site} (and Sign in with another account): Download options opens with One Downloader's sign-in tab on top. The card
      * has no screen under the browser, so it asks Kotlin for a one-shot ticket for the site (128 random bits, in memory, 2
      * minutes) that Download options takes once (`signInTakeTicket`). A link from a web page can't carry a ticket Kotlin issued.
      */
@@ -281,10 +281,10 @@ class QuickVideoFlow(
     }
 
     /** Use a cookies file, Open cookies file: Settings → Sites that use your account, with that section open. */
-    fun otherWays() = host.launch("maglev://settings/video-sites-sign-in?other=1", null)
+    fun otherWays() = host.launch("onedownloader://settings/video-sites-sign-in?other=1", null)
 
     /** Open settings for a private-browsing refusal: Settings → Browser → Privacy and site data. */
-    fun privateSettings() = host.launch("maglev://settings/browser-privacy", null)
+    fun privateSettings() = host.launch("onedownloader://settings/browser-privacy", null)
 
     /**
      * The account switch: on adds the site to Sites that use your account, off takes that entry back. A site listed some
@@ -514,8 +514,8 @@ class QuickVideoFlow(
     }
 
     /**
-     * `YouTapMoreOptions`: Download options in Maglev. A read still running goes with it: its hold moves to a holder id
-     * the screen takes over (`maglev://download-options?url=&holder=`), so the read is never read twice and never
+     * `YouTapMoreOptions`: Download options in One Downloader. A read still running goes with it: its hold moves to a holder id
+     * the screen takes over (`onedownloader://download-options?url=&holder=`), so the read is never read twice and never
      * left running. If the screen never takes it, the 3-minute limit lets the read go. A finished read waits in the
      * read cache with its time, which the screen checks for age. `file=1` goes along when the server named a file meanwhile, or
      * hasn't answered yet: a read that finds no video then ends on Add a link, which asks the server, once. With `private=1` private browsing held the browser's sign-in back at
@@ -548,12 +548,12 @@ class QuickVideoFlow(
     }
 
     /**
-     * Opens Maglev's [screen] on [link], with `private=1` when private browsing holds the browser's sign-in back at the tap:
+     * Opens One Downloader's [screen] on [link], with `private=1` when private browsing holds the browser's sign-in back at the tap:
      * that screen reads the link itself. [more] is the rest of the route, made on the main thread just before the card goes.
      */
     private fun launchLink(screen: String, link: String, keepPrivate: Boolean = false, more: (held: Boolean) -> String = { "" }) = worker.execute {
         val held = keepPrivate || runCatching { LinkSignIn.heldBack(app) }.getOrDefault(true)
-        ui.post { if (!host.gone()) host.launch("maglev://$screen?url=" + Uri.encode(link) + more(held) + VideoJobs.privateParam(held), link) }
+        ui.post { if (!host.gone()) host.launch("onedownloader://$screen?url=" + Uri.encode(link) + more(held) + VideoJobs.privateParam(held), link) }
     }
 
     /** `YouChooseVideos`: a playlist always opens the picker. */
@@ -574,10 +574,10 @@ class QuickVideoFlow(
         launchLink("choose-videos", link, keepPrivate = video?.privateRead != false)
     }
 
-    /** `YouOpenBrowser`: the page in Maglev's browser, where a found stream opens the stream sheet. */
-    fun openBrowser() = host.launch("maglev://browser?url=" + Uri.encode(url), null)
+    /** `YouOpenBrowser`: the page in One Downloader's browser, where a found stream opens the stream sheet. */
+    fun openBrowser() = host.launch("onedownloader://browser?url=" + Uri.encode(url), null)
 
-    fun update() = host.launch("maglev://settings/updates", null)
+    fun update() = host.launch("onedownloader://settings/updates", null)
 
     /** An error's step: its main or second button. */
     fun step(s: ErrorStep) = when (s) {
@@ -663,7 +663,7 @@ class QuickVideoFlow(
         val buildBegan = ReadTiming.now()
         val info = VideoSiteInfo.build(trimmed, phoneLanguage, CodecProbe.get(app)) { VideoHosts.siteOf(VideoHosts.all(app), it) != null }
         if (!held) ReadTiming.mark("card", VideoHosts.hostOf(url), "info_build", buildBegan)
-        // A page no site-specific reader knows: no formats at all is just a page, not a video Maglev can't save.
+        // A page no site-specific reader knows: no formats at all is just a page, not a video One Downloader can't save.
         if (via == "page" && (trimmed.optJSONArray("formats")?.length() ?: 0) == 0 && info.photos.isEmpty()) return Result.Failed(VideoSites.NOT_SUPPORTED)
         if (info.options.isEmpty() && info.photos.isEmpty()) return Result.Failed("SITE_NO_FORMAT")
         fun low(bytes: Long?, output: Long?): QuickShareAdd.LowSpace? =
@@ -684,7 +684,7 @@ class QuickVideoFlow(
 
     /**
      * A failed read with what the sign-in block needs, found off the main thread (`SignInSources.snapshot` reads the jar and
-     * the files): the error's site and source, whether Maglev knows you're signed in, whether its browser can share a sign-in.
+     * the files): the error's site and source, whether One Downloader knows you're signed in, whether its browser can share a sign-in.
      */
     private fun failed(e: VideoSites.VideoSitesException): Result {
         val site = e.site
@@ -769,7 +769,7 @@ class QuickVideoFlow(
 
     /**
      * `PageGiveUp`: a guess on an unlisted page takes about 20 s, not the 60 s a known site gets. The read is killed and
-     * the card says the site didn't answer, with Try again and Maglev's browser.
+     * the card says the site didn't answer, with Try again and One Downloader's browser.
      */
     private fun pageGiveUp() {
         if (phase != Phase.READING || readId == 0 || via != "page") return
@@ -1064,7 +1064,7 @@ class QuickVideoFlow(
             // Close is on the card anyway.
             other = second?.takeIf { it != ErrorStep.CLOSE }?.let { stepButton(it) }
         }
-        // A post a site didn't show may simply be gone: Maglev's browser shows which.
+        // A post a site didn't show may simply be gone: One Downloader's browser shows which.
         val browser = if (code == VideoSites.MAY_NEED_LOGIN) stepButton(ErrorStep.BROWSER) else null
         val compactSite = errSite?.takeIf { it.isNotBlank() }
         val compact = compactSite != null && QuickShareText.compactAccountActions(code, main.action.name, other?.action?.name, browser != null)

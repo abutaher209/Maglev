@@ -111,7 +111,7 @@ object VideoStreams {
     ): Map<String, Any?> {
         val probe = EngineHost.probeStream(streamUrl, mapOf("headers" to opts["headers"]), PROBE_MS)
         // The background job and the queue word a failure by its read code, so a locked or unreadable playlist takes the
-        // site codes' wording ("This video is locked", "Maglev can't save this video"); a live one keeps `STREAM_LIVE`.
+        // site codes' wording ("This video is locked", "One Downloader can't save this video"); a live one keeps `STREAM_LIVE`.
         if (probe["ok"] != true) {
             return when (probe["code"]) {
                 "STREAM_PROTECTED" -> probe + ("code" to VideoSites.PROTECTED)
@@ -120,7 +120,7 @@ object VideoStreams {
             }
         }
         val stream = selection(probe, height, audioOnly, soundConflict)
-            ?: return mapOf("ok" to false, "code" to "SITE_NO_FORMAT", "message" to "Maglev can't save this kind of stream yet.")
+            ?: return mapOf("ok" to false, "code" to "SITE_NO_FORMAT", "message" to "One Downloader can't save this kind of stream yet.")
         // A sound row is saved as an `.m4a`: the engine copies the sound out of the saved stream (as `startVideoSiteStream` asks).
         val withSound = if (audioOnly) opts + ("extractAudio" to true) else opts
         return EngineHost.addDownload(streamUrl, withSound + ("stream" to stream))
@@ -150,12 +150,12 @@ internal object AudioAdd {
     }
 
     /**
-     * True when the Audio only row ends as an M4A Maglev writes (the sound taken out of a video, or a playlist's AAC
+     * True when the Audio only row ends as an M4A One Downloader writes (the sound taken out of a video, or a playlist's AAC
      * copied out), which then carries tags. A plain sound file of another kind is kept as it is.
      */
     internal fun tagsM4a(row: VideoSiteInfo.Option): Boolean = row.stream != null || row.extractAudio || row.ext.equals("m4a", ignoreCase = true)
 
-    /** Null when the read has nothing Maglev can save as Audio. */
+    /** Null when the read has nothing One Downloader can save as Audio. */
     fun choose(info: VideoSiteInfo.Info, prefs: QuickSharePrefs.AudioPrefs): Choice? {
         val plan = AudioLadder.plan(info, prefs.format, prefs.quality, prefs.mp3)
         val row = if (plan == null) VideoSiteInfo.pick(info, "audio") else null

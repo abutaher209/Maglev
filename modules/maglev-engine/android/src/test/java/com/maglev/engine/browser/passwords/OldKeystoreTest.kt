@@ -14,7 +14,7 @@ private const val LIST = "list"
 private const val KEY = "key"
 private const val AUTH_CHANGED = "User changed or deleted their auth credentials"
 
-/** What Android's Keystore answers when a password key is read, and what Maglev makes of it (specs/password-store/README.md). */
+/** What Android's Keystore answers when a password key is read, and what One Downloader makes of it (specs/password-store/README.md). */
 class OldKeystoreTest {
     /** A phone with the list key and one password key, which answers as the sources of that Android have it. */
     private class Phone(val api: Int) : KeyQuestions {

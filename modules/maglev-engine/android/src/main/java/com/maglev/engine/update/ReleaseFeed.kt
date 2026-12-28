@@ -83,7 +83,7 @@ object ReleaseFeed {
             conn.readTimeout = READ_TIMEOUT_MS
             conn.useCaches = false
             conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.setRequestProperty("User-Agent", "Maglev/$appVersion")
+            conn.setRequestProperty("User-Agent", "OneDownloader/$appVersion")
             if (etag != null) conn.setRequestProperty("If-None-Match", etag)
             val code = conn.responseCode
             when {

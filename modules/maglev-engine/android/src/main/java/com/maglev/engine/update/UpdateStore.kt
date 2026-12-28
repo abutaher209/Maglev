@@ -10,7 +10,7 @@ import org.json.JSONObject
  *  - **pulled**: the union of the `pulled` lists of every verified manifest ever read. It only grows, so deleting the
  *    newest manifest and clearing GitHub's prerelease flag can't bring a pulled release back.
  *  - **can't install here**: APK versionCodes that `verify` or Android refused for a reason that doesn't change, with
- *    bytes that matched the signed manifest. Cleared when Maglev itself is updated.
+ *    bytes that matched the signed manifest. Cleared when One Downloader itself is updated.
  *
  * The rest is bookkeeping for one release on its way in: the offer the last check made (so an install knows how it
  * was found and what it expects), the session waiting on Android's confirm screen, the `FAILURE_BLOCKED` count, and
@@ -46,7 +46,7 @@ object UpdateStore {
     }
 
     /**
-     * Forgets "can't install here", the blocked count and the install in flight once Maglev's own versionCode changed:
+     * Forgets "can't install here", the blocked count and the install in flight once One Downloader's own versionCode changed:
      * an update (or a version installed by hand) may install what the old one couldn't. Called at the start of every
      * check and install. Never forgets pulled releases.
      */
@@ -194,7 +194,7 @@ object UpdateStore {
     // region an install result nobody was listening for
 
     /**
-     * Keeps the install session's answer when [com.maglev.engine.EngineHost.emitter] is null (Maglev's JS isn't
+     * Keeps the install session's answer when [com.maglev.engine.EngineHost.emitter] is null (One Downloader's JS isn't
      * running), so the next resume can show it instead of dropping it. Only the latest is kept.
      */
     fun putResult(c: Context, body: Map<String, Any?>, sessionId: Int, recordCleared: Boolean = false) = synchronized(lock) {

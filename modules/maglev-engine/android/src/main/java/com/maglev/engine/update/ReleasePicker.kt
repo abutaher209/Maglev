@@ -12,7 +12,7 @@ import org.json.JSONObject
  * Change both together.
  */
 object ReleasePicker {
-    const val RELEASES_URL = "https://api.github.com/repos/Kaos599/Maglev/releases?per_page=20"
+    const val RELEASES_URL = "" // One Downloader fork: self-update disabled (see UpdatePicker).
     private const val NOTES_MAX_CHARS = 4000
     /** versionCode % 10, as plugins/withAbiSplits.js assigns it. */
     private val ABI_BY_DIGIT = mapOf(4 to "arm64-v8a", 1 to "armeabi-v7a", 3 to "x86_64", 0 to "universal")
@@ -92,10 +92,10 @@ object ReleasePicker {
         return ABI_BY_DIGIT[(versionCode % 10).toInt()]
     }
 
-    /** The asset `Maglev-<tag>-<abi>.apk` with a `sha256:<64 hex>` digest. The first one with that name decides. */
+    /** The asset `OneDownloader-<tag>-<abi>.apk` with a `sha256:<64 hex>` digest. The first one with that name decides. */
     private fun chooseAsset(assets: Any?, tag: String, abi: String?): Triple<String, String, Long>? {
         if (abi == null || assets !is JSONArray) return null
-        val wanted = "Maglev-$tag-$abi.apk"
+        val wanted = "OneDownloader-$tag-$abi.apk"
         var a: JSONObject? = null
         for (k in 0 until assets.length()) {
             val x = assets.opt(k) as? JSONObject ?: continue
@@ -118,7 +118,7 @@ object ReleasePicker {
         val asset = chooseAsset(r.opt("assets"), tag, abiForVersionCode(installedVersionCode)) ?: return null
         val body = r.opt("body") as? String
         val notes = body?.take(NOTES_MAX_CHARS) ?: ""
-        val page = r.opt("html_url") as? String ?: "https://github.com/Kaos599/Maglev/releases/tag/$tag"
+        val page = r.opt("html_url") as? String ?: ""
         return Release(tag.substring(1), tag, notes, page, asset.first, asset.second, asset.third)
     }
 

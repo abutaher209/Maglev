@@ -257,7 +257,7 @@ class PasswordDeskTest {
     @Test fun everyPromptSaysWhatItIsFor() {
         val texts = UnlockFor.entries.map { it.text }
         assertEquals(texts.size, texts.toSet().size)
-        for (text in texts) assertTrue(text, text.startsWith("Maglev needs this to ") && text.endsWith("."))
+        for (text in texts) assertTrue(text, text.startsWith("One Downloader needs this to ") && text.endsWith("."))
     }
 
     @Test fun nothingIsShownWhenThePersonSaysNo() {
@@ -538,7 +538,7 @@ class PasswordDeskTest {
         assertTrue(vault.list().isEmpty())
     }
 
-    /** The pages that are open stay Maglev's, so a question about a new password is not given up. */
+    /** The pages that are open stay One Downloader's, so a question about a new password is not given up. */
     @Test fun aTapThatConfirmsMaglevLeavesWhatIsOpen() = run {
         signedIn()
         val fill = desk.fills.show(spot())
@@ -707,7 +707,7 @@ class PasswordDeskTest {
         assertEquals("once more for the key that still asks, and no more after that", 2, asks)
     }
 
-    /** Home and a screen that goes off look the same as Back here, so Maglev may not be on screen to say what is missing. */
+    /** Home and a screen that goes off look the same as Back here, so One Downloader may not be on screen to say what is missing. */
     @Test fun anExportEndsWithNoFileWhenAnyOfItsUnlocksIsClosed() = run {
         saved("one")
         crypto.alwaysAsks += crypto.states.keys.single()

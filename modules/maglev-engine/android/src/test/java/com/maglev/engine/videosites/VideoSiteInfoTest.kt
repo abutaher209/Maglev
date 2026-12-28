@@ -371,7 +371,7 @@ class VideoSiteInfoTest {
         assertTrue(a1 == null && v1?.height == 720)
         val (a2, v2) = VideoJobs.kindFor(yt, "audio", prefs, "1080p")
         assertTrue(a2 != null && v2 == null)
-        // Save as Audio on a read with no sound Maglev can save takes the picture at the Video quality setting.
+        // Save as Audio on a read with no sound One Downloader can save takes the picture at the Video quality setting.
         val noSound = yt.copy(options = yt.options.filter { !it.audioOnly }, audioSources = emptyList())
         val (a3, v3) = VideoJobs.kindFor(noSound, "audio", prefs, "480p")
         assertTrue(a3 == null && v3?.height == 480)

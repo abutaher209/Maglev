@@ -5,7 +5,7 @@ import android.util.Log
 import org.json.JSONObject
 
 /**
- * The video sites Maglev reads, and which paths on them are one video. The list is `constants/videoHosts.json`, the
+ * The video sites One Downloader reads, and which paths on them are one video. The list is `constants/videoHosts.json`, the
  * same file TypeScript imports; `plugins/withShareIntents.js` copies it into the APK's assets at prebuild, so the two
  * can't drift. A link on a known host whose path doesn't match (a channel, a profile, a feed) is not a video page and
  * takes the server check like any other link, so a shared channel never turns into Download for its newest video.

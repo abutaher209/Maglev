@@ -20,8 +20,8 @@ import kotlin.math.roundToInt
  * here logs a title or an artist.
  */
 object Lyrics {
-    /** How Maglev names itself to LRCLIB, as its docs ask: the app and where it lives. */
-    const val USER_AGENT = "Maglev (https://github.com/Kaos599/Maglev)"
+    /** How One Downloader names itself to LRCLIB, as its docs ask: the app and where it lives. */
+    const val USER_AGENT = "OneDownloader"
     private const val API = "https://lrclib.net/api/get"
     private const val TIMEOUT_MS = 8000
     /** The whole LRCLIB lookup, every query included, ends by this; what hasn't answered by then is no lyrics. */

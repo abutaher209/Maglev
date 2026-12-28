@@ -10,14 +10,14 @@ import android.util.Log
 /**
  * The switch behind Settings › Browser › Open links from other apps.
  *
- * plugins/withShareIntents.js declares an `<activity-alias>` ([ALIAS]) that makes Maglev a browser in Android's eyes,
+ * plugins/withShareIntents.js declares an `<activity-alias>` ([ALIAS]) that makes One Downloader a browser in Android's eyes,
  * enabled in the manifest. Turning the switch off disables that alias with [PackageManager.setComponentEnabledSetting]
  * and `DONT_KILL_APP`; turning it on goes back to the manifest value. The alias has no launcher entry, so there is
  * nothing to flash and the change is made at once. Android keeps the state, so nothing here needs a lock.
  */
 object OpenLinks {
     /** Fully qualified like the app icon aliases, so the PR and beta builds resolve the same class. */
-    const val ALIAS = "com.maglev.OpenWebLink"
+    const val ALIAS = "com.onedownloader.OpenWebLink"
 
     private const val TAG = "MaglevOpenLinks"
 
@@ -43,7 +43,7 @@ object OpenLinks {
         false
     }
 
-    /** Whether the alias is on, and whether Maglev holds the default browser role (false below Android 10). */
+    /** Whether the alias is on, and whether One Downloader holds the default browser role (false below Android 10). */
     fun state(context: Context): Map<String, Boolean> {
         val on = try {
             isOnState(context.packageManager.getComponentEnabledSetting(component(context)))

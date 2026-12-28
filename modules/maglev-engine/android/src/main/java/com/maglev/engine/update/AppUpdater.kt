@@ -38,7 +38,7 @@ object AppUpdater {
      */
     private const val GITHUB_HOST = "github.com"
     private const val GITHUB_CONTENT_SUFFIX = ".githubusercontent.com"
-    private const val PACKAGE = "com.maglev"
+    private const val PACKAGE = "com.onedownloader"
     /** GitHub refuses release files of 2 GiB or more; no update can be larger. There is no lower fixed cap. */
     private const val MAX_BYTES = 2048L * 1024 * 1024
     /** Room for the APK, the session's copy of it, and the installed app. */
@@ -66,7 +66,7 @@ object AppUpdater {
 
     private class UpdateException(val code: String, message: String, val reason: String? = null) : Exception(message)
 
-    private const val INVALID = "This update didn't pass Maglev's checks, so it wasn't installed."
+    private const val INVALID = "This update didn't pass One Downloader's checks, so it wasn't installed."
 
     /**
      * What `verify` holds the file to. [size] and [versionCode] are 0 when unknown (an unsigned offer); [signed] says
@@ -76,7 +76,7 @@ object AppUpdater {
      */
     class Expect(val sha256: String, val size: Long = 0L, val versionCode: Long = 0L, val signed: Boolean = false, val base: Long = 0L)
 
-    /** Null when every check passes. [lasting]: the refusal will not change on this phone until Maglev is updated. */
+    /** Null when every check passes. [lasting]: the refusal will not change on this phone until One Downloader is updated. */
     class Refusal(val reason: String, val lasting: Boolean)
 
     private fun expectFor(context: Context, sha256: String): Expect {
@@ -99,7 +99,7 @@ object AppUpdater {
     private fun failure(code: String, message: String): Map<String, Any?> = Json.failure(code, message)
 
     private fun managed(context: Context): Map<String, Any?>? =
-        if (InstallSource.managedBy(context) != null) failure("MANAGED", "Another app updates Maglev.") else null
+        if (InstallSource.managedBy(context) != null) failure("MANAGED", "Another app updates One Downloader.") else null
 
     // region download
 
@@ -115,7 +115,7 @@ object AppUpdater {
     fun download(context: Context, url: String, sha256: String, size: Long, requireVpn: Boolean = false): Map<String, Any?> {
         managed(context)?.let { return it }
         // A copy signed with another key can never install a release, so it never downloads one.
-        if (ReleaseSigner.isForeign(context)) return failure("FOREIGN_BUILD", "This copy of Maglev was built by someone else, so it can't update itself.")
+        if (ReleaseSigner.isForeign(context)) return failure("FOREIGN_BUILD", "This copy of One Downloader was built by someone else, so it can't update itself.")
         // VPN only (Settings > Network) also covers a download the user started by hand.
         if (requireVpn && network(context)["vpn"] != true) return failure("BLOCKED", "Your network settings block this download right now.")
         if (!isAllowedUrl(url)) return failure("UPDATE_INVALID", INVALID).plus("reason" to "unexpected address").also {
@@ -252,7 +252,7 @@ object AppUpdater {
             c.instanceFollowRedirects = false
             c.connectTimeout = CONNECT_TIMEOUT_MS
             c.readTimeout = READ_TIMEOUT_MS
-            c.setRequestProperty("User-Agent", "Maglev")
+            c.setRequestProperty("User-Agent", "OneDownloader")
             c.setRequestProperty("Accept", "application/octet-stream")
             if (from > 0) {
                 c.setRequestProperty("Range", "bytes=$from-")
@@ -607,7 +607,7 @@ object AppUpdater {
                     (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
                 val pi = PendingIntent.getBroadcast(context, id, intent, flags)
                 setInstalling(context, version)
-                // Only an install started from the open app brings Maglev back after it; a background or notification
+                // Only an install started from the open app brings One Downloader back after it; a background or notification
                 // install, and any update from another store, never opens the app on its own.
                 prefs(context).edit().putLong(KEY_RELAUNCH_AT, if (inForeground) System.currentTimeMillis() else 0L).apply()
                 UpdateStore.setInstalling(context, UpdateStore.Installing(code, sha, offer?.mode ?: UpdatePicker.MODE_BACKUP, file.absolutePath, id))
@@ -649,7 +649,7 @@ object AppUpdater {
         try { installer.abandonSession(id) } catch (e: Exception) { /* already gone */ }
     }
 
-    /** Opens "Install unknown apps" for Maglev (ACTION_MANAGE_UNKNOWN_APP_SOURCES). Returns an error message or null. */
+    /** Opens "Install unknown apps" for One Downloader (ACTION_MANAGE_UNKNOWN_APP_SOURCES). Returns an error message or null. */
     fun openInstallPermissionSettings(context: Context): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
         return try {

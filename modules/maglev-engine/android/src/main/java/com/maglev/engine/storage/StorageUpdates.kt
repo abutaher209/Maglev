@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 internal class GalleryMaintenance {
     private val worker = ThreadPoolExecutor(
         1, 1, 30, TimeUnit.SECONDS, ArrayBlockingQueue(1),
-        { task -> Thread(task, "Maglev gallery").apply { isDaemon = true } },
+        { task -> Thread(task, "One Downloader gallery").apply { isDaemon = true } },
         // While a pass is queued, further requests need no extra work.
         ThreadPoolExecutor.DiscardPolicy(),
     ).apply { allowCoreThreadTimeOut(true) }

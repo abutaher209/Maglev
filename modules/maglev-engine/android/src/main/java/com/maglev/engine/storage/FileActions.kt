@@ -34,7 +34,7 @@ object FileActions {
         if (!altSafPath.isNullOrEmpty()) {
             SafStorageManager.findInTree(context, parsed, altSafPath)?.uri?.let { return it }
         }
-        // [treeExact]: Maglev recorded where it saved this file, so a file of the same name elsewhere is not it.
+        // [treeExact]: One Downloader recorded where it saved this file, so a file of the same name elsewhere is not it.
         if (treeExact) return null
         return SafStorageManager.findInTree(context, parsed, relPath)?.uri
     }
@@ -46,22 +46,22 @@ object FileActions {
         object NoApp : OpenResult()
         /** The file is missing; [message] is plain English. */
         data class Failed(val message: String) : OpenResult()
-        /** The file may well be there, but Maglev can't read the folder it is in: the grant was revoked or the folder moved. */
+        /** The file may well be there, but One Downloader can't read the folder it is in: the grant was revoked or the folder moved. */
         data class NoAccess(val message: String) : OpenResult()
-        /** The system refused the hand-off to the other app. Says nothing about Maglev's folder access. */
+        /** The system refused the hand-off to the other app. Says nothing about One Downloader's folder access. */
         object Refused : OpenResult()
     }
 
     fun open(context: Context, outputFolder: String, relPath: String, altSafPath: String? = null, treeExact: Boolean = false, treeUri: String? = null): OpenResult {
         val uri = resolveUri(context, outputFolder, relPath, altSafPath, treeExact, treeUri)
-            ?: return if (folderGrantLost(context, outputFolder, relPath, treeUri)) OpenResult.NoAccess("Maglev can't read that folder") else OpenResult.Failed("File not found")
+            ?: return if (folderGrantLost(context, outputFolder, relPath, treeUri)) OpenResult.NoAccess("One Downloader can't read that folder") else OpenResult.Failed("File not found")
         return view(context, uri, relPath)
     }
 
-    /** Opens a document by its URI (the copy Maglev made in the user's folder). */
+    /** Opens a document by its URI (the copy One Downloader made in the user's folder). */
     fun openUri(context: Context, uri: Uri, name: String): OpenResult = view(context, uri, name)
 
-    /** The file isn't on a POSIX path and the folder it would be in is a picked folder Maglev no longer holds a grant for. */
+    /** The file isn't on a POSIX path and the folder it would be in is a picked folder One Downloader no longer holds a grant for. */
     private fun folderGrantLost(context: Context, outputFolder: String, relPath: String, treeUri: String?): Boolean {
         if (File(outputFolder, relPath).exists()) return false
         val tree = treeUri ?: StorageManager.copyTree(context, outputFolder) ?: return false
@@ -71,7 +71,7 @@ object FileActions {
     /**
      * ACTION_VIEW with the file's own type and a read grant, so the system picks the app. An APK with this type
      * opens the system installer, which shows its own confirm screen: nothing installs silently. From Android 8,
-     * when Maglev may not install apps yet, the installer itself says so and offers a Settings button, then carries
+     * when One Downloader may not install apps yet, the installer itself says so and offers a Settings button, then carries
      * on with the install once the user switches it on, so there is no check here.
      * https://developer.android.com/reference/android/content/Intent#ACTION_VIEW
      * https://developer.android.com/reference/android/Manifest.permission#REQUEST_INSTALL_PACKAGES
@@ -100,7 +100,7 @@ object FileActions {
         return start(context, chooser, "Sharing is not available")
     }
 
-    /** Shares a document by its URI (the copy Maglev made in the user's folder). Null on success, else a plain message. */
+    /** Shares a document by its URI (the copy One Downloader made in the user's folder). Null on success, else a plain message. */
     fun shareUri(context: Context, uri: Uri, name: String): String? {
         val send = Intent(Intent.ACTION_SEND)
             .setType(SafStorageManager.intentMimeFor(name))
@@ -291,7 +291,7 @@ object FileActions {
         return if (opened) null else "No file manager could open this folder"
     }
 
-    /** A download's own folder was deleted: Maglev still has access to the place it was in, and it isn't there. */
+    /** A download's own folder was deleted: One Downloader still has access to the place it was in, and it isn't there. */
     internal fun folderGone(location: FolderLocation?, granted: (String) -> Boolean, directory: (String, String) -> Any?): Boolean {
         if (location !is FolderLocation.Tree || !location.own) return false
         return try {

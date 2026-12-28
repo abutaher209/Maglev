@@ -257,9 +257,9 @@ class MuxJobsTest {
         assertEquals(2, told.calls.size)
     }
 
-    // ---- A join that closes Maglev --------------------------------------------------------------------------
+    // ---- A join that closes One Downloader --------------------------------------------------------------------------
 
-    /** What is on disk, and Maglev as it starts, crashes and is closed. */
+    /** What is on disk, and One Downloader as it starts, crashes and is closed. */
     private class Phone {
         var disk = JoinMarks()
         var writable = true
@@ -306,7 +306,7 @@ class MuxJobsTest {
 
     @Test fun joinsBesideTheOneThatCrashesMaglevAreNeverRefused() {
         val phone = Phone()
-        // Every start begins all of them, as the poll does; "bad" crashes Maglev whenever it runs.
+        // Every start begins all of them, as the poll does; "bad" crashes One Downloader whenever it runs.
         for (id in listOf("good", "bad", "fine")) phone.tries.begin(id)
         phone.start(crash = true)
         assertNull("nobody knows yet whose crash it was", phone.refuses("bad"))
@@ -373,7 +373,7 @@ class MuxJobsTest {
         var muxed = false
         val stopped = ArrayList<String>()
         MuxRunner.run(j, { _, _, _ -> muxed = true }, told::finish, tries = phone.tries, notTried = { _, m -> stopped.add(m) })
-        assertFalse("unmarked, it could close Maglev forever", muxed)
+        assertFalse("unmarked, it could close One Downloader forever", muxed)
         assertEquals(listOf(JoinTries.NOT_SAVED), stopped)
         phone.writable = true
         assertEquals(MuxOutcome.JOINED, MuxRunner.run(j, writeOutput, told::finish, tries = phone.tries))

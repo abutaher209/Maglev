@@ -90,7 +90,7 @@ export type BrowserPageEvent = {
 
 /**
  * A main-frame load the view didn't show. `list`: a filter list blocks the address as a page (`list` names it, or is
- * null when Maglev can't tell which). `couldntStart`: the first filter engine didn't come within two compile budgets.
+ * null when One Downloader can't tell which). `couldntStart`: the first filter engine didn't come within two compile budgets.
  */
 export type BrowserBlockedPageEvent = { url: string; reason: 'list' | 'couldntStart'; list: string | null };
 
@@ -115,7 +115,7 @@ export type BrowserDownloadRequestEvent = {
   name: string | null;
   userAgent: string;
   referer: string | null;
-  /** The address was typed or opened by Maglev with no Referer: the tab's previous page asked for nothing, so no Referer goes with the file. */
+  /** The address was typed or opened by One Downloader with no Referer: the tab's previous page asked for nothing, so no Referer goes with the file. */
   noReferer?: boolean;
   /** The page built this file itself (a blob or data link): `url` is a one-off address on this phone for the finished copy. */
   handed?: boolean;
@@ -182,7 +182,7 @@ export type BrowserHttpAuthEvent =
       realm: string;
       privateMode: boolean;
       reuse: boolean;
-      /** Who fills in and saves this sign-in. While it is the phone's password app, Maglev offers and saves nothing. */
+      /** Who fills in and saves this sign-in. While it is the phone's password app, One Downloader offers and saves nothing. */
       inCharge: PasswordCharge;
     };
 
@@ -241,9 +241,9 @@ export type MaglevBrowserProps = {
   /** Spinner colours for pull to reload (hex). */
   refreshColor?: string;
   refreshBackground?: string;
-  /** Maglev's resolved look (light, dark, OLED, or the phone's when on System). The page view takes its light or dark from this, not from the phone. */
+  /** One Downloader's resolved look (light, dark, OLED, or the phone's when on System). The page view takes its light or dark from this, not from the phone. */
   appDark?: boolean;
-  /** Allow algorithmic darkening of light-only pages. The app passes true when Maglev is dark and "Dark pages" is on. */
+  /** Allow algorithmic darkening of light-only pages. The app passes true when One Downloader is dark and "Dark pages" is on. */
   darkPages?: boolean;
   /** The script that finds media under a long press (`mediaHitScript()` in utils/browser/mediaHitScript.ts). */
   mediaHitScript?: string;
@@ -404,7 +404,7 @@ export function TabThumbnail({ tabId, privateMode, documentId, address }: Omit<T
 
 const NOT_AVAILABLE = "The browser isn't available in this build.";
 /** The screens show their own copy first (constants/copy.ts `noWebView`); this is the last guard. */
-const NO_WEBVIEW = "Maglev's browser needs Android System WebView or Chrome.";
+const NO_WEBVIEW = "One Downloader's browser needs Android System WebView or Chrome.";
 
 /**
  * False when this phone has no working WebView: Chrome and Android System WebView are both turned off or broken (seen on
@@ -476,7 +476,7 @@ try {
 }
 
 /**
- * `webViewAvailable()` as React state. Read again when Maglev comes back to the front (the person may have turned
+ * `webViewAvailable()` as React state. Read again when One Downloader comes back to the front (the person may have turned
  * Chrome or Android System WebView on in Settings) and when a browser view reports that it couldn't make its WebView.
  */
 export function useWebViewAvailable(): boolean {
@@ -484,7 +484,7 @@ export function useWebViewAvailable(): boolean {
   React.useEffect(() => {
     let alive = true;
     const recheck = () => setOk(webViewAvailable());
-    // A kept failure is asked again on the main thread when Maglev returns to the front.
+    // A kept failure is asked again on the main thread when One Downloader returns to the front.
     const reprobe = () => {
       if (webViewAvailable()) return;
       void recheckWebView().then((v) => {
@@ -509,8 +509,8 @@ export function useWebViewAvailable(): boolean {
 }
 
 /**
- * Whether only a new process can bring the browser back: `none` (no), `ready` (yes, and Maglev can restart now) or
- * `busy` (yes, but downloads, seeding or a video job are running, so Maglev won't restart itself). A WebView class that
+ * Whether only a new process can bring the browser back: `none` (no), `ready` (yes, and One Downloader can restart now) or
+ * `busy` (yes, but downloads, seeding or a video job are running, so One Downloader won't restart itself). A WebView class that
  * broke while no WebView was turned on stays broken until the process ends. `none` where there is no answer.
  */
 export type WebViewRestartState = 'none' | 'ready' | 'busy';
@@ -526,7 +526,7 @@ export function webViewRestartState(): WebViewRestartState {
 }
 
 /**
- * Ends Maglev's process and opens it again, only while nothing is running. Resolves only on refusal: `BUSY` when
+ * Ends One Downloader's process and opens it again, only while nothing is running. Resolves only on refusal: `BUSY` when
  * downloads started meanwhile, `FAILED` when the restart couldn't start. Never throws.
  */
 export async function restartMaglev(): Promise<{ ok: boolean; code?: 'BUSY' | 'FAILED' }> {
@@ -540,7 +540,7 @@ export async function restartMaglev(): Promise<{ ok: boolean; code?: 'BUSY' | 'F
 }
 
 /**
- * Ends Maglev's process and opens it again because the downloader never answered its start. For a tap while the app still
+ * Ends One Downloader's process and opens it again because the downloader never answered its start. For a tap while the app still
  * waits: nothing else gets past a start that hangs. Resolves only when the restart couldn't begin (false). Never throws.
  */
 export async function restartStalledStart(): Promise<boolean> {
@@ -687,7 +687,7 @@ export type FilterListState = {
   id: string;
   /** The address it updates from. */
   url: string | null;
-  /** An address added before 1.4 (a hosts file), not one of Maglev's own lists. */
+  /** An address added before 1.4 (a hosts file), not one of One Downloader's own lists. */
   custom: boolean;
   on: boolean;
   /** Its text is on the phone (the APK's lists always are; StevenBlack and added addresses once downloaded). */
@@ -728,7 +728,7 @@ export type FilterConfig = {
   custom: { id: string; url: string }[];
   /** The address and format of each switched-on list from uBlock Origin's catalog (`ubo:` ids). */
   catalog: { id: string; url: string; format: 'standard' | 'hosts' }[];
-  /** Catalog lists Maglev switched on itself this session: a failed first download is retried, not switched back off. */
+  /** Catalog lists One Downloader switched on itself this session: a failed first download is retried, not switched back off. */
   quiet: string[];
 };
 
@@ -844,7 +844,7 @@ export async function clearTabStates(): Promise<void> {
   }
 }
 
-/** Tells native whether to empty the history when Maglev closes. Resolves quietly where there is no native module. */
+/** Tells native whether to empty the history when One Downloader closes. Resolves quietly where there is no native module. */
 export async function setHistoryWipeOnClose(enabled: boolean): Promise<void> {
   try {
     if (typeof Native?.setHistoryWipeOnClose === 'function') await Native.setHistoryWipeOnClose(enabled);
@@ -854,7 +854,7 @@ export async function setHistoryWipeOnClose(enabled: boolean): Promise<void> {
 }
 
 /**
- * How many times native emptied the history because Maglev closed. JS compares it with the last
+ * How many times native emptied the history because One Downloader closed. JS compares it with the last
  * count it saw to know the in-memory tabs are stale. 0 where there is no native module (the mock).
  */
 export async function getHistoryWipeCount(): Promise<number> {

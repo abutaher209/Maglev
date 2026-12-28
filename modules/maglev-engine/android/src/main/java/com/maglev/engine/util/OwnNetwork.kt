@@ -10,7 +10,7 @@ import java.net.Proxy
 import java.net.URL
 
 /**
- * Keeps an outside site from sending Maglev to the user's own network or to the phone itself. Where a request starts is
+ * Keeps an outside site from sending One Downloader to the user's own network or to the phone itself. Where a request starts is
  * what the user typed or subscribed to: a start on the own network (a NAS, a self-hosted feed) may redirect anywhere, as
  * before. No outside host, the start or a later hop, may redirect to an own-network address.
  */
@@ -87,7 +87,7 @@ object OwnNetwork {
                 conn.connectTimeout = timeoutMs
                 conn.readTimeout = timeoutMs
                 conn.instanceFollowRedirects = false
-                conn.setRequestProperty("User-Agent", "Maglev")
+                conn.setRequestProperty("User-Agent", "OneDownloader")
                 if (conn.responseCode !in REDIRECTS) return conn
                 val next = conn.getHeaderField("Location")?.let { URL(url, it) }
                 if (next == null || !next.protocol.equals(url.protocol, ignoreCase = true)) return conn

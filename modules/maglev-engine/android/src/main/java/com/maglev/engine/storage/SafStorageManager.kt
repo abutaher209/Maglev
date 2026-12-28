@@ -765,7 +765,7 @@ object SafStorageManager {
     }.getOrNull()
 
     /**
-     * How many of [paths] are still in the picked folder after a removal. A folder Maglev has lost access to can't be
+     * How many of [paths] are still in the picked folder after a removal. A folder One Downloader has lost access to can't be
      * looked at, so everything in it counts as still there.
      */
     internal fun filesStillIn(context: Context, tree: Uri, paths: Collection<String>): Int {
@@ -855,7 +855,7 @@ object SafStorageManager {
     }
 
     /**
-     * Copies one torrent file into the tree at [relativePath] and never replaces a file Maglev didn't write. [earlier]
+     * Copies one torrent file into the tree at [relativePath] and never replaces a file One Downloader didn't write. [earlier]
      * is a path hint from an earlier run. An exact byte match can be reused. A mismatched document stays in place
      * and the copy gets a free name. [record] can refuse publication before the provider writes the final document. It is
      * also given the document about to be published, so a start after process death can find out what became of it.
@@ -1076,7 +1076,7 @@ object SafStorageManager {
         return first.copy(fellBackToRoot = fellBack, resolvedSubfolder = actualSub)
     }
 
-    /** True when the provider lets Maglev rename the document at [uri] (some SD cards and cloud providers don't). */
+    /** True when the provider lets One Downloader rename the document at [uri] (some SD cards and cloud providers don't). */
     private fun renameSupported(context: Context, uri: Uri): Boolean = try {
         context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_FLAGS), null, null, null)?.use { c ->
             c.moveToFirst() && (c.getInt(0) and DocumentsContract.Document.FLAG_SUPPORTS_RENAME) != 0
@@ -1280,7 +1280,7 @@ object SafStorageManager {
         if (onCreated?.invoke(actualName, PublicationAttempt(target.uri.toString(), origin)) == false) {
             return CopyOutcome(null, null, null, cancelled = true)
         }
-        // Marked as Maglev's own before any byte goes in, so a run after process death checks this exact document.
+        // Marked as One Downloader's own before any byte goes in, so a run after process death checks this exact document.
         if (pendingKey != null && !StorageManager.markPendingFinal(context, pendingKey, actualName, dir.uri.toString(), target.uri.toString())) {
             val removed = deleteDocument(context, target.uri)
             return CopyOutcome("Couldn't record the file in your folder.", null, null,
@@ -1346,7 +1346,7 @@ object SafStorageManager {
             } else {
                 dir.findFile(target)?.let { SafTreeCache.Entry(it, it.name ?: target) }
             } ?: return null
-            if (!oldEntry.node.isFile) return "A folder named $target is in the way. Rename or remove it, then Maglev will try again."
+            if (!oldEntry.node.isFile) return "A folder named $target is in the way. Rename or remove it, then One Downloader will try again."
             return if (try { oldEntry.node.delete() } catch (_: Exception) { false }) {
                 cache?.removeChild(dirKey, oldEntry.name)
                 null
@@ -1359,7 +1359,7 @@ object SafStorageManager {
         if (replaceExisting) {
             val blocker = if (cache != null) cache.findChildExact(context, dir, dirKey, first)?.node else dir.findFile(first)
             if (blocker != null && !blocker.isFile) return CopyOutcome(
-                "A folder named $first is in the way. Rename or remove it, then Maglev will try again.", null, null,
+                "A folder named $first is in the way. Rename or remove it, then One Downloader will try again.", null, null,
             )
         }
         val tag = java.util.UUID.randomUUID().toString().take(8)
@@ -1481,7 +1481,7 @@ object SafStorageManager {
         val found = landed(context, placedUri, source.length())
         if (found == Landed.WHOLE) return placed
         val label = placed.name ?: first
-        // Proven cut off, and Maglev just made it, so it goes; when it can't be deleted, the mark stays and the next run
+        // Proven cut off, and One Downloader just made it, so it goes; when it can't be deleted, the mark stays and the next run
         // checks it again. One that can't be read back may well be whole, so it stays with its mark for the next run.
         val removed = found == Landed.SHORT && onTarget == null && deleteDocument(context, placedUri)
         if (removed) {
@@ -1497,7 +1497,7 @@ object SafStorageManager {
     }
 
     /**
-     * Deletes the temp document Maglev recorded at [uriStr], but only while it still carries the temp marker, so a
+     * Deletes the temp document One Downloader recorded at [uriStr], but only while it still carries the temp marker, so a
      * provider that keeps the same URI across a rename can't lose a finished file. True when nothing is left to do.
      */
     private fun removeTemp(context: Context, uriStr: String): Boolean {

@@ -3,7 +3,7 @@ package com.maglev.engine.videosites.signin
 import android.content.Context
 
 /**
- * Where a read's account comes from, and what Maglev knows about a site's sign-in (specs/video-sites-cookies: Where your
+ * Where a read's account comes from, and what One Downloader knows about a site's sign-in (specs/video-sites-cookies: Where your
  * account comes from; decision 16). Reads the jar and the file, never the list or the grants (those are
  * [SignInGrants.allows], step 0). Holds no lock while it touches `CookieManager`.
  */
@@ -49,7 +49,7 @@ object SignInSources {
     }
 
     /**
-     * "Maglev knows the browser is signed in" (decision 16, without the file): for `youtube.com`, yt-dlp's auth-cookie check
+     * "One Downloader knows the browser is signed in" (decision 16, without the file): for `youtube.com`, yt-dlp's auth-cookie check
      * passes on the jar and the stale flag is clear; for a site with a login cookie (Instagram's `sessionid`), the jar has
      * it and the site's stale flag is clear (a refused read sets it; a sign-in that changes the cookie clears it); for any other site, the "signed in here" record is set and the jar still has cookies for it. Cookies from visiting a site never count.
      */
@@ -84,7 +84,7 @@ object SignInSources {
         }
     }
 
-    /** True when Maglev knows you're signed in to [site]: see [snapshot]. */
+    /** True when One Downloader knows you're signed in to [site]: see [snapshot]. */
     fun known(c: Context, site: String): Boolean = snapshot(c, site).known
 
     /**

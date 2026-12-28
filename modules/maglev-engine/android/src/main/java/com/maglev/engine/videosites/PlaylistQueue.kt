@@ -54,9 +54,9 @@ internal class QueueCloseRetryGate {
  *   queue checks first: a `storage_full` pause before each entry, and the free space before adding one whose size is
  *   known. A shortage stops the queue. A file over the card's limit fails only that entry.
  * - Before an entry is marked `adding` it is looked up in Transfers by its page link and kind (sound or picture): there
- *   it ends `duplicate` ("Already in Maglev") and is never added, so adding the same playlist again adds only what is new.
+ *   it ends `duplicate` ("Already in One Downloader") and is never added, so adding the same playlist again adds only what is new.
  *   For marked post entries, the same post, media kind and original digest must match even if the item moved.
- * - After Android closed Maglev, recovery checks the origin mark in Transfers. Legacy playlist entries
+ * - After Android closed One Downloader, recovery checks the origin mark in Transfers. Legacy playlist entries
  *   without a selection identity can also match an unmarked download by page link.
  * - A read can end on a code every later entry would get too (a rate limit, private browsing, a cookies file that can't be
  *   read, a browser that can't share its sign-in, no sign-in for the site): [stopItself] (`ListStopsItself`) gives the
@@ -86,7 +86,7 @@ object PlaylistQueue {
 
     /**
      * Serializes `EngineHost.addTorrent()` / `addDownload()` against [stop], [undo], [takeBack], [startAll], and
-     * `EngineHost` Stop Maglev holds. Aliased to [VideoWork.lock] so `EngineHost` and `VideoJobs` share the same
+     * `EngineHost` Stop One Downloader holds. Aliased to [VideoWork.lock] so `EngineHost` and `VideoJobs` share the same
      * outer lock without changing their callers. Lock ordering when needed:
      * [retryLock] -> [restoreAdmissionLock] -> [addLock] -> [VideoWork.stateLock].
      */
@@ -212,7 +212,7 @@ object PlaylistQueue {
         (spec["subfolder"] as? String)?.trim()?.take(200)?.takeIf { it.isNotEmpty() }?.let { q.put("subfolder", it) }
         // Restore and Add to queue both save a hold for every later child, including after restart.
         if (spec["paused"] == true) q.put("paused", true)
-        // The grant first, then the queue (a grant after it could be lost to Android closing Maglev in between, and the queue
+        // The grant first, then the queue (a grant after it could be lost to Android closing One Downloader in between, and the queue
         // would run again with no yes). A grant that can't be written means no queue: never one that silently has no yes.
         if (useAccount && usedSite != null) {
             try {
@@ -227,7 +227,7 @@ object PlaylistQueue {
             }
         }
         // Replace the parent in one atomic write. Cancel sees either the job or its queue, and a restart cannot retry
-        // a job whose queue was already saved. A Stop Maglev since the job's check holds the same id across the write.
+        // a job whose queue was already saved. A Stop One Downloader since the job's check holds the same id across the write.
         val held = try {
             synchronized(addLock) {
                 if (parentJob != null) {
@@ -423,7 +423,7 @@ object PlaylistQueue {
             if (restored && !canResume()) return Json.failure("BUSY", "This list is paused.")
             val paused = q.optBoolean("paused")
             if (paused && restored && !recover(q)) {
-                return Json.failure("BUSY", "Maglev couldn't read its downloads. Try again.")
+                return Json.failure("BUSY", "One Downloader couldn't read its downloads. Try again.")
             }
             val list = entries(q)
             if (paused) {
@@ -738,7 +738,7 @@ object PlaylistQueue {
     internal fun resumeOwnedDownload(
         id: String, origin: String, snap: Map<String, Any?>, resume: (String) -> Map<String, Any?>,
     ): Map<String, Any?> {
-        if (snap["ok"] != true) return Json.failure("BUSY", "Maglev couldn't read its downloads. Try again.")
+        if (snap["ok"] != true) return Json.failure("BUSY", "One Downloader couldn't read its downloads. Try again.")
         if (Json.list(snap["downloads"]).none { it["id"] == id && it["origin"] == origin }) {
             return Json.failure("NOT_FOUND", "That restored download is gone.")
         }
@@ -770,7 +770,7 @@ object PlaylistQueue {
                     q.put("state", "stopped")
                     VideoWork.save(c, q, sync = true)
                     checkpoint.markSynced()
-                    // A stopped queue has no work left: a hold Stop Maglev put on it ends, so VideoWork.busy can cache again.
+                    // A stopped queue has no work left: a hold Stop One Downloader put on it ends, so VideoWork.busy can cache again.
                     EngineHost.unholdVideo(c, id)
                 }
             }
@@ -787,7 +787,7 @@ object PlaylistQueue {
         try { beginUndo(c, id, post = true) } catch (t: Throwable) { saveFailure(t, "videos") }
 
     /**
-     * Starts the runner thread when it isn't running. [resumeId]: you retried or undid that queue, so a hold Stop Maglev
+     * Starts the runner thread when it isn't running. [resumeId]: you retried or undid that queue, so a hold Stop One Downloader
      * put on it ends; other held queues stay held.
      */
     fun kick(c: Context, resumeId: String? = null) {
@@ -801,7 +801,7 @@ object PlaylistQueue {
                 resumeCleanup(c)
                 drained = loop(c)
             } catch (t: Throwable) {
-                // Out of memory too: the lists stay on disk and the next start goes on, where letting it through would close Maglev.
+                // Out of memory too: the lists stay on disk and the next start goes on, where letting it through would close One Downloader.
                 Log.w(TAG, "queue runner stopped: ${t.javaClass.simpleName}")
             } finally {
                 running.set(false)
@@ -817,7 +817,7 @@ object PlaylistQueue {
         val now = System.currentTimeMillis()
         return VideoWork.all(c).firstOrNull {
             it.optString("kind") == "queue" && it.optString("state") in LIVE && (undoRetryAt[it.optString("id")] ?: 0L) <= now &&
-                // What Stop Maglev holds waits for its Resume.
+                // What Stop One Downloader holds waits for its Resume.
                 !EngineHost.videoHeld(c, it.optString("id"))
         }
     }
@@ -1222,11 +1222,11 @@ object PlaylistQueue {
     }
 
     /**
-     * Runs queues until none is running. True when it left for that reason (a queue Stop Maglev holds doesn't count as
+     * Runs queues until none is running. True when it left for that reason (a queue Stop One Downloader holds doesn't count as
      * running: it stays as it is on disk until you resume it); false when the engine didn't start.
      */
     private fun loop(c: Context): Boolean {
-        // Nothing to run, nor a batch waiting for Wi-Fi (or only queues Stop Maglev holds): never start the engine for it.
+        // Nothing to run, nor a batch waiting for Wi-Fi (or only queues Stop One Downloader holds): never start the engine for it.
         val held = EngineHost.videoHeldIds(c)
         val idle = VideoWork.all(c).none {
             it.optString("kind") == "queue" && it.optString("state") in LIVE + "waitingNetwork" && it.optString("id") !in held
@@ -1236,10 +1236,10 @@ object PlaylistQueue {
             Log.w(TAG, "engine didn't start; the queue waits for the next start")
             return false
         }
-        // A batch that waited for Wi-Fi before Android closed Maglev carries on when Wi-Fi is there now.
+        // A batch that waited for Wi-Fi before Android closed One Downloader carries on when Wi-Fi is there now.
         if (!EngineHost.wifiOnlyBlocked()) wakeWaiting(c)
         while (true) {
-            // A queue Stop Maglev held meanwhile is skipped here; one whose add was on its way is held at that add.
+            // A queue Stop One Downloader held meanwhile is skipped here; one whose add was on its way is held at that add.
             val q = nextRunning(c) ?: return true
             val qid = q.getString("id")
             if (q.optString("state") == "undoing") {
@@ -1296,7 +1296,7 @@ object PlaylistQueue {
                 runEntry(c, q, e, iterSnap)
             } catch (t: Throwable) {
                 // One entry going wrong in an unexpected way still gets a result, so the queue moves on and finishes. An error
-                // counts too (out of memory, a page nested too deep): it would close Maglev, and every start would read the entry again.
+                // counts too (out of memory, a page nested too deep): it would close One Downloader, and every start would read the entry again.
                 Log.w(TAG, "entry failed: ${t.javaClass.simpleName}")
                 val eid = e.optString("id")
                 update(c, qid, eid, settled = true) { _, y -> y.put("result", "failed").put("code", VideoSites.FAILED) }
@@ -1321,7 +1321,7 @@ object PlaylistQueue {
     /** Puts every batch that waited for Wi-Fi back to running. True when there was one. */
     private fun wakeWaiting(c: Context): Boolean = synchronized(addLock) {
         var any = false
-        // A batch Stop Maglev holds stays as it is: its Resume wakes it, through the runner.
+        // A batch Stop One Downloader holds stays as it is: its Resume wakes it, through the runner.
         val held = EngineHost.videoHeldIds(c)
         for (q in VideoWork.all(c)) {
             if (q.optString("kind") == "queue" && q.optString("state") == "waitingNetwork" && q.optString("id") !in held) {
@@ -1357,7 +1357,7 @@ object PlaylistQueue {
      * not here: it is read from the queue under the lock (`holdOf`), so a Start all is seen by an add that was already prepared.
      */
     /**
-     * True when [downloads] hold [link]'s page of the given kind (sound or picture) still in Maglev: any state but a failed
+     * True when [downloads] hold [link]'s page of the given kind (sound or picture) still in One Downloader: any state but a failed
      * (`error`) or removed (`gone`) one. Waiting for a new link (`needs_link`) counts: its bytes are kept and it goes on.
      */
     internal fun copyInMaglev(downloads: List<Map<String, Any?>>, link: VideoWork.PageLink, sound: Boolean): Boolean =
@@ -1478,8 +1478,8 @@ object PlaylistQueue {
     }
 
     /**
-     * Runs [add] under [addLock], after checking the queue still runs and Stop Maglev doesn't hold it (Stop, Undo and
-     * Stop Maglev take the same lock, so nothing is added after the tap), and writes its answer on the entry.
+     * Runs [add] under [addLock], after checking the queue still runs and Stop One Downloader doesn't hold it (Stop, Undo and
+     * Stop One Downloader take the same lock, so nothing is added after the tap), and writes its answer on the entry.
      * Null when it did not run; otherwise true when the disk is full.
      */
     private fun commit(
@@ -1522,7 +1522,7 @@ object PlaylistQueue {
     ): Boolean? = synchronized(lock) {
         val fresh = store.load(dir, qid) ?: return@synchronized null
         if (fresh.optString("state") != "running") return@synchronized null
-        // Stop Maglev, tapped while this entry was read: the entry stays at `adding` and is looked up, then added,
+        // Stop One Downloader, tapped while this entry was read: the entry stays at `adding` and is looked up, then added,
         // when you resume the queue.
         if (isHeld(qid)) return@synchronized null
         val res = add(fresh)
@@ -1787,12 +1787,12 @@ object PlaylistQueue {
         val eid = e.getString("id")
         val url = e.getString("url")
         val batch = q.optBoolean("batch")
-        // An entry left at "adding" when Android closed Maglev may have reached the engine just before: look first.
+        // An entry left at "adding" when Android closed One Downloader may have reached the engine just before: look first.
         if (e.optString("result") == "adding") {
             val list = Json.list(iterSnap["downloads"])
             // Every queue finds its own add by its mark, so the same link added from elsewhere meanwhile is not taken as ours.
             // A playlist entry written at `adding` by an older build has no mark on its add: it is found by page link, of the
-            // kind the entry was going to save (sound or picture) when the entry says, and only a copy still in Maglev.
+            // kind the entry was going to save (sound or picture) when the entry says, and only a copy still in One Downloader.
             val found = BatchRules.recoveredAdd(list, qid, eid, batch || protectsExistingDownload(q)) {
                 if (legacyPost(q, e)) return@recoveredAdd null
                 val link = VideoWork.PageLink(url)
@@ -1898,9 +1898,9 @@ object PlaylistQueue {
         val output = audio?.outputBytes ?: option?.outputBytes
         if (!checkEntrySpace(c, qid, eid, need, output, folderOf(q))) return
         // Ownership is decided in the same step as `adding` using one fresh post-read snapshot, reused by commit's refreshedOther.
-        // A playlist is looked up too, as the model's MarkAdding has it: a video already in Maglev ends "Already in Maglev"
+        // A playlist is looked up too, as the model's MarkAdding has it: a video already in One Downloader ends "Already in One Downloader"
         // and is not added again, so adding the same playlist twice adds only what is new (and never a "(1)" copy). So is a
-        // Quick card job of the same page still on its way. A download that failed (`error`) is not "in Maglev": adding the
+        // Quick card job of the same page still on its way. A download that failed (`error`) is not "in One Downloader": adding the
         // playlist again is how its videos are got back, so it is added anew (its failed row stays until you remove it).
         val claimSnap = snapshot()
         // A copy of the same page that is the other kind (sound or picture) is a request to add it, as on the Quick card.
@@ -1967,7 +1967,7 @@ object PlaylistQueue {
      * The engine refused the add as the same link as a download of this page that failed (a fresh read can still give the
      * same links): that download is tried again instead, and the entry says it went in. It was there first, so it is
      * marked `preexisting` and a batch's Undo leaves it. The retry starts a download, so it is an add like any other: it
-     * runs under [addLock] on the queue as it is now, only while the queue runs, as in `commit`. Held by Stop Maglev, the
+     * runs under [addLock] on the queue as it is now, only while the queue runs, as in `commit`. Held by Stop One Downloader, the
      * entry goes back to waiting and is read again when you resume the queue. Restores and queued posts leave the existing
      * download alone. A held batch can keep `retake` for its own release.
      */
@@ -1986,7 +1986,7 @@ object PlaylistQueue {
                 EngineHost.retryDownload(id)["ok"] == true -> update(c, qid, eid, settled = true) { _, y ->
                     y.put("result", "added").put("downloadId", id).put("preexisting", true)
                 }
-                // The retry was refused: the entry keeps what the add wrote (Already in Maglev).
+                // The retry was refused: the entry keeps what the add wrote (Already in One Downloader).
                 else -> Unit
             }
         }
@@ -2226,7 +2226,7 @@ object PlaylistQueue {
         synchronized(addLock) {
             val fresh = VideoWork.load(c, qid) ?: return
             if (fresh.optString("state") != "running") return
-            // Held by Stop Maglev, as in `commit`.
+            // Held by Stop One Downloader, as in `commit`.
             if (EngineHost.videoAddHeld(c, qid)) return
             val folder = q.optString("folder").ifEmpty { null }
             val res = EngineHost.addDownload(photo.url, VideoSiteInfo.photoAddOptions(photo, url, name, folder, noSite = hidden, account = account) + ("origin" to BatchRules.mark(qid, eid)) + playlistExtra(q, e) + mediaAddOptions(fresh))

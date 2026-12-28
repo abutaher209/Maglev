@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *   `JobAdds` (the add and its result written under one lock) and [lookUp] is `JobLooksUp`.
  * - A job is `added` by deleting its file; `failed` keeps a line on Transfers and posts a notification with the reason
  *   and one action, so a muted channel can't hide it.
- * - After Android closed Maglev, a job saved by another process ([PROC]) at `reading` reads again, and one at `adding`
+ * - After Android closed One Downloader, a job saved by another process ([PROC]) at `reading` reads again, and one at `adding`
  *   looks in Transfers before a single add. A whole-post job resumes handing off to its queue, which replaces the job.
  */
 object VideoJobs {
@@ -50,7 +50,7 @@ object VideoJobs {
     /** How long a job waits for the server to say whether the link is a file ([askForFile]), as long as the card does. */
     private const val ASK_MS = 15_000L
 
-    /** This process. A job saved by another one was cut off when Android closed Maglev. */
+    /** This process. A job saved by another one was cut off when Android closed One Downloader. */
     private val PROC = VideoWork.newId("proc")
 
     private val running: MutableSet<String> = Collections.synchronizedSet(HashSet())
@@ -160,7 +160,7 @@ object VideoJobs {
 
     /**
      * Saves with job [j] the file it may end on, and whether private browsing was open at the tap: the private tab may be
-     * closed, or Maglev started again, before the job ends. Only an explicit choice can enable an account for the video.
+     * closed, or One Downloader started again, before the job ends. Only an explicit choice can enable an account for the video.
      * Stats keeps no site, and any fallback file still goes without the normal session.
      */
     internal fun rememberTap(j: JSONObject, file: QuickShareAdd.Info?, askFile: Boolean, noSession: Boolean) {
@@ -298,7 +298,7 @@ object VideoJobs {
         return if (removedJob) mapOf("ok" to true) else Json.failure("NOT_FOUND", "Couldn't finish Undo. Check Transfers.")
     }
 
-    /** Runs every job on disk that still has work, except those Stop Maglev holds. Safe to call any number of times. */
+    /** Runs every job on disk that still has work, except those Stop One Downloader holds. Safe to call any number of times. */
     fun resume(c: Context) {
         val ids = synchronized(VideoWork.lock) {
             val held = EngineHost.videoHeldIds(c)
@@ -331,7 +331,7 @@ object VideoJobs {
 
     /**
      * One runner thread per job; a job already running here isn't started twice. [byUser]: you started the job or tapped
-     * Try again, so a hold Stop Maglev put on this job ends; other held jobs stay held.
+     * Try again, so a hold Stop One Downloader put on this job ends; other held jobs stay held.
      */
     private fun kick(c: Context, id: String, byUser: Boolean = true) {
         if (byUser) EngineHost.unholdVideo(c, id)
@@ -361,7 +361,7 @@ object VideoJobs {
     }
 
     private fun run(c: Context, id: String) {
-        // Stop Maglev holds this job: it stays as it is on disk, and the engine is never started again for it.
+        // Stop One Downloader holds this job: it stays as it is on disk, and the engine is never started again for it.
         if (EngineHost.videoHeld(c, id)) return
         if (!QuickShareAdd.startEngine(c)) {
             fail(c, id, "ENGINE_UNAVAILABLE")
@@ -373,7 +373,7 @@ object VideoJobs {
             val cutOff = j.optString("proc") != PROC
             when (j.optString("state")) {
                 "waiting" -> if (!awaitReadSlot(c, id) || !startRead(c, id)) return
-                // A read cut off by Android closing Maglev died with it: read again.
+                // A read cut off by Android closing One Downloader died with it: read again.
                 "reading" -> if (!read(c, j, fresh = cutOff || j.optBoolean("fresh"))) return
                 "adding" -> if (cutOff) { if (!lookUp(c, id)) return } else if (!add(c, id)) return
                 else -> return
@@ -561,7 +561,7 @@ object VideoJobs {
     }
 
     /**
-     * `JobLooksUp`: a job at `adding` when Android closed Maglev may have reached the engine just before. Found in
+     * `JobLooksUp`: a job at `adding` when Android closed One Downloader may have reached the engine just before. Found in
      * Transfers by its page link, it's added; otherwise this process adds it now.
      */
     private fun lookUp(c: Context, id: String): Boolean {
@@ -631,7 +631,7 @@ object VideoJobs {
         if (noVideo && addKnownFile(c, id)) return false
         // The default for a mixed post submitted without the chooser is to save all identifiable items.
         if (info != null && queuePost(info, quality, videoOnly, audioOnly)) {
-            // A Stop Maglev since the read holds the job here, as at the add below: its photos aren't handed on.
+            // A Stop One Downloader since the read holds the job here, as at the add below: its photos aren't handed on.
             if (synchronized(VideoWork.lock) { EngineHost.videoAddHeld(c, id) }) return false
             return addPhotos(c, j, info, withVideos = info.mixed, queued = j.optBoolean("queued"))
         }
@@ -667,7 +667,7 @@ object VideoJobs {
             synchronized(VideoWork.lock) {
                 val fresh = VideoWork.load(c, id) ?: return false
                 if (fresh.optString("state") != "adding") return false
-                // Stop Maglev, tapped during the read: the job stays at `adding` (EngineHost.videoAddHeld).
+                // Stop One Downloader, tapped during the read: the job stays at `adding` (EngineHost.videoAddHeld).
                 if (EngineHost.videoAddHeld(c, id)) return false
                 // Another job for this page link may have added it since the check above: one live job at a time is not
                 // enough when a failed job is retried beside a new share, so look again right before the add.
@@ -742,7 +742,7 @@ object VideoJobs {
         val j = VideoWork.load(c, id) ?: return false
         val file = j.optJSONObject("file")
         if ((file == null && !j.optBoolean("askFile")) || j.optString("state") !in BUSY) return false
-        // Stop Maglev holds the job as it is, also when it may still have to ask.
+        // Stop One Downloader holds the job as it is, also when it may still have to ask.
         if (EngineHost.videoAddHeld(c, id)) return true
         if (file == null || (notRead && isPageData(c, j))) return false
         val info = QuickShareAdd.Info(
@@ -812,7 +812,7 @@ object VideoJobs {
     }
 
     /**
-     * The video is already in Transfers: that is an answer, not a failure. The job ends with the "Already in Maglev"
+     * The video is already in Transfers: that is an answer, not a failure. The job ends with the "Already in One Downloader"
      * notice and leaves no failed line behind (a red "Couldn't add the video" that no later download would clear).
      */
     private fun alreadyIn(c: Context, id: String, audio: Boolean, ordinaryVideo: Boolean) {
@@ -893,9 +893,9 @@ object VideoJobs {
 
     /**
      * What the job saves, as the card switches itself: a read with only sound (a SoundCloud track) saves sound whatever
-     * Save as says, and one with no sound Maglev can save saves the picture. Audio follows the Audio settings (format,
+     * Save as says, and one with no sound One Downloader can save saves the picture. Audio follows the Audio settings (format,
      * sound quality, MP3 bitrate); a picture row follows [quality], or the Video quality setting ([videoQuality]) when the
-     * job was saved as Audio. Both null when the read has no row Maglev can save.
+     * job was saved as Audio. Both null when the read has no row One Downloader can save.
      */
     internal fun kindFor(
         info: VideoSiteInfo.Info, quality: String, prefs: QuickSharePrefs.AudioPrefs, videoQuality: String,

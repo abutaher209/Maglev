@@ -7,7 +7,7 @@ import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
 import java.nio.file.attribute.BasicFileAttributes
 
-/** A phone's Keystore, as far as Maglev can tell it from outside. */
+/** A phone's Keystore, as far as One Downloader can tell it from outside. */
 internal class FakeCrypto : PasswordCrypto {
     var screenLock = true
     /** The person has just unlocked. */

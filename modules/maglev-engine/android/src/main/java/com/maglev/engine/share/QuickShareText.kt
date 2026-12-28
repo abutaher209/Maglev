@@ -10,7 +10,7 @@ object QuickShareText {
     const val SAVES_TO = "Saves to"
     const val DOWNLOAD = "Download"
     const val DOWNLOAD_ANYWAY = "Download anyway"
-    const val OPEN_IN_MAGLEV = "Open in Maglev"
+    const val OPEN_IN_MAGLEV = "Open in One Downloader"
     const val FREE_UP_SPACE = "Free up space"
     const val FIND_VIDEOS = "Find media on this page"
     const val CLOSE = "Close"
@@ -35,17 +35,17 @@ object QuickShareText {
     const val NO_LINK = "No link in what you shared"
     const val COPY_DETAILS = "Copy details"
     const val DETAILS_COPIED = "Copied. Paste it into your bug report."
-    const val ALREADY_IN = "Already in Maglev"
+    const val ALREADY_IN = "Already in One Downloader"
     const val ADD_TO_QUEUE = "Add to queue"
     const val ADDED_TO_QUEUE = "Added to queue"
     const val ADDING_TO_QUEUE = "Adding to queue"
-    const val ADDED = "Added to Maglev"
+    const val ADDED = "Added to One Downloader"
     const val REPAIR = "Restore torrent details"
     const val REPAIR_NOTE = "Your folder and file choices stay the same."
     const val REPAIRED = "Torrent details restored."
-    const val ADDED_SERVICE_LATER = "Added to Maglev. It starts when you open the app."
+    const val ADDED_SERVICE_LATER = "Added to One Downloader. It starts when you open the app."
     const val COULD_NOT_ADD = "Couldn't add that. Try again."
-    const val ENGINE_FAILED = "Maglev couldn't start. Open the app and try again."
+    const val ENGINE_FAILED = "One Downloader couldn't start. Open the app and try again."
 
     /** The low-space line: the space to free, as formatted by the card. Mirrors `quickShareCopy.notEnoughSpace`. */
     /** A file over 4 GB for a folder on a FAT32 SD card. Same words as the engine's FILE_TOO_LARGE and the app's sheets (CARD_TOO_BIG_TEXT in utils/downloadCopy.ts). */
@@ -91,12 +91,12 @@ object QuickShareText {
         code == "SITE_MAY_NEED_LOGIN" && browser &&
             ((main == "SIGN_IN" && other == "TRY_ACCOUNT") || (main == "TRY_ACCOUNT" && other == "SIGN_IN"))
     const val UPDATE_NOW = "Update now"
-    const val ADDING_TO_MAGLEV = "Adding to Maglev"
+    const val ADDING_TO_MAGLEV = "Adding to One Downloader"
     const val SLOW_TITLE = "This site is taking too long"
-    const val SLOW_BODY = "Maglev keeps trying for a little longer. You can also open it in Maglev's browser."
+    const val SLOW_BODY = "One Downloader keeps trying for a little longer. You can also open it in One Downloader's browser."
     const val PLAYLIST_TITLE = "This link is a playlist"
     const val PLAYLIST_BODY = "Choose which videos to download."
-    const val TOO_LONG_BODY = "Try again, or open it in Maglev's browser."
+    const val TOO_LONG_BODY = "Try again, or open it in One Downloader's browser."
     const val NO_SPACE_TITLE = "Not enough space for this download"
     const val ALREADY_BODY = "It's in Transfers."
     const val SHOW = "Show"
@@ -113,13 +113,13 @@ object QuickShareText {
     const val NEEDS_NOTIFICATIONS = "Download right away needs notifications. Turn them on in Settings."
     /** The bar's muted line before anything is read: the site and what will be saved, never a claim about the video. */
     fun barLine(site: String, what: String) = "$site · $what"
-    const val STORAGE_TITLE = "Maglev can't save to your download folder"
+    const val STORAGE_TITLE = "One Downloader can't save to your download folder"
     const val STORAGE_BODY = "Pick the folder again in Storage settings."
     const val OPEN_STORAGE = "Storage settings"
 
     // Sign-in for video sites. Mirrors `signInCopy` in constants/copy.ts (the card's words).
     const val NEEDS_TITLE_SHORT = "Needs your account"
-    const val SIGN_IN_CAPTION = "Opens Maglev's browser. Come back here when you're done."
+    const val SIGN_IN_CAPTION = "Opens One Downloader's browser. Come back here when you're done."
     const val TRY_WITH_ACCOUNT = "Try again with my account"
     const val ANOTHER_ACCOUNT = "Sign in with another account"
     const val OTHER_WAYS = "Use a cookies file"
@@ -187,8 +187,8 @@ object QuickShareText {
         "mp3" -> MP3_AUDIO
         else -> M4A_AUDIO
     }
-    const val NO_SAVEABLE_VIDEO = "Maglev couldn't find a video it can save here."
-    const val NO_AUDIO = "This video has no sound Maglev can save."
+    const val NO_SAVEABLE_VIDEO = "One Downloader couldn't find a video it can save here."
+    const val NO_AUDIO = "This video has no sound One Downloader can save."
     /** Video or Audio was tapped while the link was read, and it turned out to be photos. */
     const val ONLY_PHOTOS = "This post has only photos."
     const val PHOTO_HAS_NO_SOUND = "A photo has no sound to save."
@@ -207,7 +207,7 @@ object QuickShareText {
     }
     /** [line] is the Audio plan's own line ("Opus audio, 160 kbps · ~4.1 MB"): the kind, the bitrate and the size in one. */
     fun youllGetLine(line: String) = "You'll get $line"
-    fun postVideos(n: Int) = "This post has $n videos. Maglev saves the first."
+    fun postVideos(n: Int) = "This post has $n videos. One Downloader saves the first."
     fun playlistMeta(n: Int, music: Boolean = false) =
         if (music) (if (n == 1) "Playlist · 1 song" else "Playlist · $n songs")
         else if (n == 1) "Playlist · 1 video" else "Playlist · $n videos"
@@ -229,9 +229,9 @@ object QuickShareText {
      * matters for a missing sign-in: the cookies file has nothing for the site, or the browser isn't signed in.
      */
     fun errorTitle(code: String?, source: String? = null, post: Boolean = false, song: Boolean = false, page: Boolean = false): String = when (code) {
-        "SITE_NOT_SUPPORTED" -> "No media Maglev can save here"
-        "SITE_STREAM_ONLY" -> "Save this one from Maglev's browser"
-        "SITE_NO_FORMAT" -> "Maglev can't save this video"
+        "SITE_NOT_SUPPORTED" -> "No media One Downloader can save here"
+        "SITE_STREAM_ONLY" -> "Save this one from One Downloader's browser"
+        "SITE_NO_FORMAT" -> "One Downloader can't save this video"
         "SITE_PROTECTED" -> "This video is locked"
         "SITE_UNAVAILABLE" -> if (post) "This post isn't available" else "This video isn't available"
         "SITE_NEEDS_LOGIN" -> "Needs your account"
@@ -240,22 +240,22 @@ object QuickShareText {
         "SITE_BLOCKED_WITH_SIGN_IN" -> "YouTube blocked it"
         "SITE_RATE_LIMITED" -> "Too many downloads for now"
         "SIGN_IN_PRIVATE" -> "Private browsing is on"
-        "SIGN_IN_BROWSER_UNSUPPORTED" -> "Can't use Maglev's browser"
+        "SIGN_IN_BROWSER_UNSUPPORTED" -> "Can't use One Downloader's browser"
         "SIGN_IN_MISSING" -> if (source == "file") "Not in your cookies file" else "Needs your account"
         "SIGN_IN_FILE_UNREADABLE" -> "Import your cookies file again"
         "SIGN_IN_UNAVAILABLE" -> "Couldn't use your account"
         "SITE_NO_VIDEO" -> if (post) "Couldn't read this post" else "No media here"
         "SITE_SNAPCHAT_DOWN" -> "Try Snapchat again later"
-        "SITE_SNAPCHAT_STORY" -> "Maglev can't save this from Snapchat"
+        "SITE_SNAPCHAT_STORY" -> "One Downloader can't save this from Snapchat"
         "STREAM_LIVE" -> "This is a live stream"
         "SITE_UPCOMING" -> "This video hasn't started yet"
         "NETWORK" -> "You're offline"
         "READ_TIMEOUT" -> "The site took too long"
         "VIDEO_SITES_OUTDATED" -> "Video support needs an update"
-        "SITE_RESTORE_PENDING" -> "Restart Maglev"
+        "SITE_RESTORE_PENDING" -> "Restart One Downloader"
         "SITE_READER_FAILED" -> "Video reader couldn't start"
         "SITE_JS_ENGINE_FAILED" -> "Can't read YouTube on this phone"
-        "SITE_BLOCKS_READER" -> "This site is blocking Maglev"
+        "SITE_BLOCKS_READER" -> "This site is blocking One Downloader"
         "VIDEO_SITES_UNAVAILABLE" -> "Video sites aren't available"
         "PLAYLIST_EMPTY" -> "Nothing to download in this playlist"
         "LAN_ADDRESS" -> "This address is on your own network"
@@ -274,12 +274,12 @@ object QuickShareText {
      */
     fun errorBody(code: String?, site: String? = null, source: String? = null, post: Boolean = false): String = when (code) {
         // [post] is a link to a post site (`VideoHosts.isPostLink`): its words say "post", as `videoSiteErrorMessage` does.
-        "SITE_NOT_SUPPORTED" -> "Open it in Maglev's browser to look there."
+        "SITE_NOT_SUPPORTED" -> "Open it in One Downloader's browser to look there."
         "SITE_MAY_NEED_LOGIN" -> "${siteOr(site)} didn't show this post. It may need an account, or it was removed."
-        "SITE_PHOTOS_REFUSED" -> "There's no video in this post. If it has photos, X doesn't let Maglev read them. Open it in Maglev's browser to see them."
-        "SITE_STREAM_ONLY" -> "This site sends the video in small pieces. Open it in Maglev's browser, play it, then tap the video in Found."
-        "SITE_NO_FORMAT" -> "The site offers it in a way Maglev can't save yet. Open it in Maglev's browser to look for another copy."
-        "SITE_PROTECTED" -> "The site locks this video, so Maglev can't save it."
+        "SITE_PHOTOS_REFUSED" -> "There's no video in this post. If it has photos, X doesn't let One Downloader read them. Open it in One Downloader's browser to see them."
+        "SITE_STREAM_ONLY" -> "This site sends the video in small pieces. Open it in One Downloader's browser, play it, then tap the video in Found."
+        "SITE_NO_FORMAT" -> "The site offers it in a way One Downloader can't save yet. Open it in One Downloader's browser to look for another copy."
+        "SITE_PROTECTED" -> "The site locks this video, so One Downloader can't save it."
         "SITE_UNAVAILABLE" -> "It may be private, removed or blocked where you are."
         "SITE_NEEDS_LOGIN" -> "${siteOr(site)} only shows this ${if (post) "post" else "video"} to people who are signed in."
         "SITE_SIGN_IN_REFUSED" ->
@@ -291,41 +291,41 @@ object QuickShareText {
             if (s != null && s != "youtube.com") "$s is limiting your account or connection for now. Try again later."
             else "YouTube is limiting your account or connection for up to an hour. Try again later."
         }
-        "SIGN_IN_PRIVATE" -> "Turn off private browsing to use your account. On this phone, turning it off also signs you out of every site in Maglev's browser."
-        "SIGN_IN_BROWSER_UNSUPPORTED" -> "Maglev's browser can't share its sign-in on this phone."
+        "SIGN_IN_PRIVATE" -> "Turn off private browsing to use your account. On this phone, turning it off also signs you out of every site in One Downloader's browser."
+        "SIGN_IN_BROWSER_UNSUPPORTED" -> "One Downloader's browser can't share its sign-in on this phone."
         "SIGN_IN_MISSING" ->
             if (source == "file") "The cookies file you imported has nothing for ${site ?: "this site"}." else "${siteOr(site)} only shows this ${if (post) "post" else "video"} to people who are signed in."
-        "SIGN_IN_FILE_UNREADABLE" -> "Maglev can't open the cookies file you imported any more."
-        "SIGN_IN_UNAVAILABLE" -> "Maglev couldn't use your account just now. Try again."
-        "SITE_NO_VIDEO" -> if (post) "Maglev couldn't find any photos or videos to save. Open the post in Maglev's browser."
-            else "There's no media Maglev can save here. Open it in Maglev's browser to see it."
-        "SITE_SNAPCHAT_DOWN" -> "Snapchat isn't working right now. Maglev updates its video reader on its own, so try again later."
+        "SIGN_IN_FILE_UNREADABLE" -> "One Downloader can't open the cookies file you imported any more."
+        "SIGN_IN_UNAVAILABLE" -> "One Downloader couldn't use your account just now. Try again."
+        "SITE_NO_VIDEO" -> if (post) "One Downloader couldn't find any photos or videos to save. Open the post in One Downloader's browser."
+            else "There's no media One Downloader can save here. Open it in One Downloader's browser to see it."
+        "SITE_SNAPCHAT_DOWN" -> "Snapchat isn't working right now. One Downloader updates its video reader on its own, so try again later."
         "SITE_SNAPCHAT_STORY" -> "Snapchat stories and profiles can't be saved."
-        "STREAM_LIVE" -> "Maglev can save it once the stream has ended."
+        "STREAM_LIVE" -> "One Downloader can save it once the stream has ended."
         "SITE_UPCOMING" -> "Try again once it's out."
         "READ_TIMEOUT" -> "The site didn't answer in time. Try again."
         "NETWORK" -> "Connect to the internet, then try again."
-        "VIDEO_SITES_OUTDATED" -> "Video support still runs the version that came with the app, and sites refuse it. Maglev gets the new one by itself on Wi-Fi, or tap Update now."
-        "SITE_RESTORE_PENDING" -> "Restart Maglev to restore the previous video reader. Then open the link again."
-        "SITE_READER_FAILED" -> "The video reader couldn't start. In Android Settings, open Apps → Maglev → Storage. If Maglev is on an SD card, move the app to internal storage. Leave your download folder as it is. Then try again."
-        "SITE_JS_ENGINE_FAILED" -> "The YouTube helper failed its check. If Maglev is on an SD card, move the app to internal storage and try again. Leave your download folder as it is."
-        "SITE_BLOCKS_READER" -> "This site isn't letting Maglev read this page right now. Open it in Maglev's browser instead."
+        "VIDEO_SITES_OUTDATED" -> "Video support still runs the version that came with the app, and sites refuse it. One Downloader gets the new one by itself on Wi-Fi, or tap Update now."
+        "SITE_RESTORE_PENDING" -> "Restart One Downloader to restore the previous video reader. Then open the link again."
+        "SITE_READER_FAILED" -> "The video reader couldn't start. In Android Settings, open Apps → One Downloader → Storage. If One Downloader is on an SD card, move the app to internal storage. Leave your download folder as it is. Then try again."
+        "SITE_JS_ENGINE_FAILED" -> "The YouTube helper failed its check. If One Downloader is on an SD card, move the app to internal storage and try again. Leave your download folder as it is."
+        "SITE_BLOCKS_READER" -> "This site isn't letting One Downloader read this page right now. Open it in One Downloader's browser instead."
         "VIDEO_SITES_UNAVAILABLE" -> "Video sites aren't available in this build."
         "PLAYLIST_EMPTY" -> "It's empty, or every video in it is private or removed."
-        "LAN_ADDRESS" -> "Maglev doesn't read media from addresses on your own network."
+        "LAN_ADDRESS" -> "One Downloader doesn't read media from addresses on your own network."
         else -> if (post) "Couldn't read this post. Try again." else "Something went wrong on the site's side. Try again."
     }
 }
 
 /**
- * What a read error offers: Maglev's browser, a new read, Close, the video support update, or Open (Download options for
+ * What a read error offers: One Downloader's browser, a new read, Close, the video support update, or Open (Download options for
  * the link, where the sign-in block is).
  */
 enum class ErrorStep { BROWSER, RETRY, CLOSE, UPDATE, OPEN }
 
 /**
  * The main and second action for each read error. Mirrors `videoSiteErrorAction` in utils/videoSites.ts: Try again
- * only where a second read can work, Maglev's browser where it can still save the video, Close where neither helps.
+ * only where a second read can work, One Downloader's browser where it can still save the video, Close where neither helps.
  * Any code not listed is a failed read.
  */
 object VideoErrorSteps {
@@ -346,7 +346,7 @@ object VideoErrorSteps {
     /**
      * The one action a background job's notification and its Transfers line offer, as `VideoJob.action` names it.
      * Mirrors `videoJobAction` in utils/videoSites.ts. Every code has one: where the card would only close, a job that
-     * may be out by now offers Try again, a post with nothing to save opens it in Maglev's browser, and the rest Show
+     * may be out by now offers Try again, a post with nothing to save opens it in One Downloader's browser, and the rest Show
      * (Transfers, where the line explains and can be dismissed). A full or lost download folder opens Storage settings.
      */
     fun jobAction(code: String?): String = when (code) {

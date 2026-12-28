@@ -17,12 +17,12 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * The app update check that runs while Maglev is closed. Once a day, with a network, it runs the same picker as the
+ * The app update check that runs while One Downloader is closed. Once a day, with a network, it runs the same picker as the
  * app's own check ([UpdatePicker.check]), and then does what "When an update is found" says:
- *  - Tell me: posts "Maglev X is available".
+ *  - Tell me: posts "One Downloader X is available".
  *  - Download on Wi-Fi / Install automatically: on an unmetered network it downloads and checks the APK, then posts
- *    "Maglev X is ready" with an Install button. On mobile data it saves what it found and asks for one more run
- *    when an unmetered network is back. It never installs on its own: an install restarts Maglev, and only the app
+ *    "One Downloader X is ready" with an Install button. On mobile data it saves what it found and asks for one more run
+ *    when an unmetered network is back. It never installs on its own: an install restarts One Downloader, and only the app
  *    knows whether a transfer is running.
  *
  * It never runs for a store install or for a copy signed with another key, and it downloads through
@@ -101,7 +101,7 @@ object UpdateSchedule {
     /**
      * Saves [cfg] and schedules the daily run (or cancels it when checking automatically is off, a store owns updates,
      * or this copy is signed with another key). [waitForWifi]: the app is waiting for Wi-Fi to download, so one run is
-     * also asked for on the next unmetered network, in case Maglev is closed by then. Safe to call often. Never throws.
+     * also asked for on the next unmetered network, in case One Downloader is closed by then. Safe to call often. Never throws.
      */
     fun apply(c: Context, cfg: Config, waitForWifi: Boolean) {
         try {
@@ -203,7 +203,7 @@ object UpdateSchedule {
 
     /**
      * True the first time a notice of [kind] for [version] is asked for, false after. The app's notices go through
-     * here too, so a notice the background job already posted isn't posted again when Maglev opens.
+     * here too, so a notice the background job already posted isn't posted again when One Downloader opens.
      */
     fun claimNotice(c: Context, kind: String, version: String): Boolean {
         val key = "$kind:$version"

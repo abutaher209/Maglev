@@ -7,7 +7,7 @@ import org.junit.Test
 class PickedVolumeAndCopyAdmissionTest {
     @Test fun pickedVolumeUsesTheCurrentProfileForPrimaryAndHome() {
         val primary = "/storage/emulated/10"
-        assertEquals(primary, StorageManager.pickedVolumeRoot("$primary/Download/Maglev", primary))
+        assertEquals(primary, StorageManager.pickedVolumeRoot("$primary/Download/One Downloader", primary))
         assertEquals(primary, StorageManager.pickedVolumeRoot("$primary/Documents/Archive", primary))
         assertEquals(primary, StorageManager.pickedVolumeRoot(primary, primary))
         assertNull(StorageManager.pickedVolumeRoot("/storage/emulated/0/Download", primary))

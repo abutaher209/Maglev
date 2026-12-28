@@ -288,7 +288,7 @@ object QuickShareAdd {
     /**
      * `scheme://host/path`: how the downloads list shows a link (no user, query or fragment). A share link whose file is
      * named in its query keeps that part (`drive.google.com/uc?id=…`), as the engine's list does, so two files there are
-     * never "Already in Maglev" for each other.
+     * never "Already in One Downloader" for each other.
      */
     fun displayUrl(url: String): String {
         val m = Regex("^(https?)://([^\\s/?#]+)([^\\s?#]*)", RegexOption.IGNORE_CASE).find(url.trim()) ?: return ""
@@ -306,7 +306,7 @@ object QuickShareAdd {
         return info.copy(plan = res["plan"] as? String) to hit
     }
 
-    /** The torrent or download already in Maglev for this source, with how far it is. Null when it is new. */
+    /** The torrent or download already in One Downloader for this source, with how far it is. Null when it is new. */
     fun findExisting(cls: ShareClass, info: Info): Existing? {
         if (cls.kind == ShareKind.FILE_LINK) return checkedFile(cls, info).second
         // The core checked the local file against the deferred row and checks again on add.

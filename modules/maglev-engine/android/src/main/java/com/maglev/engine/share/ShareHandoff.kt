@@ -24,7 +24,7 @@ object ShareHandoff {
     /** While the app runs a share is taken at once, so anything older than this is not what the user just did. */
     const val WARM_MAX_AGE_MS = 60 * 1000L
 
-    /** Extra on the card's intent: open this maglev:// route in the app through the store (see [routeIntent]). */
+    /** Extra on the card's intent: open this onedownloader:// route in the app through the store (see [routeIntent]). */
     const val EXTRA_OPEN_ROUTE = "com.maglev.engine.share.OPEN_ROUTE"
 
     /** Most files one hand-off keeps. */
@@ -42,11 +42,11 @@ object ShareHandoff {
     private val TORRENT_TYPES = setOf("application/x-bittorrent", "application/x-torrent")
 
     /**
-     * The routes Maglev's own taps may open through the card. The card is exported, so nothing else is accepted.
+     * The routes One Downloader's own taps may open through the card. The card is exported, so nothing else is accepted.
      * `browser?url=` is a video job's "Browser"; any app can already open that route in the app itself
-     * (the maglev:// scheme), and the app sends it through the same refusals a tapped link gets.
+     * (the onedownloader:// scheme), and the app sends it through the same refusals a tapped link gets.
      */
-    private val ROUTES = Regex("^maglev://(from/(tile|notification)|free-space|settings/(updates|storage)|torrent/[^/?#\\s]+|debrid/[^/?#\\s]+|(add-torrent|search|choose-videos|download-options|browser)\\?\\S*)$")
+    private val ROUTES = Regex("^onedownloader://(from/(tile|notification)|free-space|settings/(updates|storage)|torrent/[^/?#\\s]+|debrid/[^/?#\\s]+|(add-torrent|search|choose-videos|download-options|browser)\\?\\S*)$")
 
     private val lock = Any()
     private val writeGuard = HandoffWriteGuard()
@@ -169,7 +169,7 @@ object ShareHandoff {
     }
 
     /**
-     * Copies a local .torrent (content:// or file://) into Maglev's own cache while the caller still holds the read
+     * Copies a local .torrent (content:// or file://) into One Downloader's own cache while the caller still holds the read
      * grant, and returns a file:// URI for the copy. Only a .torrent of at most 10 MB is kept: its name ends in .torrent
      * or its type is a torrent type ([hintType] is the type the sender declared), and it starts with a bencoded
      * dictionary ('d'). It is named by a hash of its content, so the same file is kept once, and an existing copy is

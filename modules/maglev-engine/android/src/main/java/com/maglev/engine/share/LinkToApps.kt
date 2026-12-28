@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * "Open in another app": hands a video link Maglev couldn't read to Android's share sheet. The link is all that goes
- * out: nothing from Maglev's browser or your account comes with it.
+ * "Open in another app": hands a video link One Downloader couldn't read to Android's share sheet. The link is all that goes
+ * out: nothing from One Downloader's browser or your account comes with it.
  */
 object LinkToApps {
     const val OPENED = "opened"
@@ -14,7 +14,7 @@ object LinkToApps {
     const val FAILED = "failed"
 
     /**
-     * Opens the share sheet for [url] without Maglev in it, or the link would come straight back here. When no other app
+     * Opens the share sheet for [url] without One Downloader in it, or the link would come straight back here. When no other app
      * takes a shared link nothing opens and the answer is [NO_APP].
      * https://developer.android.com/reference/android/content/Intent#EXTRA_EXCLUDE_COMPONENTS
      */

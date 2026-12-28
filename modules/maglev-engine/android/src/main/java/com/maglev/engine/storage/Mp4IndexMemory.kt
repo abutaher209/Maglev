@@ -10,7 +10,7 @@ import java.nio.channels.FileChannel
  *
  * Media3's `Mp4Extractor` reads the whole index at once and turns it into arrays with an entry for every picture and piece of
  * sound. 12 hours at 60 frames a second and their sound keep 142 MB that way, and Android gives an app 96 to 512 MB for
- * everything. Running out there is not only the join's problem: whatever any other thread of Maglev allocates next fails
+ * everything. Running out there is not only the join's problem: whatever any other thread of One Downloader allocates next fails
  * too, and Android closes the app. The sizes below are what Media3 1.11.1 allocates in `BoxParser.parseStbl` and
  * `Mp4Extractor.calculateAccumulatedSampleSizes`; LongPartTest compares them with what it really keeps.
  *
@@ -51,7 +51,7 @@ internal object Mp4IndexMemory {
     private class TooManyBoxes : Exception()
 
     /**
-     * Runs [read], which opens [file], or throws [StreamMuxer.NoMemory] when its index would leave the rest of Maglev too
+     * Runs [read], which opens [file], or throws [StreamMuxer.NoMemory] when its index would leave the rest of One Downloader too
      * little memory. Files with an index open one at a time: two that look at the same free memory would both take it.
      */
     fun whenItFits(file: FileChannel, read: () -> Unit) {

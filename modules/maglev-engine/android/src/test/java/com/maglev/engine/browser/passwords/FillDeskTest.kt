@@ -15,7 +15,7 @@ class FillDeskTest {
     @Test fun nothingChangedSoTheTappedBoxGetsIt() {
         val id = desk.show(spot())
         assertNotNull(desk.spot(id))
-        // Maglev's own prompt took the focus from the page, and it comes back.
+        // One Downloader's own prompt took the focus from the page, and it comes back.
         assertEquals(id, desk.show(spot()))
         desk.gone(2)
         assertNotNull(desk.spot(id))

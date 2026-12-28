@@ -10,7 +10,7 @@ class StorageHealthTest {
     private val mb = 1024L * 1024
     private fun t(
         id: String,
-        folder: String? = "/storage/ABCD-1234/Maglev",
+        folder: String? = "/storage/ABCD-1234/One Downloader",
         health: String? = null,
         pausedBy: String? = null,
         included: Long = 1000 * mb,
@@ -68,9 +68,9 @@ class StorageHealthTest {
     }
 
     @Test fun volumeMatchComparesWholeSegments() {
-        assertTrue(StorageHealth.onVolume("/storage/ABCD-1234/Maglev", "/storage/ABCD-1234"))
+        assertTrue(StorageHealth.onVolume("/storage/ABCD-1234/One Downloader", "/storage/ABCD-1234"))
         assertTrue(StorageHealth.onVolume("/storage/ABCD-1234", "/storage/ABCD-1234/"))
-        assertFalse(StorageHealth.onVolume("/storage/ABCD-12345/Maglev", "/storage/ABCD-1234"))
+        assertFalse(StorageHealth.onVolume("/storage/ABCD-12345/One Downloader", "/storage/ABCD-1234"))
         assertFalse(StorageHealth.onVolume("/storage/emulated/0/Download", "/storage/ABCD-1234"))
         assertFalse(StorageHealth.onVolume(null, "/storage/ABCD-1234"))
         assertFalse(StorageHealth.onVolume("/storage/ABCD-1234/x", null))
@@ -80,7 +80,7 @@ class StorageHealthTest {
     @Test fun unmountTagsOnlyUntaggedTorrentsOnThatVolume() {
         val list = listOf(
             t("a"),
-            t("b", folder = "/storage/emulated/0/Download/Maglev"),
+            t("b", folder = "/storage/emulated/0/Download/One Downloader"),
             t("c", health = "files_missing"),
             t("d", health = StorageHealth.UNAVAILABLE),
         )
@@ -90,7 +90,7 @@ class StorageHealthTest {
     @Test fun mountClearsOnlyUnavailableOnTheSameVolume() {
         val list = listOf(
             t("a", health = StorageHealth.UNAVAILABLE),
-            t("b", health = StorageHealth.UNAVAILABLE, folder = "/storage/EFGH-5678/Maglev"),
+            t("b", health = StorageHealth.UNAVAILABLE, folder = "/storage/EFGH-5678/One Downloader"),
             t("c", health = StorageHealth.FULL),
             t("d"),
         )
@@ -168,7 +168,7 @@ class StorageHealthTest {
 
     @Test fun errorCopyPerCode() {
         assertEquals("Ubuntu stopped: Storage full.", ErrorNotice.title("Ubuntu", "DISK_FULL"))
-        assertEquals("Maglev can't write to this folder.", ErrorNotice.message("PERMISSION"))
+        assertEquals("One Downloader can't write to this folder.", ErrorNotice.message("PERMISSION"))
         assertEquals("Some files are missing.", ErrorNotice.message("FILES_MISSING"))
         assertEquals("Can't reach anyone right now.", ErrorNotice.message("NETWORK"))
         assertEquals("Something went wrong.", ErrorNotice.message("INTERNAL"))

@@ -38,7 +38,7 @@ class PlayingMediaTest {
     @Test fun aPlaylistAtTheRootOfItsHostIsNamed() {
         val root = "https://cdn.example.com/live.m3u8"
         assertEquals(Playing(streams = setOf(root)), read(message(streams = listOf(root))))
-        // The rule that finds it runs in Maglev's own world only.
+        // The rule that finds it runs in One Downloader's own world only.
         assertTrue(StreamSniff.SCRIPT.contains("function ownsSegment("))
         assertFalse(StreamSniff.PAGE_SCRIPT.contains("function ownsSegment("))
     }
@@ -67,7 +67,7 @@ class PlayingMediaTest {
     @Test fun capsPlayingUrlsPerFrame() {
         val urls = (1..StreamSniff.MAX_PLAYING_URLS).map { "https://cdn.example.com/v$it.mp4" }
         assertEquals(urls.toSet(), read(message(urls))!!.urls)
-        // Maglev's own script never sends more, so a longer list is not its message.
+        // One Downloader's own script never sends more, so a longer list is not its message.
         assertNull(read(message(urls + "https://cdn.example.com/more.mp4")))
         assertNull(read(message(urls, listOf("https://cdn.example.com/master.m3u8"))))
     }

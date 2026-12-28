@@ -54,8 +54,8 @@ object YouTubePeek {
         c.readTimeout = TIMEOUT_MS
         c.instanceFollowRedirects = false
         c.useCaches = false
-        // No cookies: Maglev installs no CookieHandler, so this asks as nobody and never touches an account.
-        c.setRequestProperty("User-Agent", "Maglev")
+        // No cookies: One Downloader installs no CookieHandler, so this asks as nobody and never touches an account.
+        c.setRequestProperty("User-Agent", "OneDownloader")
         c.setRequestProperty("Accept", "application/json")
         try {
             val code = c.responseCode

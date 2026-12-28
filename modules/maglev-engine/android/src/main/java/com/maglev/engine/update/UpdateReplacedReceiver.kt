@@ -6,13 +6,13 @@ import android.content.Intent
 import android.os.Build
 
 /**
- * MY_PACKAGE_REPLACED after a self-update: posts "Maglev was updated to {version}"
- * only when Maglev itself started the install, and clears the downloaded file. BootReceiver handles the transfer restart.
+ * MY_PACKAGE_REPLACED after a self-update: posts "One Downloader was updated to {version}"
+ * only when One Downloader itself started the install, and clears the downloaded file. BootReceiver handles the transfer restart.
  *
- * Android ends the app to replace it and never starts it again. When the user tapped Update in the open app, Maglev
+ * Android ends the app to replace it and never starts it again. When the user tapped Update in the open app, One Downloader
  * comes back: below Android 10 it opens itself; from Android 10 on an app with no visible window may not start an
  * activity (https://developer.android.com/guide/components/activities/background-starts), so the notice says "Tap to
- * open Maglev" and opens it.
+ * open One Downloader" and opens it.
  */
 class UpdateReplacedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -20,7 +20,7 @@ class UpdateReplacedReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         // What the background check found was for the version before this one.
         UpdateSchedule.clearFound(app)
-        // Read (and cleared) first: an update Maglev didn't start must never open the app.
+        // Read (and cleared) first: an update One Downloader didn't start must never open the app.
         val relaunch = AppUpdater.takeRelaunch(app)
         val version = AppUpdater.installingVersion(app) ?: return
         // Always cleared. When a different version got installed (by hand, say), no "updated to" notice.

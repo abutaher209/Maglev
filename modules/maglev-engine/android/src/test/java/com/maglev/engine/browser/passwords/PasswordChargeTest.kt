@@ -36,7 +36,7 @@ class PasswordChargeTest {
     @Test fun onlyTheTwoNamesAreAChoice() {
         assertEquals(phone, InCharge.of("phone"))
         assertEquals(maglev, InCharge.of("maglev"))
-        for (other in listOf(null, "", "Maglev", "bitwarden")) assertNull(InCharge.of(other))
+        for (other in listOf(null, "", "One Downloader", "bitwarden")) assertNull(InCharge.of(other))
     }
 
     @Test fun androidIsToldNothingBeforeAPageOrWhileMaglevIsInCharge() {

@@ -11,7 +11,7 @@ import java.io.FileOutputStream
  * under the real name only ever appears whole, because the work happens in a temp file and one rename in the same
  * folder puts it in place; temp files are deleted on any failure; an app that is closed mid-way converts again.
  *
- * Two routes, like the join. When the save folder is shared storage (Download/Maglev) and there is room, the MP3 is
+ * Two routes, like the join. When the save folder is shared storage (Download/One Downloader) and there is room, the MP3 is
  * written in the app's own storage and copied over in large sequential writes. The encoder seeks back once at the end
  * to write its length header, which is slow through shared storage. Otherwise it is written straight to
  * `<name>.mux.tmp` in the save folder. A cut-short run leaves `<name>.mux.tmp` (removed when the conversion starts

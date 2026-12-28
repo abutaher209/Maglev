@@ -23,7 +23,7 @@ class PasswordVaultTest {
 
     private val shop = "https://shop.example"
     private fun open() = PasswordVault(file, crypto, { clock })
-    /** Android closed Maglev: only the file and the Keystore are left. */
+    /** Android closed One Downloader: only the file and the Keystore are left. */
     private fun restart() { vault = open() }
     private fun anna(realm: String? = null) = Account(shop, realm, "anna")
     private fun save(password: String, account: Account = anna(), worked: Boolean = true, sure: Boolean = false) =
@@ -800,7 +800,7 @@ class PasswordVaultTest {
         assertEquals("one", word(id))
     }
 
-    /** "Already in Maglev" would offer to delete the file, and nothing may open the saved one any more. */
+    /** "Already in One Downloader" would offer to delete the file, and nothing may open the saved one any more. */
     @Test fun anImportSavesTheSamePasswordAgainWhenItsKeyMayOpenNothing() {
         val id = save("one").id
         val reasons = listOf<(String) -> Unit>({ crypto.fromOldAndroid += it }, { crypto.states[it] = KeyState.UNKNOWN })

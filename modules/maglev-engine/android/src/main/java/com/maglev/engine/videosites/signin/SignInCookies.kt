@@ -185,7 +185,7 @@ object SignInCookies {
 
     /**
      * The Default profile's jar for [site], after `flush()` (so a rotation the page just made survives Android closing
-     * Maglev during the read). Never a private profile. Holds no lock. `SIGN_IN_BROWSER_UNSUPPORTED` without
+     * One Downloader during the read). Never a private profile. Holds no lock. `SIGN_IN_BROWSER_UNSUPPORTED` without
      * `GET_COOKIE_INFO`; `SIGN_IN_UNAVAILABLE` for anything unexpected.
      */
     fun jar(site: String, pageUrl: String? = null): List<Cookie> {

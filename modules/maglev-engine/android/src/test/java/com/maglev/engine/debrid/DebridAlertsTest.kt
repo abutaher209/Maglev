@@ -20,7 +20,7 @@ class DebridAlertsTest {
 
     @Test fun aJobOfAnUnknownAccountDoesNotBlameTheService() {
         fun failed(code: String) = textOf("service" to "torbox", "phase" to "failed", "error" to mapOf("code" to code))
-        assertEquals("Maglev can't tell which TorBox account this was sent with", failed("DEBRID_ACCOUNT_UNKNOWN"))
+        assertEquals("One Downloader can't tell which TorBox account this was sent with", failed("DEBRID_ACCOUNT_UNKNOWN"))
         assertEquals("This was sent with another TorBox account", failed("DEBRID_OTHER_ACCOUNT"))
         assertEquals("TorBox couldn't fetch this", failed("DEBRID_FAILED"))
     }

@@ -14,7 +14,7 @@ class SafStorageManagerPathTest {
 
     @Test
     fun primaryStorageIsThePrimaryRoot() {
-        assertEquals("primary:Download/Maglev/Other", SafStorageManager.documentIdForPath("$primary/Download/Maglev/Other", primary))
+        assertEquals("primary:Download/One Downloader/Other", SafStorageManager.documentIdForPath("$primary/Download/One Downloader/Other", primary))
         assertEquals("primary:", SafStorageManager.documentIdForPath(primary, primary))
         assertEquals("primary:Download", SafStorageManager.documentIdForPath("$primary/Download/", primary))
     }
@@ -22,8 +22,8 @@ class SafStorageManagerPathTest {
     @Test
     fun aWorkProfileHasItsOwnPrimaryRoot() {
         assertEquals(
-            "primary:Download/Maglev",
-            SafStorageManager.documentIdForPath("/storage/emulated/10/Download/Maglev", "/storage/emulated/10"),
+            "primary:Download/One Downloader",
+            SafStorageManager.documentIdForPath("/storage/emulated/10/Download/One Downloader", "/storage/emulated/10"),
         )
     }
 

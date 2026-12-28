@@ -6,7 +6,7 @@ import android.provider.DocumentsContract
 import java.io.File
 
 /**
- * The document-provider side of taking over another app's files. Android 11 and later let Maglev see such a file by
+ * The document-provider side of taking over another app's files. Android 11 and later let One Downloader see such a file by
  * path but not open it; through a folder the person allowed in Android's picker, the provider opens and deletes it in
  * its own process. The copy, the checks and the rename happen in the engine; this only opens and deletes.
  */
@@ -18,7 +18,7 @@ object Takeover {
         return p == root || p.startsWith("$root/")
     }
 
-    /** A folder Maglev may read and write that holds [path] (a folder picked in Settings or an earlier Continue), or null. */
+    /** A folder One Downloader may read and write that holds [path] (a folder picked in Settings or an earlier Continue), or null. */
     fun grantFor(context: Context, path: String): Uri? =
         context.contentResolver.persistedUriPermissions
             .filter { it.isReadPermission && it.isWritePermission && covers(it.uri, path) }
@@ -75,7 +75,7 @@ object Takeover {
 
     /**
      * Replace for another app's files that matched nothing: they are deleted through the allowed folder first, because
-     * the engine can't delete them by path. Maglev's own files are left for the engine. False when one couldn't go.
+     * the engine can't delete them by path. One Downloader's own files are left for the engine. False when one couldn't go.
      */
     fun deleteForeign(context: Context, paths: List<String>): Boolean {
         for (p in paths) {

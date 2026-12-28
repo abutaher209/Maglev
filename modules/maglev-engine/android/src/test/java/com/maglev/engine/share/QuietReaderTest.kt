@@ -42,7 +42,7 @@ class QuietReaderTest {
         for (probe in probes.keys) {
             val shown = shownAfterProbe(probe, "SITE_RESTORE_PENDING")
             assertEquals(probe, "SITE_RESTORE_PENDING", shown)
-            assertTrue(probe, QuickShareText.errorBody(shown).startsWith("Restart Maglev"))
+            assertTrue(probe, QuickShareText.errorBody(shown).startsWith("Restart One Downloader"))
             assertEquals(probe, ErrorStep.CLOSE to null, VideoErrorSteps.of(shown))
         }
     }

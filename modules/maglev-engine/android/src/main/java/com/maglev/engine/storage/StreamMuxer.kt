@@ -39,7 +39,7 @@ import java.nio.ByteBuffer
  * here logs a path or a link.
  *
  * Why there are two routes: a join is written in many pieces, about one a second of video for each track. In a shared
- * folder such as Download/Maglev every one of those writes goes through Android's shared-storage layer, which made a
+ * folder such as Download/One Downloader every one of those writes goes through Android's shared-storage layer, which made a
  * 35 MB join take over a minute. So when the save folder is shared storage and there is room, the join is written in the
  * app's own storage first and then copied over in large sequential writes, which that layer handles quickly.
  */
@@ -90,11 +90,11 @@ object StreamMuxer {
     private const val STORAGE_FULL = "Not enough space. Free up some storage, then try again."
 
     /**
-     * Says only what helps: other apps have memory of their own, so closing them frees none for Maglev, and a lower quality
-     * mostly has as many pictures. What Maglev itself does at the same time is what counts.
+     * Says only what helps: other apps have memory of their own, so closing them frees none for One Downloader, and a lower quality
+     * mostly has as many pictures. What One Downloader itself does at the same time is what counts.
      */
     internal const val NO_MEMORY =
-        "This file needs more memory than Maglev has free. What was downloaded is kept. Trying again when no other download is finishing can help."
+        "This file needs more memory than One Downloader has free. What was downloaded is kept. Trying again when no other download is finishing can help."
     private const val NO_SOUND = "This video has no sound track"
     private const val AUDIO_UNSUPPORTED = "This video's sound format isn't supported for audio only"
 
@@ -110,8 +110,8 @@ object StreamMuxer {
     private fun joinableAudio(): Set<String> = if (OPUS_IN_MP4) setOf(MIME_AAC, MIME_OPUS) else setOf(MIME_AAC)
 
     /**
-     * Whether Maglev can put a video track and an audio track, given as Android MIME types, into one mp4. This is
-     * what `Mp4Muxer` accepts (H.264, H.265, VP9 and AV1 video; AAC audio), narrowed to what Maglev ships: no
+     * Whether One Downloader can put a video track and an audio track, given as Android MIME types, into one mp4. This is
+     * what `Mp4Muxer` accepts (H.264, H.265, VP9 and AV1 video; AAC audio), narrowed to what One Downloader ships: no
      * Dolby Vision, no VP8/H.263/MPEG-4 video and no Vorbis/AMR audio, which no site offers and nobody tested. A
      * pair this refuses fails fast with [CANT_JOIN], so a picker should not offer it.
      */
@@ -147,7 +147,7 @@ object StreamMuxer {
 
     /**
      * The Android MIME type for a codec name as yt-dlp reports it (`vcodec` / `acodec`: `avc1.640028`, `vp09.00.40.08`,
-     * `av01.0.08M.08`, `hvc1.1.6.L93`, `mp4a.40.2`, `opus`), or null when it isn't one Maglev knows. Lets a picker ask
+     * `av01.0.08M.08`, `hvc1.1.6.L93`, `mp4a.40.2`, `opus`), or null when it isn't one One Downloader knows. Lets a picker ask
      * [canJoinCodecs] without knowing MIME types.
      */
     fun mimeForCodec(codec: String?): String? {
@@ -321,7 +321,7 @@ object StreamMuxer {
     private fun workDir(context: Context): File = File(context.noBackupFilesDir, WORK_DIR)
 
     /**
-     * Deletes every leftover join file in app storage. A join that was cut short (Android closed Maglev, the phone
+     * Deletes every leftover join file in app storage. A join that was cut short (Android closed One Downloader, the phone
      * restarted) leaves one behind, and nothing else would ever remove it. Call once per process, before any join
      * starts, so it can never delete a file a running join is writing.
      */
