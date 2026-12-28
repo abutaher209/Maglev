@@ -14,3 +14,6 @@ original project's homepage, privacy, sponsor/donation, community and
 self-update endpoints, which are disabled until the fork owner configures
 his own. Internal module, engine and storage identifiers from upstream are
 intentionally retained where renaming them would break the engine boundary.
+
+Test builds are produced by the CI workflow on this fork; release signing
+is configured by the fork owner.
