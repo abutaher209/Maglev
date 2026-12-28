@@ -339,7 +339,7 @@ impl Downloads {
             // still downloading does, like any other link (a video-site read's pair waits as `LINK_EXPIRED`).
             // A download already waiting as an expired link (a resume got a web page back) keeps that error: the
             // link is what failed, not a sign in the restart lost.
-            // One you paused (Stop Maglev pauses everything the same way) keeps that pause through the wait: a
+            // One you paused (Stop One Downloader pauses everything the same way) keeps that pause through the wait: a
             // video-site read's link is read again as soon as the app opens, and without the mark the fresh link would
             // start it by itself. A debrid link, a browser link with cookies and a read's link are all the same here.
             // One that waits because the site answered 401 keeps that error too, while its link is whole. Who asks is looked
@@ -352,7 +352,7 @@ impl Downloads {
                 });
             // A link whose only secret is its query comes back whole from the phone's encrypted store, and the download
             // goes on as it was. Only a link with the saved scheme, host and path is taken: one left from a link this
-            // download had before (Maglev closed before Kotlin heard of the new one) would point at another file.
+            // download had before (One Downloader closed before Kotlin heard of the new one) would point at another file.
             let whole = kept
                 .remove(&rec.id)
                 .filter(|l| rec.keep_link && has_secret_query(l) && safe_url(l) == rec.url);

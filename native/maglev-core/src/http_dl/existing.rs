@@ -15,7 +15,7 @@ use super::sidecar::Sidecar;
 
 /// Size of each sample compared with the link.
 pub const SAMPLE_LEN: u64 = 64 * 1024;
-/// A finished video of Maglev's counts as the same one when its length is this close to the site's, in seconds.
+/// A finished video of One Downloader's counts as the same one when its length is this close to the site's, in seconds.
 pub const DURATION_SLACK: f64 = 1.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,7 +23,7 @@ pub const DURATION_SLACK: f64 = 1.0;
 pub enum Kind {
     /// A finished file with the name this download wants.
     Finished,
-    /// Maglev's own part files and resume record for this link or video.
+    /// One Downloader's own part files and resume record for this link or video.
     Part,
 }
 
@@ -60,7 +60,7 @@ pub fn held_bytes(e: &Existing) -> u64 {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Existing {
     pub kind: Kind,
-    /// Maglev can open the file (it wrote it in this install). Another app's file can be seen but not read.
+    /// One Downloader can open the file (it wrote it in this install). Another app's file can be seen but not read.
     pub own: bool,
     /// The bytes were compared with the link, or the length and picture height with the site's.
     pub checked: bool,
@@ -218,7 +218,7 @@ fn facts_of_moov(moov: &[u8]) -> Option<Mp4Facts> {
     Some(Mp4Facts { duration_secs: duration?, height })
 }
 
-/// Is a finished file of Maglev's the video the site just described? The length must be within a second and, when the
+/// Is a finished file of One Downloader's the video the site just described? The length must be within a second and, when the
 /// site gave a height, the picture height must be equal. With no length from the site nothing can be said.
 pub fn video_matches(f: &Mp4Facts, want_secs: Option<f64>, want_height: Option<u32>) -> bool {
     let Some(w) = want_secs else { return false };

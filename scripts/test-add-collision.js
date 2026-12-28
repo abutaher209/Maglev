@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Wiring check for files from an earlier install in a torrent's folder. Maglev never writes around them into a
+// Wiring check for files from an earlier install in a torrent's folder. One Downloader never writes around them into a
 // numbered folder: the add holds the torrent for the user's choice (Needs your choice). The behaviour itself is
 // proven by the Rust unit tests `foreign_files_are_found_and_never_numbered_around` and
 // `a_picked_folder_becomes_the_torrent_folder` (CI runs `cargo test`); this keeps the call sites honest.

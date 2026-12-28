@@ -76,7 +76,7 @@ fn a_probe_403_is_a_refused_link_unless_the_link_has_a_login() {
     assert_eq!(e.http_status, Some(403));
     assert_eq!(
         e.message,
-        "The site refused this link. Open the page in Maglev's browser and start the download from there, or paste a fresh link."
+        "The site refused this link. Open the page in One Downloader's browser and start the download from there, or paste a fresh link."
     );
     let with_login = with_link_login(ProbeFail::Refused(403), true);
     assert!(matches!(with_login, ProbeFail::Auth(403)));

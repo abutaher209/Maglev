@@ -652,8 +652,8 @@ mod tests {
 
     #[test]
     fn export_path_must_be_an_absolute_torrent_file() {
-        assert!(check_export_path("/sdcard/Download/Maglev/a.torrent").is_ok());
-        assert!(check_export_path("/sdcard/Download/Maglev/a.TORRENT").is_ok());
+        assert!(check_export_path("/sdcard/Download/One Downloader/a.torrent").is_ok());
+        assert!(check_export_path("/sdcard/Download/One Downloader/a.TORRENT").is_ok());
         assert!(check_export_path("a.torrent").is_err());
         assert!(check_export_path("/sdcard/a.txt").is_err());
         assert!(check_export_path("/sdcard/Download/").is_err());

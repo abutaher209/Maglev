@@ -1,7 +1,7 @@
 // Expo config plugin: pull request and branch builds install next to the real app instead of over it.
 //
 // With MAGLEV_APP_VARIANT=pr at prebuild time, the application id becomes com.maglev.pr and the launcher shows
-// "Maglev PR". Without it (local builds, F-Droid, releases) nothing changes.
+// "One Downloader PR". Without it (local builds, F-Droid, releases) nothing changes.
 //
 // Only the application id changes, through applicationIdSuffix. The Kotlin namespace stays com.maglev, so class names
 // keep working as written: .MainActivity, the launcher icon aliases (com.maglev.MaglevIcon_*), the share card
@@ -42,9 +42,9 @@ android {
 const HOOKS_META = 'com.maglev.engine.PR_DEBUG_HOOKS';
 const LEVEL_META = 'com.maglev.engine.PR_DEBUG_LEVEL';
 const DUMP_RECEIVER = 'com.maglev.engine.debug.DebugDumpReceiver';
-const DUMP_ACTION = 'com.maglev.pr.DEBUG_DUMP';
+const DUMP_ACTION = 'com.onedownloader.pr.DEBUG_DUMP';
 const ACTION_RECEIVER = 'com.maglev.engine.debug.DebugActionReceiver';
-const DEBUG_ACTION = 'com.maglev.pr.DEBUG_ACTION';
+const DEBUG_ACTION = 'com.onedownloader.pr.DEBUG_ACTION';
 /** Every debug receiver: [class, broadcast action]. They share one gate, so they are added and removed together. */
 const DEBUG_RECEIVERS = [
   [DUMP_RECEIVER, DUMP_ACTION],
@@ -106,7 +106,7 @@ function withPrBuild(config) {
   if (!isPrBuild()) return config;
   const { withAppBuildGradle, withAndroidManifest } = require('expo/config-plugins');
   // Expo writes app_name (the launcher label, also used by the icon aliases) from config.name.
-  if (!String(config.name || '').endsWith(NAME_SUFFIX)) config.name = `${config.name || 'Maglev'}${NAME_SUFFIX}`;
+  if (!String(config.name || '').endsWith(NAME_SUFFIX)) config.name = `${config.name || 'One Downloader'}${NAME_SUFFIX}`;
   config.extra = { ...(config.extra || {}), defaultListenPort: PR_LISTEN_PORT };
   config = withAppBuildGradle(config, (c) => {
     c.modResults.contents = applyPrSuffix(c.modResults.contents);

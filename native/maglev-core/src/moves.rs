@@ -224,7 +224,7 @@ pub(crate) mod refusing {
 
     pub(crate) struct Stop(PathBuf);
 
-    /// Android closes Maglev between the reserved name and the rename, for every move into the folder.
+    /// Android closes One Downloader between the reserved name and the rename, for every move into the folder.
     pub(crate) fn stop_after_reserving(folder: &Path) -> Stop {
         STOPS.lock().unwrap().push(folder.to_owned());
         Stop(folder.to_owned())
@@ -240,7 +240,7 @@ pub(crate) mod refusing {
 
     pub(crate) struct SizedStop(PathBuf);
 
-    /// Android closes Maglev right after a new part in the folder was given its full size.
+    /// Android closes One Downloader right after a new part in the folder was given its full size.
     pub(crate) fn stop_after_sizing(folder: &Path) -> SizedStop {
         SIZED.lock().unwrap().push(folder.to_owned());
         SizedStop(folder.to_owned())

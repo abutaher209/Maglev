@@ -53,8 +53,8 @@ const FOLDER_MSG: &str = "This link is a folder. Share a link to each file inste
 const GONE_MSG: &str = "This file was deleted, or the link is wrong.";
 /// Drive's old `open?id=` links named folders and Google Docs files as well as files, and the download address answers
 /// 404 for both: such a link can't be told from a deleted file, so the words cover all three.
-const OPEN_GONE_MSG: &str = "This old Drive link isn't a file Maglev can download: it may be a folder, a Google Docs file or a deleted file. Share a link to the file itself.";
-const CHANGED_MSG: &str = "Maglev couldn't find the file on this page. Try again later.";
+const OPEN_GONE_MSG: &str = "This old Drive link isn't a file One Downloader can download: it may be a folder, a Google Docs file or a deleted file. Share a link to the file itself.";
+const CHANGED_MSG: &str = "One Downloader couldn't find the file on this page. Try again later.";
 const CHECK_MSG: &str = "MediaFire asked for a browser check. Try again later.";
 /// OneDrive's 403: the link was removed, or it is shared only with people who sign in.
 const ONEDRIVE_PRIVATE_MSG: &str = "This OneDrive link is private or was removed. Ask for a link that anyone can open.";
@@ -72,7 +72,7 @@ pub enum ShareProblem {
     Folder,
     /// 404 or 410, or MediaFire's error page: the file is gone or the link is wrong.
     Gone,
-    /// A page Maglev can't read: the host changed it, or asked for a browser check.
+    /// A page One Downloader can't read: the host changed it, or asked for a browser check.
     Changed,
 }
 
@@ -744,7 +744,7 @@ fn is_drive_host(host: &str) -> bool {
 }
 
 /// The `Cookie` header for one hop of a read: the ones the read's own hops set, then the cookie the link came with for
-/// that host (Maglev's browser picks one per host, `CookiePicker`) minus any name the hops already set. A Drive link's cookie also goes to Drive's other
+/// that host (One Downloader's browser picks one per host, `CookiePicker`) minus any name the hops already set. A Drive link's cookie also goes to Drive's other
 /// hosts, which share its sign-in: a link from `drive.google.com` is read at `drive.usercontent.google.com`. Nothing
 /// goes to any other host.
 fn hop_cookie(given: Option<&CookiePicker>, link: &ShareLink, jar: &Jar, url: &Url) -> Option<String> {

@@ -1,4 +1,4 @@
-//! Maglev-side torrent metadata, persisted as `sessionDir/maglev_meta.json`.
+//! One Downloader-side torrent metadata, persisted as `sessionDir/maglev_meta.json`.
 //!
 //! librqbit persists torrents, fastresume bitfields and its own paused flag. This file adds what
 //! librqbit does not know: who paused a torrent, queue membership, `added_at`, seeding time,
@@ -133,7 +133,7 @@ pub struct TorrentMeta {
     /// `health` is `files_foreign`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub existing: Option<crate::types::ExistingFiles>,
-    /// Indices of the files that were already Maglev's own in the folder when the torrent was added. librqbit's
+    /// Indices of the files that were already One Downloader's own in the folder when the torrent was added. librqbit's
     /// check hasn't ended while this isn't empty, and the planner leaves the torrent alone until it has: only
     /// then is it known which of them match (`files_mismatch`) before anything is written.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -162,7 +162,7 @@ pub struct TorrentMeta {
     /// Type folder segment chosen for this torrent, or None when unsorted.
     #[serde(default)]
     pub sorted_into: Option<String>,
-    /// True when Maglev fell back to the root download folder because the type folder wasn't writable.
+    /// True when One Downloader fell back to the root download folder because the type folder wasn't writable.
     #[serde(default)]
     pub sort_fallback: bool,
     /// The Stats tag the app gave with the add. Absent for torrents added before it existed.
@@ -179,8 +179,8 @@ pub struct TorrentMeta {
     /// Why the last take-over stopped, for the "Can't use these files" sheet. Cleared by the next one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub takeover_failed: Option<crate::takeover::TakeoverFailed>,
-    /// Names Maglev's copies were saved under when a file came back at their own name during a take-over, so the
-    /// question about that file can say where Maglev's copy is.
+    /// Names One Downloader's copies were saved under when a file came back at their own name during a take-over, so the
+    /// question about that file can say where One Downloader's copy is.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub kept_aside: Vec<String>,
 }
@@ -271,7 +271,7 @@ impl MetaStore {
         }
     }
 
-    /// A removal must hold when Android closes Maglev before the next save, also on a full phone: with the old file still
+    /// A removal must hold when Android closes One Downloader before the next save, also on a full phone: with the old file still
     /// there a magnet would start looking for its torrent again. So each removal the file doesn't have gets an empty file
     /// that names the row, which needs no room for bytes, and a save that lands deletes those.
     fn settle_removed(&mut self, saved: bool) {
@@ -519,7 +519,7 @@ pub fn staged_for(name: &str) -> Option<&str> {
 
 /// A kill between the temp write and the rename of `write_atomic` leaves `maglev*.json.<process>.<count>.tmp` behind
 /// (`maglev*.json.tmp` from older builds). Deletes those in `dir` (not below it) once they are older than
-/// `min_age`: a younger one may belong to a write still running. Only Maglev's own names are touched. Returns how
+/// `min_age`: a younger one may belong to a write still running. Only One Downloader's own names are touched. Returns how
 /// many went.
 pub fn sweep_stale_tmp(dir: &Path, min_age: std::time::Duration) -> usize {
     sweep_old_files(dir, min_age, |name| {

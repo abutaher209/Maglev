@@ -1,8 +1,8 @@
 //! The connection test of pull request builds ("Test this download's connection" on a file the browser found): one
-//! request for that file or stream, sent once over each protocol of Maglev's own downloader, with the headers and the
+//! request for that file or stream, sent once over each protocol of One Downloader's own downloader, with the headers and the
 //! cookie a download of it sends. Nothing is stored and nothing follows from the answers. Kotlin then sends the same
 //! request through OkHttp and Android's HttpEngine (`debug/ConnectionTest.kt`), so the four answers can be compared on
-//! the phone that sees a site refuse Maglev. Only the redirect's host, never a header value, goes back to the app.
+//! the phone that sees a site refuse One Downloader. Only the redirect's host, never a header value, goes back to the app.
 
 use std::time::{Duration, Instant};
 

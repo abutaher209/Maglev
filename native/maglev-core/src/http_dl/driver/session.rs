@@ -1,10 +1,10 @@
 //! A download the site stopped for you: a check that a person is there, a sign-in, or a web page in place of the file
-//! (model: specs/link-downloads/PassedCheck.tla). Maglev answers none of them. You do it on the site's own page in
-//! Maglev's browser, and the download then asks its own link again with the session the site gave you.
+//! (model: specs/link-downloads/PassedCheck.tla). One Downloader answers none of them. You do it on the site's own page in
+//! One Downloader's browser, and the download then asks its own link again with the session the site gave you.
 
 use super::*;
 
-/// Noes from the site since the last saved byte before Maglev stops asking.
+/// Noes from the site since the last saved byte before One Downloader stops asking.
 const MAX_TRIES: u8 = 3;
 
 /// How much of a web page is read to tell a check from any other page, and for how long.
@@ -282,7 +282,7 @@ impl Downloads {
     /// Claims the one try in one step under the list's lock, before the network is asked: the download still waits, no
     /// other try is on its way, and the link's site would get something it has not said no to, or you opened the page
     /// again. After the last no it takes both, or that one more ask would be gone at the first page of a sign-in. Your
-    /// tap needs neither: a sign-in can change nothing Maglev sees. A busy server's time holds for all of them.
+    /// tap needs neither: a sign-in can change nothing One Downloader sees. A busy server's time holds for all of them.
     /// Nothing is counted here: only the site's answer can be a no.
     fn claim_session(&self, id: &str, opts: &mut DownloadOptions) -> Result<Asked, EngineError> {
         let open = opts.session_open.take();

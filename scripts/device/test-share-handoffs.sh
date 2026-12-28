@@ -3,7 +3,7 @@
 # One row per known hand-off. When a report's "Copy details" shows a new shape, add it here as a row.
 #
 # Usage:
-#   scripts/device/test-share-handoffs.sh [--serial SERIAL] [--package com.maglev|com.maglev.pr]
+#   scripts/device/test-share-handoffs.sh [--serial SERIAL] [--package com.onedownloader|com.onedownloader.pr]
 #
 # Before running: Settings > "Start shared links right away" off, so a card row shows the card instead of adding a download.
 # The script only starts the card and presses Back. It never taps Download, so nothing is added.
@@ -11,13 +11,13 @@
 # Expected results:
 #   link    the card is on screen and found the link (a file or page card)
 #   nolink  the card is on screen saying "No link in what you shared", with Copy details: nothing usable was sent
-#   closed  the card closed without showing anything; allowed only for a maglev:// route Maglev can't read
-#   app     the card handed the link to Maglev itself (Open with on a page: it opens in Maglev's browser)
+#   closed  the card closed without showing anything; allowed only for a onedownloader:// route One Downloader can't read
+#   app     the card handed the link to One Downloader itself (Open with on a page: it opens in One Downloader's browser)
 #
 # Exit codes: 0 pass, 1 a row failed, 2 usage or adb problem.
 set -euo pipefail
 
-PKG="com.maglev"
+PKG="com.onedownloader"
 SERIAL=""
 
 while [ $# -gt 0 ]; do
@@ -55,8 +55,8 @@ resumed_screen() {
         if (index($i, pkg "/") != 1) continue
         name = substr($i, length(pkg) + 2)
         if (substr(name, 1, 1) == ".") name = pkg name
-        if (name == "com.maglev.engine.share.QuickShareActivity" || name == "com.maglev.OpenWebLink") card = 1
-        if (name == "com.maglev.MainActivity" || name == pkg ".MainActivity" || name in launcher) app = 1
+        if (name == "com.maglev.engine.share.QuickShareActivity" || name == "com.onedownloader.OpenWebLink") card = 1
+        if (name == "com.onedownloader.MainActivity" || name == pkg ".MainActivity" || name in launcher) app = 1
       }
     }
     END { print card ? "link" : (app ? "app" : "closed") }'
@@ -118,7 +118,7 @@ row "Kiwi, untyped VIEW"           link -a android.intent.action.VIEW -d "https:
 row "File manager, .torrent file://" link -a android.intent.action.VIEW -d "file:///sdcard/Download/sample.torrent" -t application/x-bittorrent
 # Chrome and most apps: Share as text.
 row "Share, text"                  link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Get it here https://example.com/file.zip"
-# Text-selection menu: Download with Maglev.
+# Text-selection menu: Download with One Downloader.
 row "Text selection"               link -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT "https://example.com/file.zip"
 # Nothing usable: the "No link" card with Copy details, never a silent close.
 # Cloud share links: the card reads them to the file behind (a file card). A folder, a private or a deleted file shows the
@@ -141,22 +141,22 @@ row "Share, SoundCloud track"       link -a android.intent.action.SEND -t text/p
 row "Share, SoundCloud short link"  link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://on.soundcloud.com/AbCd123"
 row "Share, YouTube Music song"     link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://music.youtube.com/watch?v=MgNrAu2pzNs&si=x"
 row "Share, YouTube Music album"    link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://music.youtube.com/browse/MPREb_gTAcphH99wE"
-# Open with (the browser alias): a song waits on the card for a tap; any other page opens in Maglev's browser, no card.
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, SoundCloud track" link -a android.intent.action.VIEW -d "https://soundcloud.com/ethmusic/lostin-powers-she-so-heavy"
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, unlisted page"    app -a android.intent.action.VIEW -d "https://www.dailymotion.com/video/x8j3n0a"
+# Open with (the browser alias): a song waits on the card for a tap; any other page opens in One Downloader's browser, no card.
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, SoundCloud track" link -a android.intent.action.VIEW -d "https://soundcloud.com/ethmusic/lostin-powers-she-so-heavy"
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, unlisted page"    app -a android.intent.action.VIEW -d "https://www.dailymotion.com/video/x8j3n0a"
 # A cloud share link through Open with (chat and mail apps): the card asks the engine (a file card or the host's words),
-# never Maglev's browser. A tapped link from a web page (BROWSABLE) shows the page card and sends nothing until a tap.
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, Drive share link"  link -a android.intent.action.VIEW -d "https://drive.google.com/file/d/1cKSdgtWrPgvEsBGmjWALOH33taGyVXKb/view?usp=sharing"
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, MediaFire"         link -a android.intent.action.VIEW -d "https://www.mediafire.com/file/k4makp2pk726bmb/Fonts.zip/file"
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, OneDrive folder"   link -a android.intent.action.VIEW -d "https://1drv.ms/f/s!AkSxI62eEcpbgQB3Zx9d4yXQnOqR"
+# never One Downloader's browser. A tapped link from a web page (BROWSABLE) shows the page card and sends nothing until a tap.
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, Drive share link"  link -a android.intent.action.VIEW -d "https://drive.google.com/file/d/1cKSdgtWrPgvEsBGmjWALOH33taGyVXKb/view?usp=sharing"
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, MediaFire"         link -a android.intent.action.VIEW -d "https://www.mediafire.com/file/k4makp2pk726bmb/Fonts.zip/file"
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, OneDrive folder"   link -a android.intent.action.VIEW -d "https://1drv.ms/f/s!AkSxI62eEcpbgQB3Zx9d4yXQnOqR"
 row "Drive share link, BROWSABLE VIEW" link -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://drive.google.com/file/d/1cKSdgtWrPgvEsBGmjWALOH33taGyVXKb/view?usp=sharing"
 row "OneDrive link, BROWSABLE VIEW"    link -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://1drv.ms/u/s!AkSxI62eEcpbiHLweuem6riY6lVK"
 # A signed download link whose file name follows a raw space, as some browsers hand it over (issue #1137). The link names a
-# file, so every way in shows the file card, never Maglev's browser with a search for the link. Its host doesn't exist.
+# file, so every way in shows the file card, never One Downloader's browser with a search for the link. Its host doesn't exist.
 SIGNED_HEAD="https://release-assets.example.com/github-production-release-asset/1/abc?sp=r&sig=ab%2Bc%3D&rscd=attachment;"
 SIGNED_TAIL="filename=Maglev-v1.7-arm64-v8a.apk&rsct=application%2Fvnd.android.package-archive&jwt=eyJ0.eyJl.sig"
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, signed link, raw space" link -a android.intent.action.VIEW -d "$SIGNED_HEAD $SIGNED_TAIL"
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, signed link, %20"       link -a android.intent.action.VIEW -d "$SIGNED_HEAD%20$SIGNED_TAIL"
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, signed link, raw space" link -a android.intent.action.VIEW -d "$SIGNED_HEAD $SIGNED_TAIL"
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, signed link, %20"       link -a android.intent.action.VIEW -d "$SIGNED_HEAD%20$SIGNED_TAIL"
 row "Typed VIEW, signed link, raw space" link -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "$SIGNED_HEAD $SIGNED_TAIL" -t application/vnd.android.package-archive
 row "Share, signed link, raw space" link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "$SIGNED_HEAD $SIGNED_TAIL"
 row "VIEW, file path with spaces"   link -a android.intent.action.VIEW -d "https://example.com/files/My Great Movie.mkv"
@@ -164,10 +164,10 @@ row "VIEW, file path with spaces"   link -a android.intent.action.VIEW -d "https
 row "Share, link and a file name"   link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://gofile.io/d/AbC123 Show.S01E01.mkv"
 # A site with a port and a mail address after it: the card must name nas.example.org, never corp.example.
 row "Share, port and mail address"  link -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Server: https://nas.example.org:8443, login admin@corp.example"
-# A page with a raw space in its address is still a page: Maglev's browser opens it.
-ROW_TARGET="$PKG/com.maglev.OpenWebLink" row "Open with, page with a raw space"  app -a android.intent.action.VIEW -d "https://example.com/search?q=two words"
-# A maglev:// route Maglev can't read: the only hand-off allowed to close silently.
-row "Unreadable maglev:// route"   closed -d "maglev://not-a-route"
+# A page with a raw space in its address is still a page: One Downloader's browser opens it.
+ROW_TARGET="$PKG/com.onedownloader.OpenWebLink" row "Open with, page with a raw space"  app -a android.intent.action.VIEW -d "https://example.com/search?q=two words"
+# A onedownloader:// route One Downloader can't read: the only hand-off allowed to close silently.
+row "Unreadable onedownloader:// route"   closed -d "onedownloader://not-a-route"
 
 if [ "$FAILED" -gt 0 ]; then
   echo "$FAILED row(s) failed"

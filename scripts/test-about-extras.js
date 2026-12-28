@@ -19,8 +19,8 @@ const exists = (p) => fs.existsSync(path.join(root, p));
 
 (async () => {
   const app = JSON.parse(read('app.json')).expo;
-  check('app.json extra.homepage is the Maglev page', app.extra && app.extra.homepage === 'https://harshdayal.dev/maglev');
-  check('app.json extra.privacyUrl is the Maglev privacy page', app.extra && app.extra.privacyUrl === 'https://harshdayal.dev/maglev/privacy');
+  check('fork: app.json has no homepage', !app.extra || !app.extra.homepage);
+  check('fork: app.json has no privacyUrl', !app.extra || !app.extra.privacyUrl);
 
   const licenceFile = read('LICENSE');
   check('LICENSE at repo root is GPL v3', /GNU GENERAL PUBLIC LICENSE\s+Version 3/.test(licenceFile));
