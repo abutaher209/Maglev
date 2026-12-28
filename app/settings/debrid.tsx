@@ -53,7 +53,7 @@ export default function DebridSettings() {
   const setDebrid = (patch: Partial<typeof d>) => updateSettings((prev) => ({ debrid: { ...prev.debrid, ...patch } }));
   const enabled = debridOn(d);
   // Where Add torrent starts: Direct, or a connected service.
-  // A Free TorBox account can't be picked: Maglev can't use it, so Add torrent would never offer it.
+  // A Free TorBox account can't be picked: One Downloader can't use it, so Add torrent would never offer it.
   const connectedServices = DEBRID_SERVICES.filter((service) => {
     const a = by(service);
     return !!a?.connected && !isFreeTorBox(a);

@@ -29,7 +29,7 @@ const log = (msg: string) => {
  * nothing here scripts or clicks it. On every page finish the cookie jar is read for the host. A cf_clearance the jar
  * already held when the sheet opened is the one Cloudflare just refused, so the sheet removes it first and closes only
  * on a different one, once the page is no longer the check page. Then it stores {host, userAgent, at} and calls onSolved.
- * Some sites ask only Maglev's own request for a check. Their web page has none, so no clearance ever comes: when the
+ * Some sites ask only One Downloader's own request for a check. Their web page has none, so no clearance ever comes: when the
  * time is up on such a page, the sheet offers the site in the browser.
  */
 export function CloudflareSolverSheet({

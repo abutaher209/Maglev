@@ -109,7 +109,7 @@ export function DensityPreview({ kind, density }: { kind: PreviewKind; density: 
               <Button label="Open folder" icon="folder" variant="secondary" fullWidth onPress={noop} />
             </View>
             {!compact ? <View style={s.block}>{link ? <DownloadStats download={LINK_SAMPLE} /> : <TorrentStats {...TORRENT_SAMPLE} />}</View> : null}
-            <ListRow title="Saved to" value={link ? 'Download/Maglev' : 'Download/Maglev/Sintel'} icon="folder" />
+            <ListRow title="Saved to" value={link ? 'Download/One Downloader' : 'Download/OneDownloader/Sintel'} icon="folder" />
           </View>
         </View>
       ) : null}

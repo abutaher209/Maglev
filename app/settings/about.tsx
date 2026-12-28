@@ -14,12 +14,8 @@ import { errorScreenCopy, updateCopy } from '../../constants/copy';
 import { clearCrashLog, copyCrashReport, getCrashLog, isCrash } from '../../utils/crashLog';
 import * as Clipboard from 'expo-clipboard';
 import { REPO_URL } from '../../components/settings/StarTicket';
-import { AboutCarousel } from '../../components/settings/AboutCarousel';
-import { SupportSheet } from '../../components/settings/SupportSheet';
 import { PixelIcon } from '../../components/PixelIcon';
 import { REDDIT_URL, aboutExtrasCopy } from '../../constants/aboutCopy';
-import { HELP_LINKS } from '../../utils/helpLinks';
-import { openBugReport } from '../../utils/update/reportBug';
 import { useHasUpdate } from '../../components/settings/updates/useHasUpdate';
 
 type Extra = { homepage?: string; privacyUrl?: string };
@@ -70,7 +66,6 @@ export default function AboutSettings() {
     }
   };
 
-  const [supportOpen, setSupportOpen] = useState(false);
   const failedOpen = () => showNotice({ message: aboutExtrasCopy.openFailed });
   const openLink = (url: string) => {
     if (url === REDDIT_URL) void maglevEngine.noteNewsUse('community');
@@ -87,36 +82,19 @@ export default function AboutSettings() {
         <Wordmark />
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>
-      <AboutCarousel onSupport={() => setSupportOpen(true)} />
-      <Card>
-        <ListRow
-          title={aboutExtrasCopy.support.row.title}
-          subtitle={aboutExtrasCopy.support.row.subtitle}
-          icon="heart"
-          iconTone="accent"
-          onPress={() => setSupportOpen(true)}
-          accessibilityHint={aboutExtrasCopy.support.row.hint}
-        />
-        {hasUpdate && version ? (
+      {hasUpdate && version ? (
+        <Card>
           <ListRow title={updateCopy.available(version)} icon="download" onPress={openUpdates} />
-        ) : null}
-      </Card>
+        </Card>
+      ) : null}
       <Section title={aboutExtrasCopy.sections.help}>
         <Card>
-          <ListRow
-            title={aboutExtrasCopy.help.title}
-            subtitle={aboutExtrasCopy.help.subtitle}
-            icon="file-doc"
-            onPress={() => openLink(HELP_LINKS.home)}
-            accessibilityHint={aboutExtrasCopy.help.hint}
-          />
           <ListRow
             title={aboutExtrasCopy.releaseNotes}
             value={appVersion}
             icon="clock"
             onPress={() => router.push('/settings/whats-new' as Href)}
           />
-          <ListRow title={updateCopy.report.title} subtitle={updateCopy.report.subtitle} icon="github" onPress={() => void openBugReport().catch(failedOpen)} />
           <ListRow
             title={aboutExtrasCopy.debugLog.title}
             subtitle={aboutExtrasCopy.debugLog.subtitle}
@@ -175,19 +153,11 @@ export default function AboutSettings() {
             />
           ) : null}
           <ListRow
-            title={aboutExtrasCopy.reddit.title}
-            subtitle={aboutExtrasCopy.reddit.subtitle}
-            icon="peers"
-            accessory={external}
-            onPress={() => openLink(REDDIT_URL)}
-            accessibilityHint={aboutExtrasCopy.reddit.hint}
-          />
-          <ListRow
-            title="Built by Kaos"
-            subtitle="Source code on GitHub"
+            title="Based on Maglev by Kaos"
+            subtitle="Original source code on GitHub (GPL-3.0)"
             icon="code"
             onPress={() => openLink(REPO_URL)}
-            accessibilityHint="Opens the Maglev source code on GitHub"
+            accessibilityHint="Opens the original Maglev source code on GitHub"
           />
         </Card>
       </Section>
@@ -219,7 +189,6 @@ export default function AboutSettings() {
       >
         <Text style={s.footerText}>{`Version ${appVersion} · ${engine}`}</Text>
       </PressableScale>
-      <SupportSheet visible={supportOpen} onClose={() => setSupportOpen(false)} />
       <Dialog
         visible={logWarning}
         onClose={() => setLogWarning(false)}

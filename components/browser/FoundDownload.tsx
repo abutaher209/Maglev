@@ -56,7 +56,7 @@ export interface DownloadTarget {
   /** Found or asked for in a private tab: only the cookies of its own `session` go with it (see `HeaderTarget`). */
   isPrivate: boolean;
   session?: string | null;
-  /** The page built the file itself; `url` is a one-off address for the copy Maglev holds, so the sheet names the page instead. */
+  /** The page built the file itself; `url` is a one-off address for the copy One Downloader holds, so the sheet names the page instead. */
   fromPage?: boolean;
 }
 

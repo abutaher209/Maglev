@@ -75,7 +75,7 @@ export function differSheet(names: readonly string[], listed = 4, keptAside: rea
   if (left > 0) rows.push({ label: copy.differ.more(left), state: 'different' });
   return {
     title: copy.differ.title(names.length),
-    // Another app made a file again where Maglev had just taken one over: Maglev's copy went beside it, and this says where.
+    // Another app made a file again where One Downloader had just taken one over: One Downloader's copy went beside it, and this says where.
     line: keptAside.length > 0 ? { icon: 'info', text: copy.differ.keptAside(keptAside.join(', ')) } : undefined,
     rows,
     buttons: [b('skip', 'primary'), b('replace', 'danger'), b('newFolder', 'secondary')],
@@ -84,7 +84,7 @@ export function differSheet(names: readonly string[], listed = 4, keptAside: rea
 
 export type CantUseReason = { kind: 'space'; moreBytes: number } | { kind: 'access' } | { kind: 'removed' };
 
-/** Maglev can't use the files: one reason, then a new folder. */
+/** One Downloader can't use the files: one reason, then a new folder. */
 export function cantUseSheet(reason: CantUseReason): ExistingSheet {
   const text =
     reason.kind === 'space' ? copy.cantUse.space(formatBytes(reason.moreBytes)) : reason.kind === 'access' ? copy.cantUse.access : copy.cantUse.removed;
@@ -102,7 +102,7 @@ export function partRows(d: DownloadSnapshot): SheetRow[] {
   });
 }
 
-/** Which button leads on a finished file: a checked one keeps by default; one Maglev can't check asks to download again first. */
+/** Which button leads on a finished file: a checked one keeps by default; one One Downloader can't check asks to download again first. */
 export function finishedOrder(d: DownloadSnapshot): ('keep' | 'again')[] {
   return d.existing?.checked ? ['keep', 'again'] : ['again', 'keep'];
 }

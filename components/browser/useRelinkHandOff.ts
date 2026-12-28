@@ -44,7 +44,7 @@ export type RelinkCompletion = ((used: boolean) => boolean) & { isCurrent: () =>
 /**
  * The browser's side of "Get a new link from the page" (`specs/link-downloads`). Each open of the browser says
  * whether it is a hand-off (`relink` is the download's id). It lives in this screen's memory only, so Android closing
- * Maglev ends it and the download stays as the engine has it.
+ * One Downloader ends it and the download stays as the engine has it.
  *
  * It ends when the link is used (`end(true)`), and without a link (`end(false)`) when the offer is cancelled, the
  * browser loses focus, the page's tab closes, or another open replaces it. Ending without a link puts back what

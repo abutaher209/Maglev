@@ -138,7 +138,7 @@ export default function DownloadScreen() {
   const ledToSignIn = useRef(false);
   const [busy, setBusy] = useState(false);
   // Change link on a paused download (`specs/link-downloads`). All of it is memory only: leaving the page or Android
-  // closing Maglev leaves the download as the engine has it, paused with its progress.
+  // closing One Downloader leaves the download as the engine has it, paused with its progress.
   const [linkOpen, setLinkOpen] = useState(false);
   // Change link paused this download, so it runs again once it has a link, or when you keep the old one.
   const [resumeAfter, setResumeAfter] = useState(false);
@@ -224,8 +224,8 @@ export default function DownloadScreen() {
     setSlow(slowSince.current != null && Date.now() - slowSince.current >= SLOW_MS);
   }, [downloads, state, downBps, stalled, id]);
 
-  // Opening the page of a finished download is a check point: Maglev looks at its file, so a file deleted outside
-  // Maglev shows as such here rather than offering Open. The answer arrives with the next telemetry.
+  // Opening the page of a finished download is a check point: One Downloader looks at its file, so a file deleted outside
+  // One Downloader shows as such here rather than offering Open. The answer arrives with the next telemetry.
   const isFinished = d?.state === 'finished';
   useEffect(() => {
     if (isFinished) void maglevEngine.scanFileHealth().catch(() => undefined);
@@ -461,7 +461,7 @@ export default function DownloadScreen() {
   const showWhy = reasonsForItem(heldItem, blockCtx.blocks ?? [], blockCtx.queueLimit).length > 0;
   const all = downloadActions(d, blockCtx);
   // "Why it's paused" carries each rule's own settings button, so the generic one is not repeated.
-  // Remove lives in the menu, except for a file deleted outside Maglev: then Remove from list is one of the two choices.
+  // Remove lives in the menu, except for a file deleted outside One Downloader: then Remove from list is one of the two choices.
   const mainActions = all.filter((a) => (a.kind !== 'remove' || d.fileMissing) && a.kind !== 'newLink' && a.kind !== 'openSite' && !(showWhy && a.kind === 'openNetworkSettings' && a.route));
   // The site stopped it for you: one button opens its page, and pasting a link waits in the sheet behind the other.
   const openSite = sessionOpen(d) ? all.find((a) => a.kind === 'openSite') ?? null : null;
@@ -491,7 +491,7 @@ export default function DownloadScreen() {
   const limitText = limit > 0 ? formatLimit(limit) : 'No limit';
   const subtitleRow = downloadRowFacts(d, subtitleAvail);
   const finished = d.state === 'finished';
-  // Share and the big Open need the file; a file deleted outside Maglev offers Download again and Remove from list instead.
+  // Share and the big Open need the file; a file deleted outside One Downloader offers Download again and Remove from list instead.
   const fileThere = finished && !d.fileMissing;
   const problem = needsNewLink(d) ? linkProblem(d) : null;
   // The Link row: Change for a plain file that can take a new link, Copy for everything else. A Wi-Fi-only or VPN-only

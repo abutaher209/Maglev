@@ -4,7 +4,7 @@ appId: com.maglev
 name: browser-menu
 ---
 - runFlow: subflows/onboard-if-needed.yaml
-- openLink: "maglev://browser?url=https%3A%2F%2Ftest-videos.co.uk%2Fbigbuckbunny%2Fmp4-h264"
+- openLink: "onedownloader://browser?url=https%3A%2F%2Ftest-videos.co.uk%2Fbigbuckbunny%2Fmp4-h264"
 - extendedWaitUntil:
     visible: "Address.*"
     timeout: 30000

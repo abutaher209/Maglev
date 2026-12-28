@@ -21,7 +21,7 @@ import { noteLinkArrived } from '../utils/linkArrivals';
 const ADD_ROUTE = '/add-torrent';
 
 function addRoute(source: string): string {
-  // Everything routed here came in through Android's share or open-with, so Stats files it under "Shared to Maglev".
+  // Everything routed here came in through Android's share or open-with, so Stats files it under "Shared to One Downloader".
   return `${ADD_ROUTE}?source=${encodeURIComponent(source)}&from=share`;
 }
 
@@ -48,16 +48,16 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     if (/^content:\/\//i.test(raw) || /^file:\/\//i.test(raw)) return addRoute(raw);
     if (/^https?:\/\//i.test(raw) && isTorrentLocation(raw)) return addRoute(raw);
     // A shared web link (the share rewrite in plugins/withShareIntents.js hands it over as the intent data).
-    // MainActivity has no http(s) filter: a plain link someone opens with Maglev arrives through the share card and the
+    // MainActivity has no http(s) filter: a plain link someone opens with One Downloader arrives through the share card and the
     // one-shot store, never as this intent's data, so this only ever comes from a share.
-    // Only this branch adds `from=share`, which lets the screen check the link at once. A maglev:// link
+    // Only this branch adds `from=share`, which lets the screen check the link at once. A onedownloader:// link
     // (any app or web page can send one) reaches the last line, where every `from` and `foundOn` is stripped.
     if (/^https?:\/\//i.test(raw)) return sharedDownloadRoute(raw);
     // What is left is a route of the app, and any app or web page can send one. It is made plain once, and every check
     // below reads that one route: a check on the address as it was sent could be passed by spelling it another way.
     const plain = plainRoute(raw);
     if (plain === null) return '/';
-    // maglev://browser?url= opens that page in a new tab, through the link-tap refusals.
+    // onedownloader://browser?url= opens that page in a new tab, through the link-tap refusals.
     const browser = browserIntentRoute(plain);
     // With the Browser tab on, it opens in that tab (tab bar stays); otherwise the /browser stack screen.
     if (browser) return shareBrowserRoute(browser, visibleTabs(getTabPrefs(), { assistantEnabled: false }).includes('browse'));
@@ -74,10 +74,10 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
       const id = /[?&]file=([^&#]*)/i.exec(plain)?.[1] ?? '';
       return isSafeShareId(id) ? `/add-links?file=${id}` : '/';
     }
-    // The Quick Settings tile and a notification tap that has no page of its own open maglev://from/tile and
-    // maglev://from/notification: the app shows Transfers, and the launch isn't a plain one (the new-feature dialog waits).
+    // The Quick Settings tile and a notification tap that has no page of its own open onedownloader://from/tile and
+    // onedownloader://from/notification: the app shows Transfers, and the launch isn't a plain one (the new-feature dialog waits).
     if (/^\/from\/(tile|notification)$/i.test(plain.split(/[?#]/)[0])) return '/';
-    // A completed download's notification opens maglev://torrent/dl_<id>.
+    // A completed download's notification opens onedownloader://torrent/dl_<id>.
     // It opens that download's own page.
     const dl = /^\/torrent\/(dl_[0-9a-f]+)$/i.exec(plain.split(/[?#]/)[0]);
     if (dl) return `/download/${dl[1]}`;
@@ -89,7 +89,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     // Some launchers pass the intent data as a router path with the magnet URI embedded after a slash.
     const embedded = /^\/(magnet:.*)$/i.exec(plain);
     if (embedded) return addRoute(embedded[1]);
-    // A web page can send a maglev:// link, so every `signIn…` parameter goes too, except the ticket Kotlin issued
+    // A web page can send a onedownloader:// link, so every `signIn…` parameter goes too, except the ticket Kotlin issued
     // (it opens the sign-in tab; a page can't make one).
     // A repick request is accepted only from the native one-shot store above.
     const safePath = stripSignInParams(stripShareMarker(plain));

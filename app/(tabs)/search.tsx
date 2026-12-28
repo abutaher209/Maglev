@@ -556,7 +556,7 @@ function SearchScreen() {
     fixRun.current = null;
     setSolving(null);
   }, []);
-  // A source that refused Maglev after its check has nothing left to pass, so it doesn't light the dot.
+  // A source that refused One Downloader after its check has nothing left to pass, so it doesn't light the dot.
   const needsCheckOn = useMemo(
     () => prefs.needsCheck.some((id) => {
       const p = providers.get(id);
@@ -616,7 +616,7 @@ function SearchScreen() {
     spoken.current.fix = reqId.current;
     announce(fixLine);
   }, [showFix, challenged.length, fixLine]);
-  // The sources that refuse Maglev after their check, each with a way into the browser.
+  // The sources that refuse One Downloader after their check, each with a way into the browser.
   const keyOfRefusal = useCallback((id: string) => {
     const p = providers.get(id);
     return p ? refusalKey(p, prefs.mirrorOverride[id]) : id;
@@ -780,7 +780,7 @@ function SearchScreen() {
           />
           <View style={styles.disclaimerRow}>
             <PixelIcon name="shield" size={16} color={colors.textMuted} />
-            <Text style={styles.disclaimer}>Maglev doesn't host or index anything. You're responsible for what you download.</Text>
+            <Text style={styles.disclaimer}>One Downloader doesn't host or index anything. You're responsible for what you download.</Text>
           </View>
         </ScrollView>
       );

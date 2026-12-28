@@ -51,7 +51,7 @@ async function readReport(): Promise<VideoSitesReport> {
   return { version: r.version, lastCheckAt: r.lastCheckAt, result: null, error: null, errorKind: null, builtIn: false };
 }
 
-const VIDEO_SITES_CAPTION = 'Sites change often, so Maglev gets the newest video reader from GitHub.';
+const VIDEO_SITES_CAPTION = 'Sites change often, so One Downloader gets the newest video reader from GitHub.';
 
 /** "Video support": the reader behind video page links changes often, so the app keeps it current. */
 export function VideoSiteUpdates() {

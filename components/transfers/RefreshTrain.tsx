@@ -171,7 +171,7 @@ function RefreshScroll(props: React.ComponentProps<typeof GestureScrollView>) {
 export const renderRefreshScroll = (props: ScrollViewProps) => <RefreshScroll {...props} />;
 
 /**
- * Pull to refresh with the Maglev train, for Transfers and Feeds. Wrap the list and give it `renderRefreshScroll`.
+ * Pull to refresh with the One Downloader train, for Transfers and Feeds. Wrap the list and give it `renderRefreshScroll`.
  *
  * Pulling at the top opens a strip above the list: the train rolls in from the left in hard steps tied to the pull and
  * stops mid-line at the threshold, the track behind it fills. Past the threshold the line and the word turn to the

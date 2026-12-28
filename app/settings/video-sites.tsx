@@ -106,7 +106,7 @@ export default function VideoSitesSettings() {
         {prefs.shareAction === 'download' && !notificationsOn ? (
           <ListRow
             title={videoSitesCopy.shareAction.turnOnNotifications}
-            // Kotlin opens Maglev's own notification page while they are off as a whole, else the Needs you channel;
+            // Kotlin opens One Downloader's own notification page while they are off as a whole, else the Needs you channel;
             // coming back re-reads both, so the caption and the share card follow at once.
             onPress={() => void maglevEngine.openNotificationSettings('problems')}
             accessibilityHint="Opens Android settings"

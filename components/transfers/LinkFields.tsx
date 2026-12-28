@@ -25,7 +25,7 @@ export function LinkFields({
 }: {
   value: string;
   error?: string | null;
-  /** Maglev is asking the server about the link. */
+  /** One Downloader is asking the server about the link. */
   busy: boolean;
   canFromPage: boolean;
   onChangeText: (text: string) => void;

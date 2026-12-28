@@ -313,7 +313,7 @@ export default function TorrentDetailScreen() {
     }
   });
 
-  // Files changed outside Maglev. The machine decides; this runs its effects.
+  // Files changed outside One Downloader. The machine decides; this runs its effects.
   const [fh, sendFh] = useMachine(fileHealthStep, FILE_HEALTH_INITIAL, (effects, send) => {
     for (const e of effects) {
       switch (e.type) {
@@ -597,7 +597,7 @@ export default function TorrentDetailScreen() {
       const text =
         result.code === 'NOT_FOUND' ? 'Some files are missing. Check the selection and try again.' :
         result.code === 'INVALID_STATE' ? 'Some files are no longer ready to share. Check the selection and try again.' :
-        result.code === 'PERMISSION' ? "Maglev can't read some files. Check their folder and try again." :
+        result.code === 'PERMISSION' ? "One Downloader can't read some files. Check their folder and try again." :
         result.code === 'NO_APP' ? 'No app is available to receive these files.' : fallback;
       setFileShareError({ selection, text });
     } catch {
@@ -1137,7 +1137,7 @@ export default function TorrentDetailScreen() {
     else if (id === 'notNow') setChoiceOpen(false);
     else if (id === 'continue') void continueTakeOver();
   };
-  // Continue: Maglev needs a folder it may open that holds the torrent's folder. Android's picker opens where the
+  // Continue: One Downloader needs a folder it may open that holds the torrent's folder. Android's picker opens where the
   // engine says (the download folder, so one answer covers later cases too) until such a folder is picked or the
   // person backs out; then the copy runs in the background and this page shows it as a check.
   const continueTakeOver = async () => {
@@ -1196,7 +1196,7 @@ export default function TorrentDetailScreen() {
       ? `${folderViewCopy.doneOf(formatBytes(barProgress.doneBytes), formatBytes(barProgress.wantBytes))} · ${folderViewCopy.files(barFiles.length)}`
       : folderViewCopy.doneFilesOf(includedSet.size, files.length, skippedCount);
   const allDone = !moving && includedFiles.length > 0 && includedFiles.every((f) => f.progressBytes >= f.length);
-  // Files deleted outside Maglev still read as complete until the banner's choice is made, and Open, Share and Open
+  // Files deleted outside One Downloader still read as complete until the banner's choice is made, and Open, Share and Open
   // folder would only fail. The file-health banner above is the way out.
   const filesGone =
     snap.health === 'files_missing' || snap.pausedBy === 'files_missing' || snap.health === 'files_foreign' || snap.pausedBy === 'files_foreign';

@@ -19,7 +19,6 @@ import { streamKindOfLink } from '../components/browser/streamChoice';
 import type { DownloadOptions, FoundItem, VideoSitePeek } from 'maglev-engine';
 import { Banner, Button, ButtonPair, EmptyBlock, FooterExtras, MorphButton, PressableScale, ProgressBar, RadioCard, Screen, TextField, useMorphSettle } from '../components/ui';
 import { useMotion } from '../components/ui/useMotion';
-import { openBugReport } from '../utils/update/reportBug';
 import { useDownloadAdmission } from '../utils/useDownloadAdmission';
 import { startFailedNotice } from '../utils/startFailedNotice';
 import { queuedNotice } from '../utils/queueNotice';
@@ -134,7 +133,7 @@ export default function AddDownloadScreen() {
   const privatePage = privateOpen || detectedPrivate;
   // The quality list came from a private read with your account, which you pressed for.
   const privateAccountRef = useRef(false);
-  // Still the link a share opened this screen with (not one typed or pasted over it): Stats files it under "Shared to Maglev".
+  // Still the link a share opened this screen with (not one typed or pasted over it): Stats files it under "Shared to One Downloader".
   const shareHere = () => isShareOpen({ url: params.url, from: params.from }) && [(params.url ?? '').trim(), normalizeIncoming((params.url ?? '').trim())].includes(urlRef.current);
 
   // The Found button on the page in front follows what is started here. The engine still gets the video's own page.
@@ -282,12 +281,12 @@ export default function AddDownloadScreen() {
   const showReadError = useCallback((input: string, code: string | undefined, details?: VideoSiteErrorDetails | null) => {
     setSiteCode(code ?? null);
     setSiteDetails(details ?? null);
-    // A no-video post still offers Maglev's browser, so it takes the generic error view with that button.
+    // A no-video post still offers One Downloader's browser, so it takes the generic error view with that button.
     setNoVideo((isNoVideoError(code) || errorEndsHere(code)) && !errorOffersBrowser(code));
     setNotAFile(errorOffersBrowser(code));
     setReaderOld(offersReaderUpdate(code));
     // A site that blocks the reader says so in the title too: "Can't use this link" would blame the link. So does a
-    // failed read of a page Maglev doesn't know.
+    // failed read of a page One Downloader doesn't know.
     const page = linkKind(input) === 'page';
     const title = code === 'SITE_BLOCKS_READER' || (page && code === 'SITE_FAILED') ? videoReadErrorTitle(code, false, false, page) : undefined;
     setErrorView({ body: videoSiteErrorMessage(code, details, isPostLink(input), isMusicLink(input), page), primary: 'retry', ...(title ? { title } : {}) });
@@ -382,13 +381,13 @@ export default function AddDownloadScreen() {
         setPhase('ready');
         return true;
       }
-      // A page that lists no format at all has no video. One that lists formats Maglev can't save may still play in the browser.
+      // A page that lists no format at all has no video. One that lists formats One Downloader can't save may still play in the browser.
       const none = !Array.isArray(raw?.formats) || raw.formats.length === 0;
       // On a page that isn't a known video site, no formats is just a page: it ends as a page link always did.
       if (quiet && none) return false;
       const showNone = () => {
         setSiteCode(none ? 'SITE_NO_VIDEO' : 'SITE_NO_FORMAT');
-        // Both answers offer Maglev's browser, so both take the generic error view with that button.
+        // Both answers offer One Downloader's browser, so both take the generic error view with that button.
         setNoVideo(false);
         setNotAFile(true);
         setErrorView({ body: videoSiteErrorMessage(none ? 'SITE_NO_VIDEO' : 'SITE_NO_FORMAT', null, isPostLink(input)), primary: 'retry' });
@@ -602,10 +601,10 @@ export default function AddDownloadScreen() {
     setPhase('error');
   }, [submit]);
 
-  // The `url` or `source` param (a share, a maglev:// link, or another screen) fills the field.
+  // The `url` or `source` param (a share, a onedownloader:// link, or another screen) fills the field.
   // A public Files tap has a one-use ticket. Otherwise only a share (`from=share`, set by app/+native-intent.tsx and stripped from every outside link)
   // or the Add torrent hand-off (`from=add-torrent`) checks the link at once. Anything else waits for a tap, so a web page or app cannot make the
-  // phone fetch a link by opening maglev://add-download.
+  // phone fetch a link by opening onedownloader://add-download.
   const lastIncoming = useRef<string | null>(null);
   useEffect(() => {
     const raw = params.url || params.source;
@@ -641,7 +640,7 @@ export default function AddDownloadScreen() {
     }
     setText(clean);
     // The share card records the link it opens this screen with. If Android confirms it, this was a real share
-    // whose `from` marker did not survive, so read it now. An outside maglev:// link has no record and waits.
+    // whose `from` marker did not survive, so read it now. An outside onedownloader:// link has no record and waits.
     if (typeof params.url === 'string') {
       void consumeTrustedShare(incoming).then((trusted) => {
         if (trusted && lastIncoming.current === incoming) void submit(clean);
@@ -848,7 +847,7 @@ export default function AddDownloadScreen() {
       setAddError(null);
       setAddStopped(false);
       const joined = partsOption(picked);
-      // An Audio only row that ends as an M4A Maglev writes (a video's sound, a playlist, a plain M4A) carries the title,
+      // An Audio only row that ends as an M4A One Downloader writes (a video's sound, a playlist, a plain M4A) carries the title,
       // artist, album and thumbnail as tags. The thumbnail is fetched to a cache file the engine copies when the
       // download is added, so the file goes again right after.
       const tagM4a = picked.audioOnly && !joined && !!(picked.extractAudio || picked.stream || picked.ext.toLowerCase() === 'm4a');
@@ -1225,17 +1224,7 @@ export default function AddDownloadScreen() {
             }}
           />
         ) : null}
-        <View style={styles.captionRow}>
-          <Text style={styles.caption}>Some links can fail. If this one does,</Text>
-          <PressableScale
-            onPress={openBugReport}
-            hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
-            accessibilityRole="link"
-            accessibilityLabel="Report a bug"
-          >
-            <Text style={styles.captionLink}>report it.</Text>
-          </PressableScale>
-        </View>
+        <Text style={styles.caption}>Some links can fail. Try another link or quality if this one does.</Text>
         <SaveToCard save={save} disabled={adding} />
         {mobileNote ? <Banner tone="info" title={mobileNote} /> : null}
         <NoSpaceBanner admission={space} />

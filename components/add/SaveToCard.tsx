@@ -24,13 +24,13 @@ export interface SaveToCardProps {
   textFont?: 'mono' | 'body';
   /** No card around it, for a sheet that already has its own surface. */
   plain?: boolean;
-  /** Show the "Maglev can't save to" warning under the card. Off where the screen shows it itself (see SaveBlockedBanner). */
+  /** Show the "One Downloader can't save to" warning under the card. Off where the screen shows it itself (see SaveBlockedBanner). */
   showBlocked?: boolean;
 }
 
 /**
  * "Save to" for one download, on every add screen and in the browser's download card. The real path, then chips:
- * Default, the type Maglev read from the file, the last three folders of the person's own, and More. A pick is for this
+ * Default, the type One Downloader read from the file, the last three folders of the person's own, and More. A pick is for this
  * download only. More lists every choice and adds a folder: a new one inside the download folder, or one from the phone.
  *
  * The card never opens one sheet over another that is still closing: New folder and Choose from phone wait for More

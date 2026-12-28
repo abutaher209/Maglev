@@ -85,7 +85,7 @@ export interface TransferCardProps {
 }
 
 function toneFor(t: TransferTelemetry): ProgressTone {
-  // Files deleted outside Maglev: the bar still counts the bytes checked before the delete, so it never shows the
+  // Files deleted outside One Downloader: the bar still counts the bytes checked before the delete, so it never shows the
   // finished colour while it waits for the fix.
   if (hasMissingFiles(t)) return "paused";
   if (t.copyFailed) return "error";

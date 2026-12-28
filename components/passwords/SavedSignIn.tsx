@@ -11,7 +11,7 @@ import { ListRow } from '../ui';
 /** A link that isn't a download yet, with the options it was looked up with. Keep the object: a new one asks the site again. */
 export type SignInLink = { url: string; options: Pick<DownloadOptions, 'allowLan' | 'headers'> };
 
-/** The rules that can keep Maglev from asking the site at all. */
+/** The rules that can keep One Downloader from asking the site at all. */
 const NETWORK_RULES = ['offline', 'network_unvalidated', 'vpn_required', 'wifi_only'];
 
 /**

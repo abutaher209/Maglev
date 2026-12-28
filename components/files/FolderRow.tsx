@@ -26,7 +26,7 @@ interface Props {
   onToggle: () => void;
   onPress: () => void;
   onLongPress?: () => void;
-  /** Files of this folder that were deleted outside Maglev: "3 missing", in the danger colour after the line. */
+  /** Files of this folder that were deleted outside One Downloader: "3 missing", in the danger colour after the line. */
   missing?: number;
   /** Selection mode on the torrent page: the card has an accent border while it is fully selected. */
   selected?: boolean;

@@ -35,11 +35,11 @@ function Note({ children, alert = false, lines }: { children: React.ReactNode; a
 
 /**
  * A site that asks for a name and password in a small box (HTTP sign-in). It follows who is in charge: the phone's app is
- * told the site and Maglev offers nothing, or Maglev shows its saved names and can save. A saved one is answered by Kotlin
+ * told the site and One Downloader offers nothing, or One Downloader shows its saved names and can save. A saved one is answered by Kotlin
  * after an unlock and never comes through here.
  */
 export function HttpAuthDialog({ visible, request, browser, close }: {
-  /** False while Maglev is behind another app. The typed name stays, the password goes. */
+  /** False while One Downloader is behind another app. The typed name stays, the password goes. */
   visible: boolean;
   request: Challenge;
   browser: React.RefObject<MaglevBrowserRef | null>;
@@ -59,7 +59,7 @@ export function HttpAuthDialog({ visible, request, browser, close }: {
   const [keep, setKeep] = useState(false);
   // An answer is on its way: the box is out of sight, and comes back when nothing was sent after all.
   const [waiting, setWaiting] = useState(false);
-  /** An answer is on its way, for the listener below. Its unlock covers Maglev on older phones, and that is no leave. */
+  /** An answer is on its way, for the listener below. Its unlock covers One Downloader on older phones, and that is no leave. */
   const answering = useRef(false);
   const [error, setError] = useState('');
   const invalid = username.includes(':');
@@ -78,7 +78,7 @@ export function HttpAuthDialog({ visible, request, browser, close }: {
     return () => { live = false; };
   }, [origin, realm, phoneFills]);
 
-  // Whoever opens Maglev next could read it with the eye.
+  // Whoever opens One Downloader next could read it with the eye.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active' && !answering.current) setTyped('');

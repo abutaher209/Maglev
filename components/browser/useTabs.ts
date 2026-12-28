@@ -29,7 +29,7 @@ const ref = {
 /**
  * Which tabs are sign-in tabs, and for which site. Kept beside the tab store, not in it: a sign-in tab is never saved
  * or restored (a restored one would have no bar and no cookie note), so it lives only as long as this process.
- * `main` is the tab Maglev opened; a `child` is a pop-up window it opened on a tap, which keeps the bar.
+ * `main` is the tab One Downloader opened; a `child` is a pop-up window it opened on a tap, which keeps the bar.
  * `download` marks the page of a download the site stopped (useSessionHandOff.ts): the same kind of tab, with a strip
  * over the page in place of the sign-in bar and no cookie note.
  * `asSet` keeps your own ad, pop-up and cookie settings in it (`isOpenedUp`).
@@ -74,7 +74,7 @@ export function sessionTabOf(download: string): string | null {
   return [...signInTabs].find(([, t]) => t.download === download && !t.child)?.[0] ?? null;
 }
 
-/** True for the tab Maglev opened, false for a pop-up child (which never takes a cookie note of its own). */
+/** True for the tab One Downloader opened, false for a pop-up child (which never takes a cookie note of its own). */
 export function isMainSignInTab(id: string): boolean {
   const t = signInTabs.get(id);
   return !!t && !t.child;

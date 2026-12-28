@@ -279,7 +279,7 @@ export interface CargoTrainProps {
   ink?: StatsInk;
 }
 
-/** The real Maglev train pulling a wagon per source, each as wide as its share. Still: it never cruises. */
+/** The real One Downloader train pulling a wagon per source, each as wide as its share. Still: it never cruises. */
 export function CargoTrain({ wagons, selected, onSelect, label, ink: given }: CargoTrainProps) {
   const { colors } = useTheme();
   const ink = useMemo(() => given ?? statsInk(colors), [given, colors]);

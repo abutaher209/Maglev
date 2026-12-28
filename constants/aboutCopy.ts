@@ -2,29 +2,29 @@ import { REPO_URL } from '../components/settings/StarTicket';
 
 export const LICENCE_URL = `${REPO_URL}/blob/main/LICENSE`;
 
-export const SPONSORS_URL = 'https://github.com/sponsors/Kaos599';
-export const KOFI_URL = 'https://ko-fi.com/kaos599';
-export const REDDIT_URL = 'https://www.reddit.com/r/MaglevDownloader/';
-export const UPI_ID = 'dayal.28@superyes';
+export const SPONSORS_URL = ''; // One Downloader fork: no sponsor endpoint configured.
+export const KOFI_URL = ''; // One Downloader fork: no sponsor endpoint configured.
+export const REDDIT_URL = ''; // One Downloader fork: no community endpoint configured.
+export const UPI_ID = ''; // One Downloader fork: no donation ID configured.
 
 export const aboutExtrasCopy = {
   tagline: 'Downloads almost any link: videos, files, magnets and torrents.',
   licence: { title: 'Open-source license', value: 'GPL-3.0', hint: 'Opens the license page' },
-  website: { title: 'Website', hint: 'Opens the Maglev website in your browser' },
+  website: { title: 'Website', hint: 'Opens the One Downloader website in your browser' },
   privacy: { title: 'Privacy policy', hint: 'Opens the privacy policy in your browser' },
-  reddit: { title: 'Reddit community', subtitle: 'r/MaglevDownloader', hint: 'Opens the Maglev community on Reddit' },
+  reddit: { title: 'Community', subtitle: '', hint: 'No community page is configured for this build' },
   sections: { help: 'Help', community: 'Community', legal: 'Legal' },
   help: {
     title: 'Help and guides',
     subtitle: 'The user guide, every setting and error messages',
-    hint: 'Opens the Maglev docs in your browser',
+    hint: 'Opens the One Downloader docs in your browser',
   },
   releaseNotes: 'Release notes',
   openFailed: "Couldn't open that link. Try again in a browser.",
   releaseNotesFor: (version: string) => `Release notes for ${version}`,
   licences: {
     title: 'Licenses',
-    intro: 'Maglev is free software under the GNU General Public License v3.0.',
+    intro: 'One Downloader is free software under the GNU General Public License v3.0.',
     read: 'Read the license',
     readHint: 'Opens the license text on GitHub',
     builtWith: 'Built with',
@@ -46,10 +46,10 @@ export const aboutExtrasCopy = {
   },
   support: {
     // The row on the About list.
-    row: { title: 'Support Maglev', subtitle: 'Help keep it free and ad-free', hint: 'Opens the ways to support Maglev' },
-    sheetTitle: 'Support Maglev',
+    row: { title: 'Support One Downloader', subtitle: 'Help keep it free and ad-free', hint: 'Opens the ways to support One Downloader' },
+    sheetTitle: 'Support One Downloader',
     intro:
-      'Maglev is free and open source, with no ads and no paid version. Support pays for the time that goes into fixing bugs, testing on real phones and building what people ask for.',
+      'One Downloader is free and open source, with no ads and no paid version. Support pays for the time that goes into fixing bugs, testing on real phones and building what people ask for.',
     sponsors: {
       title: 'GitHub Sponsors',
       subtitle: 'Monthly or one-time',
@@ -78,18 +78,18 @@ export const aboutExtrasCopy = {
     },
     ticket: {
       top: 'FREE · NO ADS · OPEN SOURCE',
-      title: 'Enjoying Maglev? Support it',
+      title: 'Enjoying One Downloader? Support it',
       body: 'GitHub Sponsors, Ko-fi or UPI. Every bit keeps it going.',
       stub: 'TIP',
-      label: 'Enjoying Maglev? Support it',
+      label: 'Enjoying One Downloader? Support it',
       hint: 'Opens the support options',
     },
   },
   carousel: {
     region: 'Promotions, 2 items',
     slide: (n: number, total: number, name: string) => `${n} of ${total}: ${name}`,
-    starName: 'Give Maglev a star on GitHub',
-    supportName: 'Support Maglev',
+    starName: 'Give One Downloader a star on GitHub',
+    supportName: 'Support One Downloader',
     show: (n: number, total: number, name: string) => `Ticket ${n} of ${total}: ${name}`,
   },
 } as const;

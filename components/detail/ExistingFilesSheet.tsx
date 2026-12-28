@@ -25,7 +25,7 @@ const LINE_ICON: Record<SheetLine['icon'], 'folder' | 'check' | 'about' | 'close
 
 /**
  * One sheet for every "files already here" question: a torrent's files from another app, files that differ, files
- * Maglev can't use, and the same for file links and videos. The words come from existingFiles.ts; this only draws
+ * One Downloader can't use, and the same for file links and videos. The words come from existingFiles.ts; this only draws
  * them: a title, at most one line, rows or a bar, Details (closed), then short buttons, the primary one first.
  */
 export function ExistingFilesSheet({ sheet, onClose, onButton, error, busy }: Props) {
@@ -117,7 +117,7 @@ export function ExistingDownloadSheet({ download: d, asked }: { download: Downlo
     // Keep on another app's file removes the row: say what happened, since nothing is left to look at.
     else if (a === 'keep' && !e.own) showNotice({ message: C.keptNotice });
   };
-  // Another app's part: Maglev needs the folder first. The picker opens where the engine says until a folder that
+  // Another app's part: One Downloader needs the folder first. The picker opens where the engine says until a folder that
   // holds the download's is allowed, or the person backs out.
   const continueOther = async () => {
     setBusy(true);

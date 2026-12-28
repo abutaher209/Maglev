@@ -254,7 +254,7 @@ export function useSubtitleRequests(): void {
         writeCard(ref, target, 'none', languages[0]);
       };
       try {
-        // Already has its subtitles in the user's language: nothing is fetched. If Maglev saved one, it is `saved`.
+        // Already has its subtitles in the user's language: nothing is fetched. If One Downloader saved one, it is `saved`.
         if (existingFiles && languages.some((l) => hasExistingSubtitle(target.existing?.videoPath ?? file.fileName, l, existingFiles))) {
           const res = resolveExisting(prev);
           finish(res, prev.tries);
@@ -313,7 +313,7 @@ export function useSubtitleRequests(): void {
             setRun(key, fileKey, { vp: target.videoPath, phase: 'saved', tries, saved: true }, { otherLang: null, epoch });
             writeCard(ref, target, 'saved', saved.language, saved.fileName);
           } else if (saved.status === 'name-taken' || saved.status === 'copies-full') {
-            // A subtitle of that name is already there; auto never replaces or keeps a second copy. If Maglev saved
+            // A subtitle of that name is already there; auto never replaces or keeps a second copy. If One Downloader saved
             // it, the video is `saved` and its card is left alone.
             const r = resolveExisting(prev);
             finish(r, tries);
@@ -444,7 +444,7 @@ export function useSubtitleRequests(): void {
           const complete = f.progressBytes >= f.length || (finished && videos.length === 1);
           const target = torrentTarget(t.id, info.folder, f, allPaths.map((path) => ({ path })));
           if (!target) {
-            // A folder Maglev can't write to (a picked SAF folder) is `unavailable`, not `none`; nothing polls it.
+            // A folder One Downloader can't write to (a picked SAF folder) is `unavailable`, not `none`; nothing polls it.
             if (!isSettledPhase(r.phase)) setRun(key, fileKey, { ...r, phase: 'unavailable' }, { epoch: ref.epoch });
             continue;
           }

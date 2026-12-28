@@ -1,6 +1,6 @@
 /**
  * The support QR code as a standalone SVG string: the payment link as dark modules on a light tile with a 3 module quiet
- * zone, so it scans on any theme, and the Maglev mark on a teal tile in the centre. The code uses the highest error
+ * zone, so it scans on any theme, and the One Downloader mark on a teal tile in the centre. The code uses the highest error
  * correction (level H), which lets a scanner rebuild the modules the logo covers; the logo tile stays under a tenth of
  * the area. The colours are fixed here because a scanner needs the contrast, not the theme.
  */

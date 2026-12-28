@@ -32,7 +32,7 @@ export interface TransfersMenuSheetProps {
 /**
  * The Transfers header menu. Pause all and Resume all show only when they would do something, so the menu never
  * offers a dead row for them, and the same for Show hidden messages; Select and Clear finished stay put (dimmed when empty) so their place does not jump.
- * Stop Maglev sits last behind a rule because it is the one row that ends everything.
+ * Stop One Downloader sits last behind a rule because it is the one row that ends everything.
  */
 export function TransfersMenuSheet(p: TransfersMenuSheetProps) {
   const { colors } = useTheme();

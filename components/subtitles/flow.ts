@@ -110,7 +110,7 @@ export function downloadEntryMode(
   d: { state: string; name: string; folder: string; downloaded?: number; muxNeeded?: boolean; fileMissing?: boolean },
   g: { master: boolean; sourcesOn: number },
 ): EntryMode {
-  // Subtitles are matched to the video file; with the file deleted outside Maglev there is nothing to match.
+  // Subtitles are matched to the video file; with the file deleted outside One Downloader there is nothing to match.
   if (d.fileMissing) return 'hidden';
   // A download that failed before its first byte has no file to match yet; Retry brings the row back once it starts.
   if (d.state === 'error' && (d.downloaded ?? 0) <= 0) return 'hidden';

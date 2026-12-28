@@ -1,4 +1,4 @@
-// Files changed outside Maglev, the Needs your choice answers, plus the copy for the
+// Files changed outside One Downloader, the Needs your choice answers, plus the copy for the
 // storage-gone and looking-for-metadata health banners.
 // Pure: no React, no IO. The detail screen runs the effects.
 // Anything not in the transition table is a no-op.
@@ -9,7 +9,7 @@ import { STALE_FILE_SELECTION, type FileRemovalTarget } from './removeFilesMachi
 export type ResolveAction = 'stop' | 'again' | 'folder' | 'recheck' | 'skip_mismatch' | 'replace_mismatch';
 
 /**
- * `missing`, `foreign` and `mismatch` are Needs your choice: files deleted outside Maglev, files from an earlier install in
+ * `missing`, `foreign` and `mismatch` are Needs your choice: files deleted outside One Downloader, files from an earlier install in
  * the torrent's folder, or files that were already there and match nothing in the torrent. `picking` is Android's folder picker over the app, `working` an engine call.
  */
 export type FileHealthKind = 'idle' | 'missing' | 'foreign' | 'mismatch' | 'changed' | 'picking' | 'working' | 'kept';
@@ -66,7 +66,7 @@ export function resolveErrorCopy(code: string, message: string): string {
     case 'FILES_MISSING':
       return message || "Those files aren't in that folder.";
     case 'PERMISSION':
-      return message || "Maglev can't write to that folder. Pick another one.";
+      return message || "One Downloader can't write to that folder. Pick another one.";
     case 'INVALID_STATE':
       // A second Pick a folder answer after the first one went through: say so, rather than "wait".
       if (message === ALREADY_HAS_FOLDER) return message;
@@ -95,7 +95,7 @@ export function fileHealthStep(state: FileHealthState, event: FileHealthEvent): 
       if (state.kind === 'foreign') return same;
       return { state: { kind: 'foreign', indices: [] }, effects: [] };
     }
-    // Files of Maglev's own that were there and match nothing: the check has ended, nothing was written.
+    // Files of One Downloader's own that were there and match nothing: the check has ended, nothing was written.
     if (event.health === 'files_mismatch') {
       if (state.kind === 'mismatch') return same;
       return { state: { kind: 'mismatch', indices: [] }, effects: [] };
@@ -242,8 +242,8 @@ const FOREIGN_BUTTONS: BannerButton[] = [{ id: 'folder', label: 'Pick a folder',
 
 const FOREIGN_TITLE = 'Files from an earlier install are in this folder.';
 /** The one-line reason under the title, in plain words. */
-export const FOREIGN_REASON = "Android doesn't let this install of Maglev change files an earlier install made.";
-const MISSING_TITLE = 'Some files were deleted outside Maglev.';
+export const FOREIGN_REASON = "Android doesn't let this install of One Downloader change files an earlier install made.";
+const MISSING_TITLE = 'Some files were deleted outside One Downloader.';
 
 /** Why a `files_foreign` hold waits, from the snapshot: `longer` is a bigger file of the same name in the folder. */
 export type HoldReason = 'longer' | null | undefined;
@@ -268,7 +268,7 @@ export function fileHealthBanner(state: FileHealthState, holdReason?: HoldReason
     const n = state.indices.length;
     return {
       tone: 'warning',
-      title: n === 1 ? '1 file was deleted outside Maglev.' : `${n} files were deleted outside Maglev.`,
+      title: n === 1 ? '1 file was deleted outside One Downloader.' : `${n} files were deleted outside One Downloader.`,
       buttons: [
         { id: 'stop', label: 'Stop downloading them', variant: 'secondary' },
         { id: 'again', label: 'Use same folder', variant: 'primary' },

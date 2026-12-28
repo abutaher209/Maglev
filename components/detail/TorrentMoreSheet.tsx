@@ -122,7 +122,7 @@ interface FixProps {
   onReannounce: () => void;
   /** The SD card is gone, so Recheck is off. */
   storageGone?: boolean;
-  /** Files were deleted outside Maglev: a recheck downloads them again, and the row says so. */
+  /** Files were deleted outside One Downloader: a recheck downloads them again, and the row says so. */
   filesMissing?: boolean;
 }
 

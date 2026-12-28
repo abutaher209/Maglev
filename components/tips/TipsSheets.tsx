@@ -49,7 +49,7 @@ export function TopicPicker({
   );
 }
 
-/** The numbered steps for a card that explains something outside Maglev. */
+/** The numbered steps for a card that explains something outside One Downloader. */
 export function StepsSheet({
   tip,
   onClose,

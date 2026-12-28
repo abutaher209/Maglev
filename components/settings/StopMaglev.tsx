@@ -6,7 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { type } from '../../constants/theme';
 import { notificationsCopy } from '../../constants/copy';
 
-/** The Stop Maglev row. Used in Settings and in the Transfers menu. */
+/** The Stop One Downloader row. Used in Settings and in the Transfers menu. */
 export function StopMaglevRow({ onPress }: { onPress: () => void }) {
   return (
     <ListRow

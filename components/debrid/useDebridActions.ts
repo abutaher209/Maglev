@@ -14,7 +14,7 @@ export interface DebridActions {
   /** Pauses or resumes every unfinished link download of the job. The service itself is never paused. */
   setPaused: (row: DebridRow, paused: boolean) => Promise<boolean>;
   /**
-   * Removes the row. A job that is still going is cancelled (Maglev takes its own copy off the service and drops the
+   * Removes the row. A job that is still going is cancelled (One Downloader takes its own copy off the service and drops the
    * unfinished files); one that is over just leaves the list. Finished files stay on the phone unless `deleteFiles`.
    */
   remove: (row: DebridRow, deleteFiles: boolean) => Promise<boolean>;
@@ -69,7 +69,7 @@ export function useDebridActions(): DebridActions {
     async (row: DebridRow, share: boolean) => {
       const done = row.children.filter((d) => d.state === 'finished' && !d.fileMissing);
       if (done.length === 0) {
-        // The files were deleted outside Maglev: a file's own page says so and offers Download again.
+        // The files were deleted outside One Downloader: a file's own page says so and offers Download again.
         const gone = row.children.find((d) => d.state === 'finished' && d.fileMissing);
         if (!gone) return false;
         router.push({ pathname: '/download/[id]', params: { id: gone.id } });

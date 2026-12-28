@@ -182,7 +182,7 @@ export default function DebridScreen() {
       setBusy(true);
       const ok = await actions.run(row, kind);
       setBusy(false);
-      // Handing the torrent to Maglev ends the job: its page has nothing left to show.
+      // Handing the torrent to One Downloader ends the job: its page has nothing left to show.
       if (ok && kind === 'maglev') leave();
     },
     [row, busy, actions, leave],
