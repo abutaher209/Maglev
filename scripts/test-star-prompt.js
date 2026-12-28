@@ -49,7 +49,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   console.log('[wiring]');
   const about = read('app/settings/about.tsx');
   const ticket = read('components/settings/StarTicket.tsx');
-  check('About keeps its star ticket, and starring from it records the choice', /<AboutCarousel /.test(about) && /<StarTicket\b/.test(read('components/settings/AboutCarousel.tsx')) && /afterStarred/.test(ticket) && /openURL\(REPO_URL\)/.test(ticket));
+  check('fork: About has no star ticket', !/<AboutCarousel /.test(about));
   check('the obsolete scheduler is retired', !/shouldAskForStar|STAR_DELAY_MS/.test(read('utils/star.ts')));
   const layout = read('app/_layout.tsx');
   check('no automatic star card or completion listener', !/StarPrompt/.test(layout) && /<NewsSync \/>/.test(layout));
@@ -91,7 +91,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   check('no payment links in the app copy', !/buymeacoffee|ko-fi|paypal|patreon|sponsor/i.test(read('constants/copy.ts') + ticket));
   // The money links live in aboutCopy (and the About screen and support sheet that import it), never in the star ticket or shared copy.
   const moneyLink = /github\.com\/sponsors|upi:\/\/|superyes/i;
-  check('the support links appear only in aboutCopy and what imports it', moneyLink.test(read('constants/aboutCopy.ts')) && !moneyLink.test(read('constants/copy.ts') + ticket));
+  check('fork: no support/payment links in aboutCopy, copy or ticket', !moneyLink.test(read('constants/aboutCopy.ts') + read('constants/copy.ts') + ticket));
   check('sheets report to the overlay tracker', /useOverlayTracking/.test(read('components/ui/Sheet.tsx')) && /<Sheet\b/.test(read('components/browser/FloatingSheet.tsx')));
 
   console.log('[copy]');
@@ -178,7 +178,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   check('missing state is unavailable', reminderRow(null).disabled && !reminderRow(null).checked);
   check('ordinary off is reversible', !reminderRow({...state,enabled:false}).disabled);
   check('on and off use the same short settings description', reminderRow({...state, channelBlocked:false}).body === reminderRow({...state, enabled:false, channelBlocked:false}).body && reminderRow({...state, channelBlocked:false}).body === c.settingsBody && c.settingsBody.length < 90);
-  check('the onboarding reminder description is unchanged', c.body === 'Tips, updates and ways to support Maglev. At most once every 14 days. Download alerts stay the same.' && c.stop === 'Choose “Not now” twice in a row to stop reminders for good.');
+  check('the onboarding reminder description is unchanged', c.body === 'Tips, updates and ways to support One Downloader. At most once every 14 days. Download alerts stay the same.' && c.stop === 'Choose “Not now” twice in a row to stop reminders for good.');
 
   // Render the real settings component with the native calls controlled by this test.
   const React = require('react');

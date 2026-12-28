@@ -1,5 +1,5 @@
 /**
- * Maglev reality contracts.
+ * One Downloader reality contracts.
  *
  * Source-level checks that the app is a real, shippable torrent client: the engine and its Rust gates, persistence,
  * the foreground service, permissions, safety, search, settings, navigation and the assistant wiring.
@@ -333,7 +333,7 @@ contract('C-SAF-1', 'P0',
   });
 
 contract('C-INTENT-1', 'P0',
-  'Given a magnet: link is tapped elsewhere, When Maglev opens, Then the URL is consumed and the add sheet opens',
+  'Given a magnet: link is tapped elsewhere, When One Downloader opens, Then the URL is consumed and the add sheet opens',
   () => {
     const files = walkMany(['app', 'context'], TS_EXT);
     const re = /Linking\.getInitialURL|\buseURL\b|\buseLinkingURL\b/;
@@ -568,7 +568,7 @@ contract('C-NAV-1', 'P0', 'A hidden tab sets href:null without tabBarButton', ()
 // The assistant's logic stays pure and testable in node: only the tool runner may reach the engine or React Native.
 contract('C-PORT-1', 'P1', 'A busy listening port falls back to a free port with a warning (issue #76)', () => {
   const src = readRustModule('native/maglev-core/src/engine.rs', (s) => stripComments(s, true));
-  const msg = 'Port {port} is used by another app, so Maglev picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one.';
+  const msg = 'Port {port} is used by another app, so One Downloader picked a free port for now. Change it in Settings > Network > Incoming port if you need a fixed one.';
   assert(src.includes(msg), 'engine.rs holds the exact warning text');
   assert(/cfg\.listen_port\s*!=\s*0\s*&&\s*is_addr_in_use\(/.test(src), 'retry only when a fixed port was busy');
   assert(/free_port_config\(&cfg\)/.test(src) && /listen_port\s*=\s*0/.test(src), 'retry config sets listen_port = 0');

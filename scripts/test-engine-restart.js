@@ -846,18 +846,18 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   const ongoing = fnBody(notif, 'fun ongoing(');
   const model = fs.readFileSync(path.join(dir, 'service/DownloadNoticeModel.kt'), 'utf8');
   const poster = fs.readFileSync(path.join(dir, 'service/NoticePoster.kt'), 'utf8');
-  ok('ongoing(): Stop Maglev is always the last action and goes to the service (the same path as the Settings row)',
+  ok('ongoing(): Stop One Downloader is always the last action and goes to the service (the same path as the Settings row)',
     /b\.addAction\(0, DownloadNoticeText\.STOP_MAGLEV, serviceAction\(context, MaglevTorrentService\.ACTION_SHUTDOWN, 3\)\)\s*return b\.build\(\)/.test(ongoing) &&
     !/DownloadNoticeText\.OPEN_MAGLEV|openLabel/.test(ongoing + model) &&
     /action == ACTION_SHUTDOWN\) \{[\s\S]{0,200}EngineHost\.shutdownFromNotification\(\)/.test(fs.readFileSync(path.join(dir, 'service/MaglevTorrentService.kt'), 'utf8')));
   const svcSrc = fs.readFileSync(path.join(dir, 'service/MaglevTorrentService.kt'), 'utf8');
   const onStart = fnBody(svcSrc, 'override fun onStartCommand(');
-  ok('Stop Maglev never enters the foreground just to stop (a second tap would post the notification again)',
+  ok('Stop One Downloader never enters the foreground just to stop (a second tap would post the notification again)',
     onStart.indexOf('ACTION_SHUTDOWN') >= 0 && onStart.indexOf('ACTION_SHUTDOWN') < onStart.indexOf('enterForeground()'));
   const exit = fnBody(host, 'private fun shutdownAndExit(');
   const start = fnBody(host, 'private fun startEngine(');
   const pending = fnBody(host, 'private fun runPendingStop(');
-  ok('Stop Maglev never starts the engine: with none it saves the stop, and the next start pauses (twice if need be) before the startup hold lifts, which stays until that pause works',
+  ok('Stop One Downloader never starts the engine: with none it saves the stop, and the next start pauses (twice if need be) before the startup hold lifts, which stays until that pause works',
     !/engineReadyForAction\("stop"\)/.test(host) &&
     /synchronized\(feedAddGate\) \{\}[\s\S]*?synchronized\(lifecycleLock\)[\s\S]*?StopPolicy\.onStopTap\(initialized, shut\)[\s\S]*?pauseAll\(\)[\s\S]*?putBoolean\(KEY_STOP_PENDING, true\)[\s\S]*?shutdownEngineLocked\(\)/.test(exit) &&
     start.indexOf('runPendingStop(c)') > 0 && start.indexOf('runPendingStop(c)') < start.indexOf('evaluateGovernance(force = true)') &&
@@ -873,15 +873,15 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   ok('Pause all counts a refused pause as failed, but not a Not started row it paused (a stop left for the next start would never end)',
     /if \(!isOk\(call \{ NativeCore\.nativePause\(id\) \}\)\) \{\s*failed\+\+\s*\} else if \(!NotStarted\.waits\(marks, key, t\)\)/.test(pauseAllSrc) &&
     /if \(!isOk\(call \{ NativeCore\.nativePauseDownload\(id\) \}\)\) \{\s*failed\+\+\s*\} else if \(waiting\) \{[\s\S]{0,600}?\} else if \(!NotStarted\.waits\(marks, key, d\)\)/.test(pauseAllSrc));
-  ok('Pause all, Stop Maglev and the pause a stop left for the next start all mark every download waiting for its link (a refusal counts as failed; a wait it marks is not counted)',
+  ok('Pause all, Stop One Downloader and the pause a stop left for the next start all mark every download waiting for its link (a refusal counts as failed; a wait it marks is not counted)',
     /val waiting = st == "needs_link"\s*\n\s*if \(st in setOf\("downloading", "queued", "resolving"\) \|\| heldByRule \|\| waiting\)/.test(pauseAllSrc) &&
     /failed\+\+\s*\} else if \(waiting\) \{[\s\S]{0,300}if \(d\["keeps_pause"\] != true && !NotStarted\.waits\(marks, key, d\)\) stopped\.add\(key\)\s*\} else if/.test(pauseAllSrc) &&
     !/if \(!byYou\)/.test(pauseAllSrc));
-  // Android can close Maglev between Rust's add and the mark, or before the mark is on disk. Rust saves `queued` with the
+  // Android can close One Downloader between Rust's add and the mark, or before the mark is on disk. Rust saves `queued` with the
   // row, so the start puts the mark back, before anything can read the list.
   const notStarted = fs.readFileSync(path.join(dir, 'service/NotStarted.kt'), 'utf8');
   const rustAdd = fs.readFileSync(path.join(__dirname, '../native/maglev-core/src/http_dl/driver/actions.rs'), 'utf8');
-  ok('a file added with Add to queue stays Not started when Maglev is closed before its mark is saved',
+  ok('a file added with Add to queue stays Not started when One Downloader is closed before its mark is saved',
     /val queued = takeQueued\(opts\)\s*\n(\s*\/\/[^\n]*\n)*\s*if \(queued\) opts\["queued"\] = true/.test(fnBody(host, 'fun addDownload(')) &&
     start.indexOf('nativeInit(') > 0 && start.indexOf('nativeInit(') < start.indexOf('NotStarted.repair(') &&
     start.indexOf('NotStarted.repair(') < start.indexOf('initialized = true') &&
@@ -900,13 +900,13 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
     /private fun keepsPause\(d: Map<String, Any\?>\): Boolean = d\["state"\] == "needs_link" && d\["keeps_pause"\] == true/.test(host));
   const stopTap = fnBody(host, 'fun shutdownFromNotification(');
   const resumeTap = fnBody(host, 'fun resumeAllFromNotification(');
-  ok('a second Stop Maglev tap, while the stop runs or once stopped, does nothing; one while Resume all starts the engine is a new stop',
+  ok('a second Stop One Downloader tap, while the stop runs or once stopped, does nothing; one while Resume all starts the engine is a new stop',
     /if \(!stopping\.compareAndSet\(false, true\)\) return/.test(stopTap) &&
     /finally \{\s*if \(userStop\) stopping\.set\(false\)/.test(exit) &&
     resumeTap.indexOf('putBoolean(KEY_USER_SHUTDOWN, false)') > 0 && resumeTap.indexOf('putBoolean(KEY_USER_SHUTDOWN, false)') < resumeTap.indexOf('scope.launch') &&
     /synchronized\(lifecycleLock\) \{\s*if \(shutdownEpoch\.get\(\) != epoch\)/.test(resumeTap));
   const drain = fnBody(host, 'fun drainFeedAdds(');
-  ok('only Stop Maglev holds feed matches (also while it runs with the engine up, judged again for each add under the gate the stop passes), and they keep their Tap to download notice',
+  ok('only Stop One Downloader holds feed matches (also while it runs with the engine up, judged again for each add under the gate the stop passes), and they keep their Tap to download notice',
     /StopPolicy\.holdsFeedMatches\(initialized,/.test(drain) && /Notifications\.notifyFeedMatches\(c, FeedStore\.pending\(c\)\)/.test(drain) &&
     /synchronized\(feedAddGate\) \{\s*\/\/[\s\S]*?StopPolicy\.holdsFeedMatches\(initialized, stopping\.get\(\)/.test(drain) &&
     !/RestartPolicy\.decide/.test(drain));
@@ -914,7 +914,7 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   const queueSrc = fs.readFileSync(path.join(dir, 'videosites/PlaylistQueue.kt'), 'utf8');
   const jobsSrc = fs.readFileSync(path.join(dir, 'videosites/VideoJobs.kt'), 'utf8');
   const moduleSrc = fs.readFileSync(path.join(dir, 'MaglevEngineModule.kt'), 'utf8');
-  ok('Stop Maglev holds the playlist queues and video jobs it finds until each is resumed on its row or Resume all; an add already on its way is held at the add, under the lock the stop takes before its pause',
+  ok('Stop One Downloader holds the playlist queues and video jobs it finds until each is resumed on its row or Resume all; an add already on its way is held at the add, under the lock the stop takes before its pause',
     /holdVideoWork\(it\) \}[\s\S]*?pauseAll\(\)/.test(exit) &&
     /fun holdVideoWork\(c: Context\) \{\s*synchronized\(com\.maglev\.engine\.videosites\.VideoWork\.lock\)/.test(host) &&
     /if \(!stopping\.get\(\)\) return false/.test(fnBody(host, 'fun videoAddHeld(')) &&
@@ -937,7 +937,7 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
     blockAt(queueSrc, 'fun startAll(c: Context, id: String').includes('admissionLock = restoreAdmissionLock') &&
     stopAdmission.includes('synchronized(addLock)') && stopAdmission.includes(playlistStopWrite) &&
     playlistStopWrite.includes('q.put("state", "stopped")') && !stopAdmission.includes('closeOutSafely('));
-  ok('Stop Maglev holds a new playlist queue before its first write, and a post queue keeps its job’s hold and id through the handoff',
+  ok('Stop One Downloader holds a new playlist queue before its first write, and a post queue keeps its job’s hold and id through the handoff',
     /fun start\(c: Context, spec: [^\n]*\)\s*:\s*Map<String, Any\?>\s*=\s*synchronized\(retryLock\) \{ startLocked\(c, spec, parentJob\) \}/.test(queueSrc) &&
     /val held = try \{\s*synchronized\(addLock\)/.test(playlistStart) &&
     /val held = EngineHost\.holdNewVideo\(c, id, parentJob\)\s*VideoWork\.save\(c, q, sync = true\)\s*checkpoint\.markSynced\(\)\s*closeRetries\.cancel\(id\)\s*closePending\.remove\(id\)\s*held\s*\}/.test(playlistPublish) &&
@@ -955,31 +955,31 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
     /fun stop\(c: Context, id: String\): Map<String, Any\?> = synchronized\(retryLock\) \{ stopLocked\(c, id\) \}/.test(queueSrc) &&
     /q\.put\("state", "stopped"\)\s*VideoWork\.save\(c, q, sync = true\)\s*checkpoint\.markSynced\(\)\s*\/\/[^\n]*\n\s*EngineHost\.unholdVideo\(c, id\)/.test(playlistStopWrite));
   const startQueuedSrc = fnBody(host, 'fun startQueued(');
-  ok('Start all ends at its next row once Stop Maglev is tapped (stopping) or a Pause all counted, with no lock (the stop runs behind it on maglev-control); the pause a stop left for the next start is not counted as a Pause all, the stop is',
+  ok('Start all ends at its next row once Stop One Downloader is tapped (stopping) or a Pause all counted, with no lock (the stop runs behind it on maglev-control); the pause a stop left for the next start is not counted as a Pause all, the stop is',
     /if \(stopping\.get\(\) \|\| pauseAlls\.get\(\) != pauseAllsBefore\) \{\s*stopped = true\s*break/.test(startQueuedSrc) &&
     /val res = if \(torrent\) resumeTorrent\(id\) else resumeDownload\(id\)/.test(startQueuedSrc) && !startQueuedSrc.includes('lifecycleLock') &&
     /private fun shutdownAndExit\(userStop: Boolean = false\) \{\s*scope\.launch/.test(host) &&
     /if \(byYou\) pauseAllRequested\(\)/.test(pauseAllSrc) &&
     /val res = pauseAll\(byYou = false\)/.test(pending) &&
     /pauseAllRequested\(\)\s*c\?\.let \{\s*prefs\(it\)\.edit\(\)\.putBoolean\(KEY_STOP_PENDING, true\)\.putBoolean\(KEY_USER_PAUSED_ALL, true\)/.test(exit));
-  ok('tapping Tap to download starts Maglev again after Stop Maglev',
+  ok('tapping Tap to download starts One Downloader again after Stop One Downloader',
     /serviceStart\(context, MaglevTorrentService\.ACTION_DRAIN_FEED_ADDS, 11, byUser = true\)/.test(notif) &&
     /drainFeedAdds\(byUser = intent\.getBooleanExtra\(EXTRA_BY_USER, false\)\)/.test(svcSrc) &&
     /if \(byUser && saved\.getBoolean\(KEY_USER_SHUTDOWN, false\)\) saved\.edit\(\)\.putBoolean\(KEY_USER_SHUTDOWN, false\)/.test(drain));
   const fg = fnBody(host, 'fun onForeground(');
-  ok('opening Maglev clears Stop Maglev and adds the feed matches that waited',
+  ok('opening One Downloader clears Stop One Downloader and adds the feed matches that waited',
     /putBoolean\(KEY_USER_SHUTDOWN, false\)/.test(fg) && /FeedStore\.pending\(c\)\.isNotEmpty\(\)\) drainFeedAdds\(\)/.test(fg));
   ok('ongoing(): Pause all only when something runs', /val pauseAll = s\.busy > 0/.test(model) && /if \(n\.pauseAll\) b\.addAction\(0, DownloadNoticeText\.PAUSE_ALL/.test(ongoing));
   ok('ongoing(): Resume all only when Pause all stopped something', /val resumeAll = s\.pausedByAll > 0/.test(model) && /if \(n\.resumeAll\) b\.addAction\(0, DownloadNoticeText\.RESUME_ALL/.test(ongoing));
   const batch = fnBody(notif, 'fun batchDone(');
-  ok('the batch-done notice is a CH_COMPLETED notice: no Pause/Resume/Stop Maglev', batch.includes('CH_COMPLETED') && !/Pause all|Resume all|Shut down|STOP_MAGLEV/.test(batch));
+  ok('the batch-done notice is a CH_COMPLETED notice: no Pause/Resume/Stop One Downloader', batch.includes('CH_COMPLETED') && !/Pause all|Resume all|Shut down|STOP_MAGLEV/.test(batch));
   ok('the foreground service always starts with the actionful ongoing() notification',
     fs.readFileSync(path.join(dir, 'service/MaglevTorrentService.kt'), 'utf8').includes('Notifications.ongoing(this, EngineHost.foregroundNotice())'));
   ok('the poster skips a post only when the whole content key is the same, so the buttons change with the state',
     /val pauseAll: Boolean,\s*val resumeAll: Boolean/.test(model) && /val contentKey: String get\(\) = toString\(\)/.test(model) && /Request\(notice\.contentKey, notice\.grouped\)/.test(poster));
 }
 
-// Tile and plain notification taps open maglev://from/... so the launch is not "plain" (no new-feature dialog).
+// Tile and plain notification taps open onedownloader://from/... so the launch is not "plain" (no new-feature dialog).
 {
   const fs = require('fs');
   const path = require('path');
@@ -990,10 +990,10 @@ globalThis.__fake = { Platform: { OS: 'android' }, native };
   const open = tile.slice(tile.indexOf('private fun openApp()'));
   // The tap reaches the app through the one-shot store (the card puts the route there and starts the app plainly), so
   // the route is the card intent's allowlisted extra rather than the app's own VIEW intent.
-  ok('tile opens maglev://from/tile through the one-shot store', /ShareHandoff\.routeIntent\(this, "maglev:\/\/from\/tile"\)/.test(open));
+  ok('tile opens onedownloader://from/tile through the one-shot store', /ShareHandoff\.routeIntent\(this, "onedownloader:\/\/from\/tile"\)/.test(open));
   ok('tile keeps the API 34 PendingIntent branch', /SDK_INT >= 34[\s\S]*startActivityAndCollapse\(PendingIntent\.getActivity\(/.test(open) && /startActivityAndCollapse\(launch\)/.test(open));
   ok('tile no longer uses the launcher intent', !tile.includes('getLaunchIntentForPackage'));
-  ok('no-route notification tap opens maglev://from/notification through the one-shot store', /else -> "maglev:\/\/from\/notification"/.test(notif) && /ShareHandoff\.routeIntent\(context, link\)/.test(notif) && !notif.includes('getLaunchIntentForPackage'));
+  ok('no-route notification tap opens onedownloader://from/notification through the one-shot store', /else -> "onedownloader:\/\/from\/notification"/.test(notif) && /ShareHandoff\.routeIntent\(context, link\)/.test(notif) && !notif.includes('getLaunchIntentForPackage'));
   const nat = fs.readFileSync(path.join(__dirname, '../app/+native-intent.tsx'), 'utf8');
   ok('JS maps both hosts to "/"', /from\\\/\(tile\|notification\)/.test(nat));
 }

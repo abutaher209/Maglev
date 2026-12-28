@@ -390,14 +390,14 @@ check('filter lists: functions, https only, atomic generations, 10 MB cap, 30 s 
   assert(/BACKGROUND_BUDGET_MS = 120_000L/.test(store) && /kind == "download" \|\| kind == "update" -> BACKGROUND_BUDGET_MS/.test(store), 'a download or update compile has its own limit');
   assert(/associateWith \{ "load" \}/.test(store), 'a list that could not be loaded is marked on its row');
   // Only the engine refusing the texts marks a list: a timeout or a file error (a full disk) is no verdict on it, and
-  // Maglev's own rule would otherwise never switch a default list on again.
+  // One Downloader's own rule would otherwise never switch a default list on again.
   assert(/val listAtFault = !canary && code !in setOf\(/.test(store) && /notLoaded\.isNotEmpty\(\) && listAtFault/.test(store), 'only a compile the engine refused marks a list load');
   // The load marks outlive the process and a switch of another list; only switching that list on again clears one.
   assert(/putString\("loadFailed"/.test(store) && /getString\("loadFailed"/.test(store) && /if \(why == "load"\) id !in switchedOn else id in next/.test(store), 'load marks are saved and cleared only by switching that list on');
-  // A list's compile that didn't finish is counted when it starts, saved at once (Android may close Maglev during it),
+  // A list's compile that didn't finish is counted when it starts, saved at once (Android may close One Downloader during it),
   // and after two of them its download waits, longer each time, so the every-start loop can't come back.
   assert(/count = staged\.keys - \(base\?\.have/.test(store) && /!countTriesLocked\(count\) -> "unsaved"\s+else -> \{\s+rustCompiles\+\+/.test(store) && /saveMarksLocked\(now = true\)/.test(store) && /if \(now\) ed\.commit\(\)/.test(store), 'a download compile is counted as it starts');
-  // On a full disk the count can't be saved. A compile that then closed Maglev would run again at every start.
+  // On a full disk the count can't be saved. A compile that then closed One Downloader would run again at every start.
   assert(/return if \(now\) ed\.commit\(\)/.test(store) && /if \(!saveMarksLocked\(now = true\)\) return false/.test(store), 'a compile whose try could not be saved does not start');
   const aside = stripKotlinComments(read(`${BROWSER}/filters/SetAside.kt`));
   assert(/!SetAside\.due\(retry\[it\], now\)/.test(store) && /associateWith \{ [^\n]*SetAside\.counted\(retry\[it\], now\)/.test(store) && /if \(n < TRIES\) 0L else now \+ waitMs\(n\)/.test(aside) && /const val TRIES = 2\b/.test(aside) && /LONGEST_WAIT_DAYS = 30L/.test(aside), 'after its tries a list waits a day, then longer');
@@ -419,7 +419,7 @@ check('filter lists: functions, https only, atomic generations, 10 MB cap, 30 s 
   // Update now during a download's compile (a wait for a slot, then the compile) waits for it instead of saying blocking
   // is busy.
   assert(/budget = 2 \* BACKGROUND_BUDGET_MS \+ 3 \* BUDGET_MS/.test(store), 'Update now waits out a download compile');
-  assert(/failed === 'load'/.test(read('app/settings/browser-blocklists.tsx')) && /l\.failed === 'load' && autoThisRun\.has/.test(read('utils/filters/index.ts')), 'the row shows it and Maglev does not switch it on again at every start');
+  assert(/failed === 'load'/.test(read('app/settings/browser-blocklists.tsx')) && /l\.failed === 'load' && autoThisRun\.has/.test(read('utils/filters/index.ts')), 'the row shows it and One Downloader does not switch it on again at every start');
 });
 
 check('the APK carries the nine filter lists, eight fetched at build time, one copied from the repo', () => {
@@ -442,10 +442,10 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   assert(/if \(!outcome\.stale && outcome\.reached\)[^\n]*putLong\("checkedAt", System\.currentTimeMillis\(\)\)/.test(store) && /val f = FilterFetch\.fetch\([^\n]*\n\s+o\.reached = true/.test(store) && /listOfNotNull\(newest, checked\)\.any \{ it <= now && now - it < DAY_MS \}/.test(store), 'a run that got answers counts for a day');
   assert(/jobKind = "quickFix"/.test(store), 'the quick-fix check is a job of its own kind');
   // After the APK's texts took over at start, the other lists that are on are fetched right away, as after any start:
-  // the wait after two unfinished tries is what ends a loop of compiles that kill Maglev. Left out, their rows would say on, with nothing under it.
+  // the wait after two unfinished tries is what ends a loop of compiles that kill One Downloader. Left out, their rows would say on, with nothing under it.
   const live = (/private fun afterLiveLocked\(\) \{[\s\S]*?\n    \}\n/.exec(store) || [''])[0];
   assert(/val missing = enabled - a\.have/.test(live) && (live.match(/idleLocked\(\)/g) || []).length === 1, 'every engine that goes live fetches the lists it misses');
-  // The 8-hour check of the quick fixes: a finished page starts it, because with Maglev closed no engine is loaded and a
+  // The 8-hour check of the quick fixes: a finished page starts it, because with One Downloader closed no engine is loaded and a
   // timer would start the process for nothing.
   const bare = stripKotlinComments(store);
   const fn = (name) => (new RegExp(`fun ${name}\\([\\s\\S]*?\\n    \\}\\n`).exec(bare) || [''])[0];
@@ -475,7 +475,7 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   const after = round.slice(round.indexOf(late) + late.length);
   assert(late && after.startsWith(`\n            ${ends}\n`) && after.split(ends).length === 3 && after.lastIndexOf(ends) < after.indexOf('JSONObject(answer)'), 'an answer in time clears the count, whatever it says');
   assert(!/markRun\(/.test(fetched + quick + round), 'and none of it counts against the daily job');
-  assert(/if \(background != true\) ListsUpdater\.clearKilled\(c\)/.test(read(`${ENGINE}/android/src/main/java/com/maglev/engine/FilterModulePart.kt`)), 'only a tap on Update now begins the counts anew, not the daily update Maglev makes by itself');
+  assert(/if \(background != true\) ListsUpdater\.clearKilled\(c\)/.test(read(`${ENGINE}/android/src/main/java/com/maglev/engine/FilterModulePart.kt`)), 'only a tap on Update now begins the counts anew, not the daily update One Downloader makes by itself');
   // A daily run that failed leaves "Couldn't update" on the row. It goes once the host has answered the 8-hour check, and
   // that check, which says nothing in Settings, never puts it there.
   assert(/if \(!fallback\) \{\s+noteAnswered\(c, list\)\s+o\.answered\.add\(id\)/.test(fetched) && /if \(kind == "quickFix"\) failedUpdate = failedUpdate - \(o\.answered - o\.refused - staged\.keys\)/.test(fetched), 'an answered check of the quick fixes ends "Couldn\'t update"');
@@ -499,7 +499,7 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   // Such a list was in use before, so nobody just switched it on: a compile that is too slow or finds no space must not
   // switch it off, whoever gives the change up. Every way to give one up goes through revertLocked, and it leaves the
   // kept lists on by name, also when the text itself was lost.
-  assert(/enabled = a\.engine \+ \(enabled - \(a\.have \+ \(want - kept\.keys\)\)\)/.test(fn('revertLocked')), 'a list set aside at start is never switched off by Maglev');
+  assert(/enabled = a\.engine \+ \(enabled - \(a\.have \+ \(want - kept\.keys\)\)\)/.test(fn('revertLocked')), 'a list set aside at start is never switched off by One Downloader');
   assert(/private var kept: Map<String, Meta\?>/.test(bare) && /o\.isNull\(id\) \|\| !File\(keptDir\(c\), "\$id\.txt"\)\.isFile\) null/.test(bare), 'a list whose text was lost is still known as one that was in use');
   assert(/loadKeptLocked\(c\)/.test(fn('startUp')) && /loadKeptLocked\(c\)/.test(fn('keepTextsLocked')), 'the lists set aside earlier are read before new ones are added');
   const failedCompile = fn('compileFailed');
@@ -518,7 +518,7 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   const coming = (/private fun comingLocked\([\s\S]*?\n    \}\n/.exec(bare) || [''])[0];
   assert(/active == null -> true/.test(coming) && /job == "idle" -> false/.test(coming) && /job == "fetch" -> id in fetching/.test(coming) && /else -> jobKind == "rebuild" \|\| id in want/.test(coming), 'only the job that brings a list counts');
   // Its text is moved, not copied: that needs no space and no time under the lock pages wait on, and one text that can't be
-  // moved loses only itself. The lists are named first, so Android can close Maglev at any step without one forgotten.
+  // moved loses only itself. The lists are named first, so Android can close One Downloader at any step without one forgotten.
   const keep = fn('keepTextsLocked');
   assert(!/linkOrCopy|copyTo/.test(keep) && /!gen\.text\(it\)\.renameTo\(File\(keptDir\(c\), "\$it\.txt"\)\)/.test(keep) && keep.indexOf('saveKeptLocked(') < keep.indexOf('renameTo('), 'the texts are moved after their lists are named');
   // Before it is used it must be the text that passed its checks. When it only can't be put in the staging folder (a full
@@ -538,12 +538,12 @@ check('the APK carries the nine filter lists, eight fetched at build time, one c
   // Wi-Fi only or VPN only forbids the update, as a text on the phone needs no request.
   assert(/unused\.isNotEmpty\(\) -> mapOf\("kind" to "waiting", "lists" to unused\.toList\(\)/.test(fn('resultOf')) && fn('resultOf').indexOf('"waiting"') < fn('resultOf').indexOf('"upToDate"') && /resultOf\(outcome, enabled - \(active\?\.have \?: emptySet\(\)\)\)/.test(fn('update')), 'lists that are on and not in use are not up to date');
   assert(/if \(!background\) synchronized\(lock\) \{\s+retryAsideLocked\(byHand = true\)\s+startAsideLocked\(\)/.test(fn('update')), 'a blocked Update now still tries the texts on the phone');
-  // Leaving Maglev in the middle of a compile lets Android stop it, which is not the list's fault.
+  // Leaving One Downloader in the middle of a compile lets Android stop it, which is not the list's fault.
   assert(/mayStop = !keptRunning\(c\)/.test(tryAside) && /NoticeGate\.appInFront\(c\) \|\| MaglevTorrentService\.instance\?\.isForeground == true/.test(fn('keptRunning')) && /SetAside\.cutOff\(/.test(fn('cutOffLocked')) && /cutOffLocked\(\)/.test(fn('leftScreen')) && /== false\) cutOffLocked\(\)/.test(fn('countTriesLocked')) && /MaglevTorrentService\.instance\?\.isForeground == true\) return/.test(fn('leftScreen')), 'a try Android cut off is not counted');
-  // A compile that ended, well or not, is no longer one that leaving Maglev can cut off.
+  // A compile that ended, well or not, is no longer one that leaving One Downloader can cut off.
   assert(/return "behind"/.test(fn('swap')) && /counted = null/.test(fn('swap')) && fn('swap').indexOf('return "behind"') < fn('swap').indexOf('counted = null') && fn('swap').indexOf('counted = null') < fn('swap').indexOf('promote('), 'a swap that fails ends the try too');
   // The lock is held while an engine loads, so the main thread never waits for it here.
-  assert(/pool\.execute \{ synchronized\(lock\) \{ cutOffLocked\(\) \} \}/.test(fn('leftScreen')), 'leaving Maglev does not hold up the main thread');
+  assert(/pool\.execute \{ synchronized\(lock\) \{ cutOffLocked\(\) \} \}/.test(fn('leftScreen')), 'leaving One Downloader does not hold up the main thread');
   // Update now may come before the engine is loaded, and the lists set aside with it.
   assert(/loadKeptLocked\(it\)/.test(fn('retryAsideLocked')) && fn('retryAsideLocked').indexOf('loadKeptLocked(') < fn('retryAsideLocked').indexOf('asked = kept.keys'), 'Update now knows the lists set aside before the engine is loaded');
   assert(/OnActivityEntersForeground \{[^}]*FilterStore\.onScreen\(\)/.test(mod) && /OnActivityEntersBackground \{[^}]*FilterStore\.leftScreen\(\)/.test(mod) && /startAsideLocked\(\)/.test(fn('onScreen')), 'coming back on screen gives the lists set aside a turn');
@@ -939,7 +939,7 @@ check('page state snapshot, profile-scoped SW, and private-mode diagnostic guard
   assert(!/pageState\.copy\(|private data class PageState/.test(view), 'the view changes no page state by hand');
   assert(/page = \{\s*val page = askingPage\(\)\s*BridgePage\(page\.host, page\.scheme, page\.privatePage, ::loadingHosts, noPage = page\.docUrl == null\) \{ host -> blockingOn\(host, page\.exemptSite\) \}\s*\}/.test(view), 'the bridge gets host, scheme, exemption and private state of one page');
   // The start script can run before the view has moved to its page. Without both addresses that page would be judged as the last one.
-  assert(/private fun loadingHosts\(\): List<String> =\s*listOfNotNull\(mainRequestUrl, navigationUrl\)/.test(view) && /@Volatile private var navigationUrl/.test(view), 'and the address a load is on its way to, asked for by Maglev or by the page');
+  assert(/private fun loadingHosts\(\): List<String> =\s*listOfNotNull\(mainRequestUrl, navigationUrl\)/.test(view) && /@Volatile private var navigationUrl/.test(view), 'and the address a load is on its way to, asked for by One Downloader or by the page');
   const body = (name) => (new RegExp(`\\n( *)(?:private |override )*fun ${name}\\([\\s\\S]*?\\n\\1\\}\\n`).exec(view) || [''])[0];
   assert(/pageState = pageState\.privateChanged\(value\)/.test(body('setPrivateMode')), 'a private change ends the exemption');
   assert(/if \(exemptionEnded && !rebuilt\) reload\(\)/.test(body('setPrivateMode')), 'a page that stays is loaded again once its exemption ended');
@@ -954,7 +954,7 @@ check('page state snapshot, profile-scoped SW, and private-mode diagnostic guard
   // every build and for every kind of tab.
   const said = stripKotlinComments(body('onConsoleMessage'));
   assert.deepStrictEqual([...said.matchAll(/\breturn\b([^\n]*)/g)].map((m) => m[1].trim()), ['true'], 'WebView itself writes no console message to the log');
-  assert(/\{\s*if \(prBuild && !fromPrivate\(\) && m\.messageLevel\(\) == ConsoleMessage\.MessageLevel\.ERROR\) \{/.test(said) && (said.match(/Log\./g) || []).length === 1, 'Maglev writes only the errors, in pull request builds, and never of a private page');
+  assert(/\{\s*if \(prBuild && !fromPrivate\(\) && m\.messageLevel\(\) == ConsoleMessage\.MessageLevel\.ERROR\) \{/.test(said) && (said.match(/Log\./g) || []).length === 1, 'One Downloader writes only the errors, in pull request builds, and never of a private page');
   // What is cut from a message is ConsoleTextTest's.
   assert(/page error: \$\{ConsoleText\.withoutQueries\(msg\)\}/.test(body('onConsoleMessage')) && !/m\.sourceId\(/.test(view), 'an address in a message loses its query');
   assert(/if \(prBuild && !fromPrivate\(\)\) Log\.i\(FILE_TAG, line\)/.test(view) && /if \(!prBuild \|\| fromPrivate\(\)\) return/.test(body('traceFileHook')), 'nor does what is noted about its files');
@@ -1094,7 +1094,7 @@ function onClock(p) {
   return p;
 }
 
-// The hider of one frame on a clock, with a Maglev that answers `room()` questions and says "again" to the rest.
+// The hider of one frame on a clock, with a One Downloader that answers `room()` questions and says "again" to the rest.
 function askingHider(names, { room, late = true }) {
   const p = onClock({ asked: [], sheets: [] });
   let notice = null;
@@ -1116,7 +1116,7 @@ function askingHider(names, { room, late = true }) {
 }
 const WINDOW = Number(/WINDOW_MS = ([\d_]+)L/.exec(read(`${BROWSER}/filters/CosmeticBridge.kt`))[1].replace(/_/g, ''));
 
-check('the hider keeps the names Maglev had no room for, and asks for them in a new window', () => {
+check('the hider keeps the names One Downloader had no room for, and asks for them in a new window', () => {
   for (const late of [true, false]) {
     const p = askingHider(['ad', 'pop'], { room: (now) => now > WINDOW, late });
     p.runTo(WINDOW);
@@ -1166,7 +1166,7 @@ check('procedural hiding writes display only when the inline value or priority d
   assert.deepStrictEqual([value, priority, writes], ['none', 'important', 1]);
 });
 
-// The isolated world's script, put together from its strings and run against a Maglev that gives the answers in turn.
+// The isolated world's script, put together from its strings and run against a One Downloader that gives the answers in turn.
 function isolatedWorld(answers, { callsThrow = false, address = 'https://shop.test/a', href = address } = {}) {
   const src = read(`${BROWSER}/filters/CosmeticScripts.kt`);
   const body = /fun isolated\(\)[\s\S]*?append\(\s*"""([\s\S]*?)"""/.exec(src);
@@ -1196,7 +1196,7 @@ check('the isolated world puts in the styles it is sent, and only those', () => 
   assert.deepStrictEqual(isolatedWorld([{}]), { asked: [{ t: 'init', url: 'https://shop.test/a', borrowed: false }], sheets: [], hiders: [], waits: [], calls: [], order: [] }, 'blocking off: asked once, nothing done');
 });
 
-check('the isolated world sends no more of its address than Maglev reads', () => {
+check('the isolated world sends no more of its address than One Downloader reads', () => {
   const limit = Number(/MAX_URL_CHARS = (\d+)/.exec(read(`${BROWSER}/filters/CosmeticBridge.kt`))[1]);
   const long = 'https://shop.test/a?next=' + 'x'.repeat(300000);
   const [sent] = isolatedWorld([{}], { address: long }).asked;
@@ -1210,7 +1210,7 @@ check('the isolated world says when the address it sends is another document\'s'
   assert.deepStrictEqual(sent, { t: 'init', url: 'https://shop.test/a', borrowed: true });
 });
 
-check('the isolated world asks again when Maglev has no answer yet, past the allowance\'s window, and then stops', () => {
+check('the isolated world asks again when One Downloader has no answer yet, past the allowance\'s window, and then stops', () => {
   const late = isolatedWorld([{ again: true }, { again: true }, { css: ['.ad'], generichide: false }]);
   assert.strictEqual(late.asked.length, 3);
   assert.deepStrictEqual([late.sheets, late.hiders.length], [['.ad'], 1]);
@@ -1231,7 +1231,7 @@ check('HTTP sign-in belongs to the active browser tab and consumes a matching ch
   assert(/httpAuth\.submit\(request\.url\)[\s\S]*handler.proceed/.test(answer));
   // The unlock takes time, so the request is looked at again right before the answer goes out.
   assert(/pendingAuth !== request[\s\S]*pendingAuth = null[\s\S]*httpAuth\.submit/.test(answer), 'a prompt that is gone by now is not answered');
-  // Maglev may be behind another app when the page commits. A tab change has already reported false by then.
+  // One Downloader may be behind another app when the page commits. A tab change has already reported false by then.
   assert(/httpAuth\.submit\(request\.url\) \{ accepted\.complete\(it && !destroyed\) \}/.test(answer), 'a sign-in accepted in the background is saved');
   assert(!/accepted\.complete\(true\)|"accepted" to true/.test(answer), 'submitting is not acceptance');
   assert(/val keep = save && !privateMode/.test(answer), 'a private tab saves nothing');
@@ -1248,7 +1248,7 @@ check('HTTP sign-in belongs to the active browser tab and consumes a matching ch
   assert(/active = value\s+if \(!value && AppUpdater\.inForeground\) cancelHttpAuth\(\)/.test(view));
 });
 
-check('while Maglev is in charge of passwords, Android is told nothing about a page', () => {
+check('while One Downloader is in charge of passwords, Android is told nothing about a page', () => {
   const web = view.slice(view.indexOf('private fun newWebView'), view.indexOf('private fun configureWebView'));
   assert(/fun onProvideAutofillVirtualStructure\([^)]*\) \{\s*if \([^\n]*!pagePasswords\.silent\) super\./.test(web), 'an empty page description');
   assert(/fun autofill\([^)]*\) \{\s*if \([^\n]*!pagePasswords\.silent\) super\./.test(web), 'a late fill is dropped');
@@ -1260,14 +1260,14 @@ check('while Maglev is in charge of passwords, Android is told nothing about a p
   assert(/pagePasswords\.chosen\([\s\S]*cancelHttpAuth\(\)[\s\S]*cancelPhone\(/.test(change) && !change.includes('started('), 'a pick closes what is open and leaves the page with its app');
 });
 
-check('Maglev\'s own password boxes reach the phone\'s password app only for a site that asked, while that app is in charge', () => {
+check('One Downloader\'s own password boxes reach the phone\'s password app only for a site that asked, while that app is in charge', () => {
   const box = stripKotlinComments(read(`${BROWSER}/passwords/PasswordBoxView.kt`));
   assert(/if \(site != null\) \{\s*super\.dispatchProvideAutofillStructure\([^\n]*\s*\} else \{(?:(?!super|setText|newChild)[\s\S])*?\}\s*\}/.test(box), 'with no site, nothing inside is described');
   const dialog = read('components/browser/HttpAuthDialog.tsx');
   assert(/<PasswordBox [^>]*site=\{phoneFills \? origin : undefined\}/.test(dialog));
   assert(dialog.indexOf('<PasswordField') > dialog.indexOf('<PasswordBox') && dialog.indexOf('<PasswordField') < dialog.indexOf('</PasswordBox>'));
   assert(dialog.includes('{!phoneFills && canSave && !request.privateMode ?'), 'no save switch while the phone\'s app is in charge');
-  assert(/if \(phoneFills\) return;[\s\S]*passwordsForSite\(origin\)/.test(dialog) && dialog.includes('{phoneFills ? null : names.map('), 'nothing Maglev saved is read while the phone\'s app is in charge');
+  assert(/if \(phoneFills\) return;[\s\S]*passwordsForSite\(origin\)/.test(dialog) && dialog.includes('{phoneFills ? null : names.map('), 'nothing One Downloader saved is read while the phone\'s app is in charge');
   assert(view.includes('"inCharge" to whoIsInCharge().id'));
 });
 
@@ -1325,7 +1325,7 @@ check('the keyboard is asked to learn nothing from a name or password box', () =
   assert(!/keyboardType/.test(field) && (field.match(/autoCorrect=\{false\}/g) ?? []).length === 2);
 });
 
-check('Maglev is no password app itself: the test one stays in scripts/device', () => {
+check('One Downloader is no password app itself: the test one stays in scripts/device', () => {
   const app = [`${ENGINE}/android`, 'plugins', 'app.json'].flatMap(function files(p) {
     const at = path.join(ROOT, p);
     return fs.statSync(at).isDirectory() ? fs.readdirSync(at).flatMap((name) => files(`${p}/${name}`)) : /\.(kt|java|xml|gradle|js|json)$/.test(p) ? [p] : [];
@@ -1430,7 +1430,7 @@ check('a sandboxed blank frame goes by its parent, and a frame that belongs to n
   assert.strictEqual(addressOf(frameWindow({ href: 'blob:https://shop.test/1', origin: 'https://shop.test' })), 'blob:https://shop.test/1');
 });
 
-check('both worlds send that address, and Maglev takes the rules from it alone', () => {
+check('both worlds send that address, and One Downloader takes the rules from it alone', () => {
   const src = read(`${BROWSER}/filters/CosmeticScripts.kt`);
   const start = src.split('fun start(')[1].split('fun isolated()')[0];
   assert(/append\(FRAME_ADDRESS\)[\s\S]*b\.forUrl\(frameAddress\(\), top\)/.test(start), 'the start script');
@@ -1455,7 +1455,7 @@ check('script_calls stays optional and lossless, and names only the scriptlets t
   const copied = [...injected('ISOLATED_SCRIPTLETS').matchAll(/case '(\w+)':/g)].map((m) => m[1]);
   assert.deepStrictEqual(forwarded, copied);
   // GPL-3.0 asks for the notice with the code, and for the date it was changed. It names the version the copies were made from, which the hashes below hold.
-  const notice = /Adapted from uBlock Origin ([\d.]+) \(https:\/\/github\.com\/gorhill\/uBlock\), Copyright \(C\) 2019-present Raymond Hill,\s+\*\s+GPL-3\.0-or-later\. Changed for Maglev on \d{4}-\d\d-\d\d\.[\s\S]*?\*\/\s+private const val ISOLATED_SCRIPTLETS/.exec(read(`${BROWSER}/filters/CosmeticScripts.kt`));
+  const notice = /Adapted from uBlock Origin ([\d.]+) \(https:\/\/github\.com\/gorhill\/uBlock\), Copyright \(C\) 2019-present Raymond Hill,\s+\*\s+GPL-3\.0-or-later\. Changed for One Downloader on \d{4}-\d\d-\d\d\.[\s\S]*?\*\/\s+private const val ISOLATED_SCRIPTLETS/.exec(read(`${BROWSER}/filters/CosmeticScripts.kt`));
   assert.strictEqual(notice?.[1], JSON.parse(read('scripts/filter-resources.lock.json')).ubo.tag);
   // The copies were written from these files. When uBO's pin moves and one changes, read it again and change the copy with it.
   const files = JSON.parse(read('scripts/filter-resources.lock.json')).ubo.scriptlets;
@@ -1860,7 +1860,7 @@ function pageWithFrames(frames, answer, ids, url = 'https://shop.test/a') {
 }
 const siteRules = (m) => ({ generichide: true, ...(m.borrowed ? { css: ['.ad'] } : {}) });
 
-check('the isolated world of the page hides ads in the blank frames no script of Maglev reaches', () => {
+check('the isolated world of the page hides ads in the blank frames no script of One Downloader reaches', () => {
   // WebView sends its scripts to a new frame by a message, and the empty document a frame begins with is there before it.
   const p = pageWithFrames((q) => [
     q.frame({ doc: q.docOf('blank', 'about:blank') }),
@@ -1885,7 +1885,7 @@ check('a written frame is found on a page whose address has a fragment', () => {
   }
 });
 
-check('a frame that has Maglev\'s scripts, or that the page may not read, is left alone', () => {
+check('a frame that has One Downloader\'s scripts, or that the page may not read, is left alone', () => {
   const p = pageWithFrames((q) => [
     q.frame({ srcdoc: '', doc: q.docOf('srcdoc', 'about:srcdoc') }),
     q.frame({ srcdoc: '', sandbox: 'allow-same-origin allow-scripts', doc: q.docOf('boxed', 'about:srcdoc') }),
@@ -1980,7 +1980,7 @@ check('isolated hiders resend the exact exceptions only when their cache entry i
   assert.strictEqual(messages[2].exceptions, undefined);
 });
 
-check('both worlds tell the hider when Maglev had no room for its question', () => {
+check('both worlds tell the hider when One Downloader had no room for its question', () => {
   // On one page: the first question is refused, and the names are hidden all the same.
   const turns = (script, extra) => {
     const answers = [{ again: true }, { selectors: ['.ad'] }];
@@ -2043,7 +2043,7 @@ check('a blank frame in a page with a long address is looked up as that page, an
     const bridge = { forUrl: (...a) => { calls.push(['forUrl', ...a]); return '{}'; }, hiddenIds: () => { calls.push(['hiddenIds']); return '{}'; } };
     const frame = () => frameWindow({ href, origin: 'https://shop.test', parent: top });
     runWhole(frame(), assembled('start'), (win) => { win.MaglevFilters = bridge; });
-    assert.deepStrictEqual(calls, [['forUrl', long, false]], `${href}: all of it, for Maglev to cut`);
+    assert.deepStrictEqual(calls, [['forUrl', long, false]], `${href}: all of it, for One Downloader to cut`);
     const world = runWhole(frame(), assembled('isolated'), (win, got) => {
       win.MaglevFilters = bridge;
       win.maglevHider = { postMessage(text) {
@@ -2055,7 +2055,7 @@ check('a blank frame in a page with a long address is looked up as that page, an
     assert.strictEqual(calls.length, 1, `${href}: a call to the page's bridge would count in the allowance a page can spend`);
     assert.deepStrictEqual(world.asked.map((m) => m.t), ['init', 'ids'], href);
     const sent = world.asked[0].url;
-    assert(long.startsWith(sent) && sent.length > limit && sent.length < 10000, `${href}: cut, and still over the limit, so that Maglev looks up the same address for both worlds`);
+    assert(long.startsWith(sent) && sent.length > limit && sent.length < 10000, `${href}: cut, and still over the limit, so that One Downloader looks up the same address for both worlds`);
     assert.deepStrictEqual(world.sheets, ['.ad{display:none!important}'], `${href}: its ads are hidden`);
   }
 });

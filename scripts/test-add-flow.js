@@ -2,7 +2,7 @@
 /**
  * Add-flow wording and folder contract.
  *
- * Maglev adds torrents AND plain links, so the generic entry screen must not call itself
+ * One Downloader adds torrents AND plain links, so the generic entry screen must not call itself
  * "Add torrent", the field must not hint a magnet only, add-download must let the user pick the
  * folder (DownloadOptions.folder defaults to the active target in EngineHost.addDownload), and the
  * empty Transfers screen and clipboard chip must speak about links too.
@@ -177,7 +177,7 @@ async function finder() {
 
   // scripts/test-link-text.js runs the route itself, with good and bad ids.
   const intent = read('app', '+native-intent.tsx');
-  check('native intent maps maglev://add-links?file=<id> to the review list, safe ids only', /return isSafeShareId\(id\) \? `\/add-links\?file=\$\{id\}` : '\/';/.test(intent) && isSafeShareId('ab12_-X') && !isSafeShareId('..%2Fx') && !isSafeShareId('a/b') && !isSafeShareId(''));
+  check('native intent maps onedownloader://add-links?file=<id> to the review list, safe ids only', /return isSafeShareId\(id\) \? `\/add-links\?file=\$\{id\}` : '\/';/.test(intent) && isSafeShareId('ab12_-X') && !isSafeShareId('..%2Fx') && !isSafeShareId('a/b') && !isSafeShareId(''));
 
   const { MaglevMockEngine } = await import('../modules/maglev-engine/src/MaglevMockEngine.ts');
   const eng = new MaglevMockEngine();

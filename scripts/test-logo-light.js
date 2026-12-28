@@ -16,7 +16,7 @@ check('MaglevMark branches on dark', /dark\s*\?\s*\{\s*body: MARK_LIME, lines: M
 check('MaglevMark no longer paints with the brand constants directly', !/fill=\{MARK_(LIME|CYAN)\}|backgroundColor: MARK_/.test(mark));
 check('MaglevMark has no hex literals', !/#[0-9a-fA-F]{3,8}\b/.test(mark));
 check('markPaths brand hexes unchanged', /MARK_LIME = '#A5FB48'/.test(paths) && /MARK_CYAN = '#01E5EF'/.test(paths));
-check('Wordmark reads the theme and branches on dark', /useTheme\(\)/.test(word) && /dark \? colors\.accent : colors\.text/.test(word));
+check('Wordmark reads the theme and branches on dark', /useTheme\(\)/.test(word) && /dark \? colors\.accentText : colors\.text/.test(word));
 check('Wordmark has no hex literals', !/#[0-9a-fA-F]{3,8}\b/.test(word));
 
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };

@@ -2479,7 +2479,7 @@ const base = (over = {}) => ({ schema: 1, serial: 2026111402, generatedAt: '2026
   let h = harness();
   check('runs and applies', (await C.runListCheck(h.d, { manual: false })) && h.log.applied[0] === 10 && eq(h.state().sources, { kind: 'applied', changed: 1 }));
   check('fetches the file and its signature with credentials omitted and no custom headers', h.log.fetched.length === 2 && h.log.fetched.every((f) => f.init.credentials === 'omit' && !f.init.headers) && eq(h.log.fetched.map((f) => f.url).sort(), [C.SIGNATURE_URL, C.SOURCES_URL].sort()));
-  check('both go to harshdayal.dev/maglev/lists', C.SOURCES_URL === 'https://harshdayal.dev/maglev/lists/sources.json' && C.SIGNATURE_URL === `${C.SOURCES_URL}.sig`);
+  check('fork: no signed sources feed configured', C.SOURCES_URL === '');
   check('the 24 h gate moves after both automatic rows complete', eq(h.log.marked, [5000]));
   check('then the ad list runs, conditional', eq(h.log.ad, [true]) && eq(h.state().ad, { kind: 'updated', domains: 9 }));
   h = harness({ serial: 10 });

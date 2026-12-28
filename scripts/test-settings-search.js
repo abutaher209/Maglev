@@ -172,8 +172,11 @@ async function main() {
   for (const q of ['save data', 'save mobile data']) {
     check(q + ' prioritizes Wi-Fi only', searchSettings(q)[0]?.id === 'network-wifi-only');
   }
+  // One Downloader has no support/donation row (the author's links were removed in the rebrand),
+  // so these fall back to Reminders, whose keywords cover donation reminders.
   for (const q of ['donation', 'donations', 'donate']) {
-    check(q + ' prioritizes support', searchSettings(q)[0]?.id === 'about-support-maglev');
+    check(q + ' has no support row and falls back to Reminders',
+      !SETTINGS_INDEX.some((e) => e.id === 'about-support-maglev') && searchSettings(q)[0]?.id === 'notifications-reminders');
   }
   for (const query of ['sharing duration', 'share duration', 'seeding duration', 'seed duration', 'duration']) {
     check(query + ' prioritizes the sharing duration control', searchSettings(query)[0]?.id === 'speed-share-for');
@@ -183,7 +186,7 @@ async function main() {
   check('seeding time and ratio identify the right limit first', searchSettings('seeding time')[0]?.id === 'speed-share-for' && searchSettings('seeding ratio')[0]?.id === 'speed-upload-until-shared');
   check('stop using my data finds the Wi-Fi only switch', searchSettings('stop using my data').slice(0, 3).some((e) => e.id === 'network-wifi-only'));
   check('manual tracker update outranks automatic checks', searchSettings('update trackers')[0]?.id === 'updates-sources');
-  check('password undo falls back to its section when the conditional row is absent', pickAnchor(SETTINGS_INDEX.find((e) => e.id === 'passwords-undo') ?? { title: '' }, [sectionKey('Saved in Maglev')]) === sectionKey('Saved in Maglev'));
+  check('password undo falls back to its section when the conditional row is absent', pickAnchor(SETTINGS_INDEX.find((e) => e.id === 'passwords-undo') ?? { title: '' }, [sectionKey('Saved in One Downloader')]) === sectionKey('Saved in One Downloader'));
   check('nested password and reminder targets exist on their actual pages', read('app/settings/browser-privacy.tsx').includes('title="Clear browsing data"') && read('components/browser/ClearHistorySheet.tsx').includes('data.passwords') && read('app/settings/notifications.tsx').includes('title="Reminders"'));
 
   for (const q of ['reminders', 'news', 'reddit', 'star', 'sponsor', 'tips', 'release notes']) {

@@ -30,7 +30,7 @@ async function main() {
   check('a verified preview recovers its type folder', verified.destination === 'Card/Videos');
 
   const s = await import('../components/browser/saveTo.ts');
-  const R = '/storage/emulated/0/Download/Maglev';
+  const R = '/storage/emulated/0/Download/One Downloader';
 
   console.log('subfolderName');
   check('a plain name stays', s.subfolderName('Films') === 'Films');

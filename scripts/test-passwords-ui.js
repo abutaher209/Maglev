@@ -28,7 +28,7 @@ function check(name, fn) {
   const { passwordCopy: copy } = await import('../constants/passwordCopy.ts');
   const ACTION_NOTICE_MS = Number(/ACTION_NOTICE_MS = (\d+)/.exec(read('utils/openFile.ts'))[1]);
   // The words of the engine's own storage error, on every page.
-  const storageFailed = "Maglev couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.";
+  const storageFailed = "One Downloader couldn't save to this folder. Try again. If it's on an SD card, check that the card is in.";
   const { backInFront, onLeave, watchFocus } = await import('../utils/passwords/front.ts').catch(() => ({}));
 
   // A phone that leaves and comes back, for the answers that arrive meanwhile. lookAway: only the window loses the focus,
@@ -1109,7 +1109,7 @@ function check(name, fn) {
       } });
       assert.equal(p.one('ListRow', { title: copy.page.never }).subtitle, copy.page.neverCount(0));
       const rows = p.all('ListRow').map(r => rowKey(r.props.title));
-      const group = sectionKey('Saved in Maglev');
+      const group = sectionKey('Saved in One Downloader');
       assert.equal(rows.includes(rowKey(entry.title)), !!undo);
       assert.equal(pickAnchor(entry, [...rows, group]), undo ? rowKey(entry.title) : group);
     }
@@ -1429,7 +1429,7 @@ function check(name, fn) {
     assert.equal(p.one('LinkFields').error, storageFailed);
     refused.code = 'PERMISSION';
     await paste(p, 'LinkFields');
-    assert.equal(p.one('LinkFields').error, "Maglev can't write to that folder.");
+    assert.equal(p.one('LinkFields').error, "One Downloader can't write to that folder.");
     refused.code = 'AUTH_REQUIRED';
 
     // Where the site's page is a way on too, the link is pasted in a sheet, which would hide the name.
@@ -1586,8 +1586,8 @@ function check(name, fn) {
 
   console.log('who is in charge');
   const status = (more) => ({ inCharge: 'maglev', phoneApp: { set: true, name: 'Example Keys' }, canSave: true, ...more });
-  check('the line names the app of the page, and never says that Maglev saves when it can\'t', () => {
-    assert.equal(chargeLine(status(), 'maglev'), copy.charge.line('Maglev'));
+  check('the line names the app of the page, and never says that One Downloader saves when it can\'t', () => {
+    assert.equal(chargeLine(status(), 'maglev'), copy.charge.line('One Downloader'));
     assert.equal(chargeLine(status(), 'phone'), copy.charge.line('Example Keys'), 'a page that is open keeps its app after a new choice');
     assert.equal(chargeLine(status({ phoneApp: { set: true, name: null } }), 'phone'), copy.charge.line(copy.phoneApp));
     assert.equal(chargeLine(status({ canSave: false }), 'maglev'), null);
@@ -1642,7 +1642,7 @@ function check(name, fn) {
     // The bytes on disk can't be read now, as with the SD card out. They may all be there, so nobody is told to remove the download.
     assert.equal(signInLine({ ok: false, code: 'STORAGE_UNAVAILABLE', message: 'raw engine text' }, true), storageFailed);
     // Neither the link nor another try is the way on then.
-    assert.equal(signInLine({ ok: false, code: 'PERMISSION', message: 'raw engine text' }, true), "Maglev can't write to that folder.");
+    assert.equal(signInLine({ ok: false, code: 'PERMISSION', message: 'raw engine text' }, true), "One Downloader can't write to that folder.");
     assert(/signInLine\(await passwordsApi\.passwordSignInDownload\(id, entryId\), d\?\.linkUnproven === true\)/.test(read('app/download/[id].tsx')));
   });
   check('a link added with a saved password makes way like every other add, so a link shared meanwhile is not covered', () => {

@@ -76,7 +76,7 @@ async function main() {
   check('tight caption names the pending need and the real reserve', /1\.4 GB still to come/.test(cap || '') && /1\.\d GB kept spare/.test(cap || ''), String(cap));
   const tightAlone = admit({ freeBytes: 1000 * MB, pendingNeed: 0, stagingFactor: 1, selectionBytes: 100 * MB });
   check('tight without pending downloads does not mention them', !/other downloads/.test(admissionCaption(tightAlone, 0, 500 * MB) || ''));
-  // Doesn't fit: one number, the space to free, never a "free" figure (Maglev keeps part of the phone's free space,
+  // Doesn't fit: one number, the space to free, never a "free" figure (One Downloader keeps part of the phone's free space,
   // so a "free" figure disagrees with Android's Settings). Seen on a phone: "Needs 123 MB, 242 MB free" refused a
   // 123 MB torrent, because the shown figure left out what the other downloads still needed.
   const no = admit({ freeBytes: 500 * MB, pendingNeed: 100 * MB, stagingFactor: 1, selectionBytes: 900 * MB });

@@ -158,7 +158,7 @@ async function main() {
     check('Transfers delete size uses heldBytes', /heldBytes/.test(tabs.slice(tabs.indexOf('const selectedBytes'), tabs.indexOf('const selectedBytes') + 400)));
   }
 
-  // A torrent copied into a picked folder never replaces a file Maglev didn't write.
+  // A torrent copied into a picked folder never replaces a file One Downloader didn't write.
   {
     const kdir = path.join(root, 'modules/maglev-engine/android/src/main/java/com/maglev/engine');
     const saf = fs.readFileSync(path.join(kdir, 'storage/SafStorageManager.kt'), 'utf8');
