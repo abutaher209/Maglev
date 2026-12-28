@@ -9,7 +9,7 @@ package com.maglev.engine.browser.filters
  */
 internal object SetAside {
     /**
-     * Compiles that didn't finish (out of time, a file error such as a full disk, or Maglev closed during one) before a
+     * Compiles that didn't finish (out of time, a file error such as a full disk, or One Downloader closed during one) before a
      * list waits. The first may have been a slow moment.
      */
     const val TRIES = 2
@@ -27,7 +27,7 @@ internal object SetAside {
     class Aside(val id: String, val tries: Tries?, val rules: Int?, val asked: Boolean)
 
     /**
-     * The phone now. [mayStop]: Android may stop Maglev at any moment (nothing of it on screen, no download running).
+     * The phone now. [mayStop]: Android may stop One Downloader at any moment (nothing of it on screen, no download running).
      * [blocked]: Wi-Fi only or VPN only forbids a download now. [mayDownload]: one nobody asked for is fine.
      */
     class Phone(val mayStop: Boolean, val batteryLow: Boolean, val blocked: Boolean, val mayDownload: Boolean)
@@ -35,7 +35,7 @@ internal object SetAside {
     /** 1, 2, 4, 8, 16, then 30 days: a list that never fits costs up to two minutes of work each time. */
     private fun waitMs(n: Int): Long = minOf(1L shl (n - TRIES).coerceIn(0, 5), LONGEST_WAIT_DAYS) * DAY_MS
 
-    /** A compile with the list in it starts. Counted now, so one that takes Maglev down counts too. */
+    /** A compile with the list in it starts. Counted now, so one that takes One Downloader down counts too. */
     fun counted(before: Tries?, now: Long): Tries {
         val n = (before?.count ?: 0) + 1
         return Tries(n, if (n < TRIES) 0L else now + waitMs(n))
@@ -48,8 +48,8 @@ internal object SetAside {
     }
 
     /**
-     * Maglev left the screen during the compile, so Android may stop it half way: that says nothing about the list. The
-     * hour is for someone who only ever opens Maglev for a moment, or each time would start the compile again. A longer
+     * One Downloader left the screen during the compile, so Android may stop it half way: that says nothing about the list. The
+     * hour is for someone who only ever opens One Downloader for a moment, or each time would start the compile again. A longer
      * wait, which Update now went past, stays.
      */
     fun cutOff(before: Tries?, now: Long): Tries {
@@ -62,7 +62,7 @@ internal object SetAside {
 
     /**
      * The lists to compile now, in one job; empty when none may be. Update now goes past the wait, the battery and a
-     * metered link. A cut-off is a wait too: someone who only opens Maglev for a moment never stays for a compile of all
+     * metered link. A cut-off is a wait too: someone who only opens One Downloader for a moment never stays for a compile of all
      * the lists, but may for one that fits. One at a time, the list whose wait ended first goes first (each failure
      * moves its end, so every list gets its turn), then the one with the fewest rules, which is the likeliest to fit.
      */

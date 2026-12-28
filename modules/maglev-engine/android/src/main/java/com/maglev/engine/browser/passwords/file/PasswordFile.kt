@@ -22,7 +22,7 @@ internal class FileLogin(
 
 /** Why one entry of a file isn't imported. [why] is its name in handbook/engine-boundary.md. */
 internal enum class LeftOutReason(val why: String) {
-    /** Plain http: Maglev saves only for https. */
+    /** Plain http: One Downloader saves only for https. */
     HTTP("http"),
     NO_ADDRESS("noAddress"),
 
@@ -44,7 +44,7 @@ internal enum class LeftOutReason(val why: String) {
     BROKEN_ROW("unreadable"),
 }
 
-/** What an imported sign-in also has in the file and Maglev doesn't keep. */
+/** What an imported sign-in also has in the file and One Downloader doesn't keep. */
 internal enum class FileExtra { NOTE, CODE, PASSKEY, ADDRESS }
 
 /** An entry that isn't imported. A broken row has only its line, since any of its columns may hold the password. */
@@ -56,15 +56,15 @@ internal class LeftOut(val line: Int, val reason: LeftOutReason, val title: Stri
 internal enum class FileProblem(val code: String, val message: String) {
     TOO_BIG("PW_FILE_TOO_BIG", "That file is too big."),
     EMPTY("PW_FILE_EMPTY", "There are no passwords in that file."),
-    UNREADABLE("PW_FILE_UNREADABLE", "Maglev couldn't read that file."),
+    UNREADABLE("PW_FILE_UNREADABLE", "One Downloader couldn't read that file."),
     DAMAGED("PW_FILE_UNREADABLE", "That file is damaged or cut short. Export it again."),
-    ENCODING("PW_FILE_UNREADABLE", "Maglev can't read the letters in that file. Save it as UTF-8 and try again."),
+    ENCODING("PW_FILE_UNREADABLE", "One Downloader can't read the letters in that file. Save it as UTF-8 and try again."),
     ENCRYPTED("PW_FILE_LOCKED", "That file is locked with a password. Export it again without one."),
-    SAMSUNG_PASS("PW_FILE_LOCKED", "That file is from Samsung Pass. It's encrypted, so Maglev can't read it."),
+    SAMSUNG_PASS("PW_FILE_LOCKED", "That file is from Samsung Pass. It's encrypted, so One Downloader can't read it."),
     ONE_PUX("PW_FILE_NOT_PASSWORDS", "That's a 1PUX file. Export from 1Password as CSV instead."),
     ZIP("PW_FILE_NOT_PASSWORDS", "That's a ZIP file. Open it and pick the CSV or JSON file inside."),
     BOOKMARKS("PW_FILE_NOT_PASSWORDS", "That file has bookmarks, not passwords."),
-    TWO_PASSWORD_COLUMNS("PW_FILE_NOT_PASSWORDS", "That file has two password columns, so Maglev can't tell which one is right."),
+    TWO_PASSWORD_COLUMNS("PW_FILE_NOT_PASSWORDS", "That file has two password columns, so One Downloader can't tell which one is right."),
     NOT_PASSWORDS("PW_FILE_NOT_PASSWORDS", "That file has no address, name and password columns."),
 }
 

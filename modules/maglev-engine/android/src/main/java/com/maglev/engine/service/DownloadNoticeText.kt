@@ -14,7 +14,7 @@ object DownloadNoticeText {
     /** Longest name shown in a row before it is cut in the middle. */
     const val NAME_MAX = 40
 
-    const val STOP_MAGLEV = "Stop Maglev"
+    const val STOP_MAGLEV = "Stop One Downloader"
     const val OPEN = "Open"
     const val PAUSE_ALL = "Pause all"
     const val RESUME_ALL = "Resume all"
@@ -144,7 +144,7 @@ object DownloadNoticeText {
             rulesOnly(s) -> reasonLabel(s.ruleReason)?.let { "Paused: waiting for $it" } ?: "Paused"
             s.busy == 0 && s.pausedBySchedule > 0 -> "Scheduled pause"
             s.busy == 0 && s.pausedByUser > 0 -> if (s.pausedByUser == 1) "Paused · 1 download" else "Paused · ${s.pausedByUser} downloads"
-            else -> "Maglev"
+            else -> "One Downloader"
         }
     }
 
@@ -224,9 +224,9 @@ object DownloadNoticeText {
     const val COPY_FAILED = "Couldn't save to your folder. Pick the folder again in Storage settings."
     const val STORAGE_SETTINGS = "Storage settings"
     /** The copy failed because the file is over 4 GB and the card's format (FAT32) can't hold it. Same words as the app's row. */
-    const val COPY_TOO_BIG = "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in Maglev. Move it to phone storage to put it in Download/Maglev."
+    const val COPY_TOO_BIG = "This file is bigger than the card's format allows (4 GB), so it's kept on the phone in One Downloader. Move it to phone storage to put it in Download/One Downloader."
     /** The copy failed because the SD card is full. It is tried again. Same words as the app's row. */
-    const val COPY_CARD_FULL = "Your SD card is full. Free up space on it and Maglev tries again."
+    const val COPY_CARD_FULL = "Your SD card is full. Free up space on it and One Downloader tries again."
 
     /** Names in the expanded view: up to 5. */
     const val BATCH_LINES = 5

@@ -1,7 +1,7 @@
 package com.maglev.engine.debrid
 
 /**
- * The notification for a debrid job that stops and needs you, decided from the snapshot alone (no JS runs while Maglev is
+ * The notification for a debrid job that stops and needs you, decided from the snapshot alone (no JS runs while One Downloader is
  * closed). Pure, so it can be read and tested apart from Android. The words match the Transfers row's status line
  * (`utils/debridCopy.ts`, `debridRowCopy`); the screen can't be asked for them while it is closed.
  */
@@ -16,7 +16,7 @@ object DebridAlerts {
 
     /**
      * The status line of a phase that needs the user, or null when nothing is asked of them. [onService]: the torrent
-     * already is on the account, in a copy Maglev leaves there. [code] is the error of a job that stopped.
+     * already is on the account, in a copy One Downloader leaves there. [code] is the error of a job that stopped.
      */
     fun line(service: String?, phase: String?, onService: Boolean = false, code: String? = null): String? {
         val n = serviceName(service)
@@ -26,7 +26,7 @@ object DebridAlerts {
             "sign_in" -> "Sign in to $n again"
             // The service did nothing wrong here: the copy belongs to an account this one can't be matched with.
             "failed" -> when (code) {
-                "DEBRID_ACCOUNT_UNKNOWN" -> "Maglev can't tell which $n account this was sent with"
+                "DEBRID_ACCOUNT_UNKNOWN" -> "One Downloader can't tell which $n account this was sent with"
                 "DEBRID_OTHER_ACCOUNT" -> "This was sent with another $n account"
                 else -> "$n couldn't fetch this"
             }

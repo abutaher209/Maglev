@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 /**
  * Android's own "is it you" question. Android 11 and later: one prompt that takes a strong fingerprint or face, or the
  * screen lock. Android 10 and older: the phone's confirm screen, which takes a fingerprint too. Its answer comes back as
- * an activity result, and Maglev is paused meanwhile.
+ * an activity result, and One Downloader is paused meanwhile.
  */
 internal class PhoneUnlock(private val activity: () -> Activity?) : Unlock {
     @Volatile private var waiting: CompletableDeferred<PwCode?>? = null

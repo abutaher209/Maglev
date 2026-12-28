@@ -6,7 +6,7 @@ import java.net.IDN
 
 /** What one address in a password file is good for. */
 internal sealed class FileAddress {
-    /** An https site as scheme, host and port: the only kind Maglev saves for. */
+    /** An https site as scheme, host and port: the only kind One Downloader saves for. */
     class Site(val origin: String) : FileAddress()
 
     /** Not used. [label] is safe to show: the site of a plain http address, the package name of an app, else empty. */

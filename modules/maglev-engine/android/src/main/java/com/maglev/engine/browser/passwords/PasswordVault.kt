@@ -368,7 +368,7 @@ internal class PasswordVault(
         }
         if (opens != null) {
             changed(opens.rev)
-            throw PasswordException(PwCode.CLEAR_CHANGED, null, "Maglev can read your saved passwords again. Nothing was deleted.")
+            throw PasswordException(PwCode.CLEAR_CHANGED, null, "One Downloader can read your saved passwords again. Nothing was deleted.")
         }
         erase()
     }

@@ -11,13 +11,13 @@ import android.os.Build
  */
 object NoticeGate {
     /**
-     * The app says Transfers is what the person sees: Maglev in front, Transfers focused, the All filter, no name
+     * The app says Transfers is what the person sees: One Downloader in front, Transfers focused, the All filter, no name
      * filter and the list at its top. Only then do the adding progress, "Added …" and "N saved" add nothing.
      */
     @Volatile private var transfersOnScreen = false
 
     /**
-     * From the Transfers screen. Opening it is the fix for "Paused after 6 hours" and "Open Maglev to continue", so
+     * From the Transfers screen. Opening it is the fix for "Paused after 6 hours" and "Open One Downloader to continue", so
      * those go as soon as it shows.
      */
     fun setTransfersOnScreen(c: Context, onScreen: Boolean) {

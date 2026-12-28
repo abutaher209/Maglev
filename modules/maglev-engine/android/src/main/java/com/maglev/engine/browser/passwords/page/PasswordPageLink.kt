@@ -9,7 +9,7 @@ import androidx.webkit.WebViewFeature
 import com.maglev.engine.browser.filters.CosmeticScripts
 
 /**
- * Puts [PasswordScript] into the pages of one tab while Maglev is in charge, and takes it out while it isn't. Both count from
+ * Puts [PasswordScript] into the pages of one tab while One Downloader is in charge, and takes it out while it isn't. Both count from
  * the next page. Only in an isolated world: without one the page could read what the script reads, so there is no fallback.
  */
 internal class PasswordPageLink(private val onMessage: (WebView, JavaScriptReplyProxy, String?, Boolean, String?) -> Unit) {
@@ -57,7 +57,7 @@ internal class PasswordPageLink(private val onMessage: (WebView, JavaScriptReply
     }
 
     companion object {
-        /** False on a WebView with no isolated world: Maglev can't save or fill in pages there (PW_OLD_WEBVIEW). */
+        /** False on a WebView with no isolated world: One Downloader can't save or fill in pages there (PW_OLD_WEBVIEW). */
         fun supported(): Boolean = try {
             WebViewFeature.isFeatureSupported(WebViewFeature.JS_INJECTION_IN_FRAME_AND_WORLD)
         } catch (_: Throwable) {

@@ -1506,21 +1506,21 @@ The codes come from Kotlin (`browser/passwords/PasswordError.kt`, and `passwords
 
 | Code | What the person reads | Action |
 |---|---|---|
-| `PW_NO_SCREEN_LOCK` | "Your phone has no screen lock, so Maglev can't keep passwords safe. Set one first." | Open settings |
+| `PW_NO_SCREEN_LOCK` | "Your phone has no screen lock, so One Downloader can't keep passwords safe. Set one first." | Open settings |
 | `PW_KEY_LOST` | "This password was erased when the screen lock was turned off. Type it again." | Edit |
 | `PW_UNLOCK_CANCELLED` | Nothing. The person closed the prompt, or Android took it away. | |
 | `PW_UNLOCK_FAILED` | "Couldn't check that it's you." | Try again |
 | `PW_UNLOCK_LOCKED` | "Too many tries. Lock your phone, unlock it, and try again." | Try again |
 | `PW_USE_PIN` | "Use your PIN, pattern or password this time." The unlock worked, but not in a way Android's key store accepts (some face unlocks on Android 10). | Try again |
 | `PW_BUSY` | "Your phone didn't open the passwords. Try again." The key store failed for a moment. Nothing is lost. | Try again |
-| `PW_STORE_UNREADABLE` | "Maglev can't read your saved passwords." The key is gone for good or the file is damaged; a key store that fails for a moment is `PW_BUSY`. The file stays, and nothing can be saved or imported, until the person deletes it with **Delete saved passwords** on the Passwords page. | Try again |
+| `PW_STORE_UNREADABLE` | "One Downloader can't read your saved passwords." The key is gone for good or the file is damaged; a key store that fails for a moment is `PW_BUSY`. The file stays, and nothing can be saved or imported, until the person deletes it with **Delete saved passwords** on the Passwords page. | Try again |
 | `PW_WRITE_FAILED` | The usual save failure says "Couldn't save. Your phone may be full. Nothing was changed." A deletion may instead report that removal happened but durability remains unconfirmed; show its specific message. | Try again |
 | `PW_CLEAR_PARTIAL` | "Passwords were removed, but clearing isn't finished. Try again." The reply can give a more specific message when newer passwords or never-save exceptions remain. A cleanup retry never clears the vault again. | Try again; check the saved passwords and exceptions |
 | `PW_CLEAR_CHANGED` | "Your saved passwords changed. Check them before clearing again." Nothing was cleared by this attempt. `passwordsClearUnreadable` has its own text for a store that opens again. | Check the saved passwords and try again |
 | `PW_GONE` | "This password isn't saved any more." | |
 | `PW_EXISTS` | "That name is already saved for this site." | Open it |
 | `PW_BAD_ADDRESS` | "Type a website address, like example.com." | |
-| `PW_NOT_SECURE` | "This address isn't secure, so Maglev won't save or fill a password for it." | |
+| `PW_NOT_SECURE` | "This address isn't secure, so One Downloader won't save or fill a password for it." | |
 | `PW_EMPTY` | "Type a password." | |
 | `PW_TOO_LONG` | "That's too long to save." Over 1,000 characters for a name or 4,000 for a password. | |
 | `PW_PICK_ACCOUNT` | "Choose which account this is for." | |
@@ -1531,10 +1531,10 @@ The codes come from Kotlin (`browser/passwords/PasswordError.kt`, and `passwords
 | `PW_OLD_WEBVIEW` | "Update Android System WebView to save and fill in passwords here." | |
 | `PW_IMPORT_CHANGED` | "Your saved passwords changed. Check this again." With the new preview. | Import |
 | `PW_IMPORT_GONE` | "Pick the file again." The preview was closed, or Android closed Maglev. | Pick a file |
-| `PW_FILE_UNREADABLE` | One of: "Maglev couldn't read that file.", "That file is damaged or cut short. Export it again.", "Maglev can't read the letters in that file. Save it as UTF-8 and try again." | Pick another file |
+| `PW_FILE_UNREADABLE` | One of: "One Downloader couldn't read that file.", "That file is damaged or cut short. Export it again.", "One Downloader can't read the letters in that file. Save it as UTF-8 and try again." | Pick another file |
 | `PW_FILE_EMPTY` | "There are no passwords in that file." | Pick another file |
 | `PW_FILE_TOO_BIG` | "That file is too big." | Pick another file |
-| `PW_FILE_LOCKED` | One of: "That file is locked with a password. Export it again without one.", "That file is from Samsung Pass. It's encrypted, so Maglev can't read it." | Pick another file |
+| `PW_FILE_LOCKED` | One of: "That file is locked with a password. Export it again without one.", "That file is from Samsung Pass. It's encrypted, so One Downloader can't read it." | Pick another file |
 | `PW_FILE_NOT_PASSWORDS` | One of: "That file has no address, name and password columns.", or a line that names what it is instead (bookmarks, a ZIP file, a 1PUX file, two password columns). | Pick another file |
 | `PW_UNDO_GONE` | "This import can't be undone any more." | |
 | `PW_EXPORT_FAILED` | "Couldn't write the file. Pick another folder." With `details.leftBehind` true: "Couldn't finish the file, and part of it is still in that folder. Delete it: it can have passwords in it." | Pick folder |

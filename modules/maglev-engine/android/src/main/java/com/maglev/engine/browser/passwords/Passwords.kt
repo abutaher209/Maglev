@@ -22,7 +22,7 @@ internal object Passwords {
     @Volatile var emitter: ((String, Map<String, Any?>) -> Unit)? = null
     @Volatile var activity: () -> Activity? = { null }
 
-    /** Whether this phone's WebView can run Maglev's script apart from the page's own. The page script's side sets it. */
+    /** Whether this phone's WebView can run One Downloader's script apart from the page's own. The page script's side sets it. */
     @Volatile var pagesWork: () -> Boolean = { true }
 
     private val unlock = PhoneUnlock { activity() }
@@ -55,7 +55,7 @@ internal object Passwords {
 
     fun answered(requestCode: Int, resultCode: Int) = unlock.answered(requestCode, resultCode)
 
-    /** Maglev came on screen or left it. */
+    /** One Downloader came on screen or left it. */
     fun front(on: Boolean) {
         made?.front(on)
     }
@@ -68,9 +68,9 @@ internal object Passwords {
     /**
      * With the mark that keeps it out of the preview and the clipboard history (Android 13 and later look at it).
      *
-     * The unlock had the focus, and Android tells an app without it nothing about a new clip. Maglev's browser would then
+     * The unlock had the focus, and Android tells an app without it nothing about a new clip. One Downloader's browser would then
      * go on with the clip it knows and paste the one before, so this waits until the focus is back. Two seconds at most:
-     * whoever leaves Maglev right after the unlock still gets the copy.
+     * whoever leaves One Downloader right after the unlock still gets the copy.
      */
     suspend fun copy(context: Context, password: Secret) = withContext(Dispatchers.Main) {
         withTimeoutOrNull(2_000) { while (activity()?.hasWindowFocus() == false) delay(20) }

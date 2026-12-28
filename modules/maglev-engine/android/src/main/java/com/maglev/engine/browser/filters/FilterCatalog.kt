@@ -7,7 +7,7 @@ package com.maglev.engine.browser.filters
 data class GitHubSource(val repo: String, val branch: String, val path: String)
 
 /**
- * One filter list Maglev knows. [floor] is the fewest rules a downloaded copy may have, about 40% of what the list had
+ * One filter list One Downloader knows. [floor] is the fewest rules a downloaded copy may have, about 40% of what the list had
  * when this was written: far enough below normal that a real list never trips it, high enough that a page of HTML or a
  * list cut short does.
  */
@@ -35,7 +35,7 @@ data class FilterList(
 )
 
 /**
- * The lists in Settings › Filter lists. The ids are Maglev's own and never come from a list's address, so a copy of a
+ * The lists in Settings › Filter lists. The ids are One Downloader's own and never come from a list's address, so a copy of a
  * list served from anywhere else can never pass for one of these. Same ids and addresses as
  * scripts/build-filter-lists.js, which fetches the bundled texts at build time.
  */
@@ -54,14 +54,14 @@ object FilterCatalog {
         // stop nagging. Its combined text is built by the EasyList project and has no copy on GitHub to fall back to.
         FilterList("anti-adblock", "https://easylist-downloads.adblockplus.org/antiadblockfilters.txt", "standard", true, null, 1_200),
         FilterList("hagezi-pro", "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt", "standard", false, GitHubSource("hagezi/dns-blocklists", "main", "adblock/pro.txt"), 90_000),
-        // Maglev's own rules (sign-in pop-ups, "open in app" banners). Untrusted like every list outside [trustedIds]: plain network and cosmetic rules.
+        // One Downloader's own rules (sign-in pop-ups, "open in app" banners). Untrusted like every list outside [trustedIds]: plain network and cosmetic rules.
         // Only the APK carries it, so its rules are the ones reviewed and released with the app; it changes with app updates.
         FilterList("maglev-fixes", "https://github.com/Kaos599/Maglev/blob/main/modules/maglev-engine/filters/maglev-fixes.txt", "standard", true, null, 5, refresh = false),
         FilterList("stevenblack", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts", "hosts", false, GitHubSource("StevenBlack/hosts", "master", "hosts"), 20_000),
     )
 
     /**
-     * The lists whose rules may inject a scriptlet that needs the trusted permission: the five uBlock Origin lists Maglev
+     * The lists whose rules may inject a scriptlet that needs the trusted permission: the five uBlock Origin lists One Downloader
      * ships, by id. A list the user adds, or any list under another id, never gets it. These five are fetched at run time
      * from uBO's own hosts over HTTPS and are not pinned, so whoever controls those hosts controls their rules. What
      * limits the damage is the build: it converts only a reviewed allowlist of privileged scriptlets (cookies, storage
@@ -128,7 +128,7 @@ object FilterCatalog {
 
     fun builtIn(id: String): FilterList? = builtIn.firstOrNull { it.id == id }
 
-    /** A list address added before 1.4: a hosts file, as Maglev always read them. */
+    /** A list address added before 1.4: a hosts file, as One Downloader always read them. */
     fun custom(id: String, url: String): FilterList = FilterList(id, url, "hosts", false, githubOf(url), CUSTOM_FLOOR)
 
     /**

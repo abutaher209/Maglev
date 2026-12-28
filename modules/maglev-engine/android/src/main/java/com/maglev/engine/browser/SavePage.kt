@@ -113,7 +113,7 @@ internal class PageSave(private val onEnd: () -> Unit = {}) {
         private set
     private var gone = false
 
-    /** The print screen has closed: Android said so, or Maglev's screen is in front again. */
+    /** The print screen has closed: Android said so, or One Downloader's screen is in front again. */
     fun ended() {
         if (!open) return
         open = false
@@ -140,7 +140,7 @@ internal class PageSave(private val onEnd: () -> Unit = {}) {
 
 /**
  * Sees a print screen close when Android doesn't say so: going back while it still starts, or a print service that dies,
- * never reaches [SavePageAdapter.onFinish]. The print screen runs on top of [screen], in the same task, so Maglev's screen
+ * never reaches [SavePageAdapter.onFinish]. The print screen runs on top of [screen], in the same task, so One Downloader's screen
  * is resumed only once it has gone. The focus of the window says less: closing the page menu gives that back too.
  * https://github.com/aosp-mirror/platform_frameworks_base/blob/main/packages/PrintSpooler/src/com/android/printspooler/ui/PrintActivity.java (doFinish)
  */

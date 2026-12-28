@@ -1,10 +1,10 @@
 package com.maglev.engine.browser.filters
 
 /**
- * The JavaScript Maglev puts in pages for element hiding (design: handbook/designs/filter-engine.md, "Cosmetic filtering
+ * The JavaScript One Downloader puts in pages for element hiding (design: handbook/designs/filter-engine.md, "Cosmetic filtering
  * and scriptlets"). Three pieces:
  *
- *  - [start]: runs at document start in every frame, in the page's world. It asks Maglev for the frame's CSS before
+ *  - [start]: runs at document start in every frame, in the page's world. It asks One Downloader for the frame's CSS before
  *    anything else of the page runs and adds it as a constructed stylesheet (a `<style>` element is the fallback). A
  *    constructed stylesheet needs no `documentElement` yet and isn't held back by the page's Content-Security-Policy.
  *  - the hider ([HIDER_BODY]): the generic hider and the procedural filter runner. It runs in an isolated world when
@@ -277,7 +277,7 @@ object CosmeticScripts {
 
     /**
      * The address a frame is looked up with. A blank frame (`about:blank`, `srcdoc`, `blob:`) has none, so it goes by the
-     * page that wrote it. The frame works that out itself: Maglev only knows the page the WebView shows, which is not the
+     * page that wrote it. The frame works that out itself: One Downloader only knows the page the WebView shows, which is not the
      * parent of a frame inside an ad and may still be the page before. A sandboxed blank frame may read neither its parent
      * nor an origin of its own, but the browser names its parent in `ancestorOrigins`. A `data:` frame sends its scheme only:
      * it belongs to no site, and the whole of it can be longer than a question may be.
@@ -354,7 +354,7 @@ object CosmeticScripts {
 
     /**
      * Scriptlets run first thing, in the page's world, before the page's own scripts. `eval` goes through the page's
-     * Content-Security-Policy: a page that forbids it (and inline scripts) runs without scriptlets. Maglev is told then, and
+     * Content-Security-Policy: a page that forbids it (and inline scripts) runs without scriptlets. One Downloader is told then, and
      * only then the isolated world gets its copies of the storage rules: a second run would undo what the page wrote since.
      */
     private const val SCRIPTLETS = """
@@ -377,7 +377,7 @@ object CosmeticScripts {
     /**
      * Requests WebView never shows to `shouldInterceptRequest`: a page's own `WebSocket`, and `navigator.sendBeacon`
      * (a keep-alive load that may not pass through it either; asking costs one yes/no, so it is covered, not assumed).
-     * Each asks Maglev, which answers only true or false.
+     * Each asks One Downloader, which answers only true or false.
      *
      * A blocked socket fails the way it does under a desktop blocker: the constructor still returns a real WebSocket, so
      * `instanceof`, `WebSocket.OPEN` and the prototype keep working, and it ends with `error` then `close`. That socket
@@ -515,7 +515,7 @@ object CosmeticScripts {
     }
 
     /**
-     * The blank frames in the page that neither of Maglev's scripts reaches. WebView sends the scripts to a new frame by a
+     * The blank frames in the page that neither of One Downloader's scripts reaches. WebView sends the scripts to a new frame by a
      * message, and the empty document a frame begins with is there before that message; `document.open()` keeps it. In a
      * sandbox without scripts the isolated world runs, but WebView binds no message object there. So the isolated world of
      * the page around puts the styles in and runs the hider on their documents. `rules(cb)` gives the page's own rules,
@@ -587,8 +587,8 @@ object CosmeticScripts {
      *  - A storage rule with an option (`reload`) is left to the page's world.
      *
      * Adapted from uBlock Origin 1.77.4 (https://github.com/gorhill/uBlock), Copyright (C) 2019-present Raymond Hill,
-     * GPL-3.0-or-later. Changed for Maglev on 2026-12-25. The values, the pattern rule and the timing are uBO's, from
-     * attribute.js, cookie.js, localstorage.js and safe-self.js in src/js/resources; the code around them is Maglev's.
+     * GPL-3.0-or-later. Changed for One Downloader on 2026-12-25. The values, the pattern rule and the timing are uBO's, from
+     * attribute.js, cookie.js, localstorage.js and safe-self.js in src/js/resources; the code around them is One Downloader's.
      */
     private const val ISOLATED_SCRIPTLETS = """
   function runIsolatedCalls(calls) {
@@ -689,7 +689,7 @@ object CosmeticScripts {
 """
 
     /**
-     * The isolated world's script. It asks for the frame's data and builds the hider on the answer. When Maglev has none yet
+     * The isolated world's script. It asks for the frame's data and builds the hider on the answer. When One Downloader has none yet
      * (`again`), it asks three times more, the last time after the allowance's window has passed. Replies to `ids` carry the
      * request number `n` the question had.
      */
@@ -703,7 +703,7 @@ object CosmeticScripts {
         append(
             """
     var waiting = {}, seq = 0, started = false;
-    // borrowed: a blank frame's address is that of the page that wrote it, so what Maglev noted of it says nothing of this frame.
+    // borrowed: a blank frame's address is that of the page that wrote it, so what One Downloader noted of it says nothing of this frame.
     var page = frameAddress(), borrowed = page !== location.href, waits = [1000, 4000, 11000];
     function init() { h.postMessage(JSON.stringify({ t: 'init', borrowed: borrowed, url: page })); }
     var askIds = function (kind, data, cb) {
@@ -725,7 +725,7 @@ object CosmeticScripts {
     };
     // WebView takes this script's questions for the page's own, so those for a blank frame say what they are.
     var askIdsForFrame = function (kind, payload, cb) { payload.frame = true; askIds(kind, payload, cb); };
-    // The rules for the blank frames in this page, asked for once, when the first one is found. "borrowed" has Maglev send
+    // The rules for the blank frames in this page, asked for once, when the first one is found. "borrowed" has One Downloader send
     // the styles as well: what it gave this page's start script never got into those frames.
     var frameRules = null, inLine = [], frameWaits = waits.slice();
     function askFrameRules() { h.postMessage(JSON.stringify({ t: 'init', borrowed: true, url: page })); }
@@ -755,7 +755,7 @@ object CosmeticScripts {
         var cb = waiting[m.n]; delete waiting[m.n]; cb(m);
       }
     };
-    // Longer than the part Maglev looks a page up by, and far below what a message may hold.
+    // Longer than the part One Downloader looks a page up by, and far below what a message may hold.
     page = page.slice(0, 4096);
     init();
 """

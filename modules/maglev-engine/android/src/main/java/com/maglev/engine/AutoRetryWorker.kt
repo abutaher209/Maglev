@@ -110,7 +110,7 @@ object AutoRetry {
         }
     }
 
-    /** Stop Maglev: no retry may wake the app later and start a download the user just stopped. */
+    /** Stop One Downloader: no retry may wake the app later and start a download the user just stopped. */
     fun cancelAll(c: Context) {
         scheduled.toList().forEach { cancel(c, it) }
     }

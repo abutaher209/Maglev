@@ -97,7 +97,7 @@ internal fun ModuleDefinitionBuilder.passwordUseFunctions(context: () -> Context
     AsyncFunction("passwordsForSite") { origin: String, promise: Promise ->
         reply(context(), promise) { c ->
             val now = wholeStatus(c)
-            // While the phone's app is in charge, what Maglev saved stays unread.
+            // While the phone's app is in charge, what One Downloader saved stays unread.
             val ours = now["inCharge"] == InCharge.MAGLEV.id
             // A box needs no script in the page, so an old WebView is no reason here.
             val works = now["whyNot"].let { it == null || it == PwCode.OLD_WEBVIEW.wire }

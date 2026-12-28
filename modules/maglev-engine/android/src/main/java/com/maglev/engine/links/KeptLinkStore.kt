@@ -30,7 +30,7 @@ import javax.crypto.spec.GCMParameterSpec
  * opens: those downloads wait for their link with their bytes, as they did before this store existed.
  *
  * Rust owns which links are kept. [sync] copies its set here on every poll that finds it changed, and makes the store
- * exactly that set, so a link goes when its download finishes or is removed, and one left over from a restart (Maglev
+ * exactly that set, so a link goes when its download finishes or is removed, and one left over from a restart (One Downloader
  * closed between the list's save and this copy) goes at the first poll after the start ([specs/link-downloads],
  * KeptLink). [handToEngine] gives every link back to Rust before `nativeInit` reads the list. A link the Keystore
  * failed to open for a moment then is not lost: its download waits, the store keeps the link while it does, and [sync]

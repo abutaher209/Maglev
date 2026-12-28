@@ -598,7 +598,7 @@ data class SniffMessage(
 
 /**
  * Finds the playlists a player fetches in any frame, by the type the server answered with. The WebView only shows
- * Maglev the request, never the response, and players on streaming sites hide playlists behind addresses like
+ * One Downloader the request, never the response, and players on streaming sites hide playlists behind addresses like
  * `/s/deeznuts.txt` or `/uwu/v1.<opaque>`. The page's own Resource Timing entries carry the response type, so this
  * reads them with a `PerformanceObserver` (`buffered`, so a playlist fetched before the script ran still counts).
  * If the type is misleading, a blob player can trigger bounded prefix checks after native approval. The same checks tell
@@ -607,7 +607,7 @@ data class SniffMessage(
  * load ends: a long file can play for minutes before it is listed, or until the player moves on.
  * The script leaves the player's fetch and XMLHttpRequest functions intact.
  *
- * It runs at document start in every frame. In Maglev's isolated world the page can neither see [WORLD_OBJECT] nor
+ * It runs at document start in every frame. In One Downloader's isolated world the page can neither see [WORLD_OBJECT] nor
  * send through it. A WebView without isolated worlds runs the same code in the page's world as [PAGE_SCRIPT]: the
  * script copies the message object into its own closure and deletes the global before any page script runs. It also reports a `<video>` playing from a `blob:` address, which the main-frame page scan
  * cannot see inside a cross-origin player frame.
@@ -870,7 +870,7 @@ object StreamSniff {
     try { delete window.$obj; } catch (e) {}
     try { if (window.$obj) window.$obj = undefined; } catch (e) {}
     var TYPES = { 'application/vnd.apple.mpegurl': 1, 'application/x-mpegurl': 1, 'audio/mpegurl': 1, 'audio/x-mpegurl': 1, 'application/dash+xml': 1 };
-    // Filled in by [PLAYING_JS], which only Maglev's own world gets.
+    // Filled in by [PLAYING_JS], which only One Downloader's own world gets.
     var playing = null;
     var seen = {}, n = 0, probes = 0, blobSent = false;
     // Older WebViews (before Chrome 145) leave contentType off resource timing, so there the type is read from a
@@ -1003,7 +1003,7 @@ object StreamSniff {
       var kept = u.slice(at + 1).split('&').filter(function(p){ return !/^_HLS_(?:msn|part|skip)(?:=|$)/i.test(p); });
       return u.slice(0, at) + (kept.length ? '?' + kept.join('&') : '');
     }
-    /** Only Maglev's own world reads playlists for what they name. What the page's world sends, the page could have made up. */
+    /** Only One Downloader's own world reads playlists for what they name. What the page's world sends, the page could have made up. */
     function track(u){
       if (!playing || listed[plain(u)] || total >= $MAX_PER_FRAME) return;
       listed[plain(u)] = true;
@@ -1178,7 +1178,7 @@ object StreamSniff {
       queue = queue.filter(function(j){ return !j.file; });
       if (told && owner) send({ t: 'd', x: 1, n: owner });
     }
-    // Only in Maglev's own world: a page could notice a listener in its own.
+    // Only in One Downloader's own world: a page could notice a listener in its own.
     if ('$obj' !== '$PAGE_OBJECT') document.addEventListener('encrypted', lock, true);
     /** Tells the app of a whole file. Size 0 leaves the answer to what the player asked for, which only the app saw. */
     function tellFile(job, r, body, generation){
@@ -1615,7 +1615,7 @@ object StreamSniff {
     }
 
     /**
-     * The Referer a found playlist is fetched with. When Maglev saw the playlist's own request ([seen] not null) it is
+     * The Referer a found playlist is fetched with. When One Downloader saw the playlist's own request ([seen] not null) it is
      * exactly what that request carried, and null when it carried none (a no-referrer page): nothing is made up.
      * Otherwise only the origin of the frame that fetched it ([senderOrigin], as the WebView reported it), never the
      * frame's full address: the page's referrer policy is unknown here, and the origin is the least any policy

@@ -116,17 +116,17 @@ internal class JoinNotTried(message: String) : StreamMuxer.MuxException(message)
 
 /**
  * What outlives the app about its joins. [running]: started and not ended. [crashes]: per join that was running when
- * Maglev crashed, how many crashes were its own; 0 when others ran beside it, so no one can tell whose it was.
+ * One Downloader crashed, how many crashes were its own; 0 when others ran beside it, so no one can tell whose it was.
  */
 internal data class JoinMarks(val running: Set<String> = emptySet(), val crashes: Map<String, Int> = emptyMap())
 
 /**
- * Stops a join that closes Maglev from doing it at every start (`specs/stream-join/JoinTries.tla`). Android restarts
- * Maglev by itself after it closed in the background, and the waiting joins start again: when one of them is what closed
+ * Stops a join that closes One Downloader from doing it at every start (`specs/stream-join/JoinTries.tla`). Android restarts
+ * One Downloader by itself after it closed in the background, and the waiting joins start again: when one of them is what closed
  * it, the app closes forever.
  *
  * A join is marked on disk before it starts and unmarked when it ends, well or badly. The first call of a process looks at
- * the marks the last one left. When Maglev [crashed] with one join running, that crash was the join's; with several, they
+ * the marks the last one left. When One Downloader [crashed] with one join running, that crash was the join's; with several, they
  * are all suspects and none is counted. While there is a suspect joins run one at a time, so the next crash has one cause.
  * After [MAX] of its own a join is refused with [GAVE_UP], and Try again starts over. A phone that restarted, or Android
  * taking the memory, is nobody's fault and counts for nothing.
@@ -142,7 +142,7 @@ internal class JoinTries(
     private val ended = lock.newCondition()
     private var marks: JoinMarks? = null
 
-    /** Rewraps that ran out of memory since Maglev started. */
+    /** Rewraps that ran out of memory since One Downloader started. */
     private val withoutMemory = HashSet<String>()
 
     private fun marks(): JoinMarks {
@@ -164,8 +164,8 @@ internal class JoinTries(
 
     /**
      * Marks [id] as running; call it right before the work. Waits while a suspect needs joins to run one at a time, until
-     * [stillWanted] is false. Throws [JoinNotTried] when this join crashed Maglev too often, or when the mark can't be
-     * saved: unmarked, a join that closes Maglev would do it at every start.
+     * [stillWanted] is false. Throws [JoinNotTried] when this join crashed One Downloader too often, or when the mark can't be
+     * saved: unmarked, a join that closes One Downloader would do it at every start.
      */
     fun begin(id: String, stillWanted: () -> Boolean = { true }): Unit = lock.withLock {
         while (true) {
@@ -197,7 +197,7 @@ internal class JoinTries(
         }
     }
 
-    /** True the first time [id] runs out of memory, until Maglev starts again. Try again doesn't change it. */
+    /** True the first time [id] runs out of memory, until One Downloader starts again. Try again doesn't change it. */
     fun firstWithoutMemory(id: String): Boolean = lock.withLock { withoutMemory.add(id) }
 
     /** Forgets suspects that no longer wait for a join, so a download that went another way never holds up the others. */
@@ -213,7 +213,7 @@ internal class JoinTries(
 
     companion object {
         const val MAX = 3
-        const val GAVE_UP = "Maglev closed $MAX times while finishing this file. What was downloaded is kept. Try again."
+        const val GAVE_UP = "One Downloader closed $MAX times while finishing this file. What was downloaded is kept. Try again."
         const val NOT_SAVED = "Couldn't write to the phone's storage. What was downloaded is kept. Free up some space, then try again."
 
         /** Never seen: the download is gone, and the engine refuses the report. */

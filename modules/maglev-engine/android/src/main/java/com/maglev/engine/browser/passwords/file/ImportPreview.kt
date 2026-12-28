@@ -1,6 +1,6 @@
 package com.maglev.engine.browser.passwords.file
 
-/** What Maglev already has for the account of a sign-in in the file. */
+/** What One Downloader already has for the account of a sign-in in the file. */
 internal enum class Saved { NOTHING, SAME, OTHER_PASSWORD }
 
 /**
@@ -15,9 +15,9 @@ internal fun interface SavedLookup {
 /** What to write when the person taps Import. The store does all of it or none of it. */
 internal class ImportChoice(
     val add: List<FileLogin>,
-    /** Accounts Maglev has with another password, which the store keeps as a previous one. */
+    /** Accounts One Downloader has with another password, which the store keeps as a previous one. */
     val replace: List<FileLogin>,
-    /** Something in the file isn't in Maglev, so deleting the file could lose the only copy: Keep comes first. */
+    /** Something in the file isn't in One Downloader, so deleting the file could lose the only copy: Keep comes first. */
     val keepFileFirst: Boolean,
 )
 
@@ -39,7 +39,7 @@ internal class ImportPreview private constructor(
     val severalAccounts: Map<String, Int> = (fresh + same + differs)
         .groupingBy { FileAddresses.siteKey(it.origin) }.eachCount().filterValues { it > 1 }
 
-    /** [replace] is the one answer for all that differ: the file's passwords, or Maglev's. */
+    /** [replace] is the one answer for all that differ: the file's passwords, or One Downloader's. */
     fun choose(replace: Boolean): ImportChoice {
         val staysBehind = leftOut.isNotEmpty() || extras.isNotEmpty() || cut ||
             (!replace && differs.isNotEmpty()) || same.any { it.earlier.isNotEmpty() }

@@ -168,7 +168,7 @@ internal class KeystoreCrypto(private val context: Context) : PasswordCrypto {
         private const val IV = 12
         private const val TAG_BITS = 128
 
-        /** A little longer than Maglev's own five minutes, so that Maglev's clock is the one that ends them. */
+        /** A little longer than One Downloader's own five minutes, so that One Downloader's clock is the one that ends them. */
         private const val OPEN_SECONDS = 360
 
         /** The second digest is SHA-1 because the Keystore of older phones knows no other there. */

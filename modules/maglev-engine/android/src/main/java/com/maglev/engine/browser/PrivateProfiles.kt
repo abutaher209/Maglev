@@ -19,11 +19,11 @@ import com.maglev.engine.videosites.VideoSites
  *
  * A download from a private tab carries that session's own cookies while it is open ([jarFor], specs/private-download-cookies).
  *
- * A WebView never lets go of a profile it used, so `deleteProfile` throws for it until Maglev starts again. When the last
+ * A WebView never lets go of a profile it used, so `deleteProfile` throws for it until One Downloader starts again. When the last
  * private view closes, the profile is therefore emptied at once ([empty]), and its folder is deleted at the next start
  * ([sweep]).
  *
- * Maglev names profiles, and reaches one through the WebView that uses it. Opening one by name through `ProfileStore` would
+ * One Downloader names profiles, and reaches one through the WebView that uses it. Opening one by name through `ProfileStore` would
  * load it, so that is done only to empty a profile that can't be deleted in this run anyway. `MaglevBrowserView` calls
  * `WebViewCompat.setProfile(view, name)` on the main thread, before `loadUrl` or `evaluateJavascript`; if that throws, the
  * view is private through [com.maglev.engine.videosites.signin.PrivateMarker] instead.
@@ -58,7 +58,7 @@ object PrivateProfiles {
     /**
      * True when private views can get their own profile. Asks androidx.webkit only once the WebView itself loaded
      * ([WebViewSupport.loaded]): `WebViewFeature` loads the WebView in a class's static setup, and a failure there
-     * (no provider yet) would break the browser until Maglev restarts.
+     * (no provider yet) would break the browser until One Downloader restarts.
      */
     fun supported(): Boolean = try {
         WebViewSupport.loaded() && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)

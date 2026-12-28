@@ -6,7 +6,7 @@ internal class Sent(val tab: Int, val isNew: Boolean, val ticket: Ticket, filled
     var filled = filled
         internal set
 
-    /** When it was sent, and how often Maglev had left the front by then. [SaveOffers] keeps both. */
+    /** When it was sent, and how often One Downloader had left the front by then. [SaveOffers] keeps both. */
     internal var at = 0L
     internal var leaves = 0
     override fun toString() = "Sent"
@@ -23,7 +23,7 @@ internal class Offer(val id: String, val sent: Sent, val kind: OfferKind, val ac
  * From a sent form to the question whether to save it (model: specs/password-capture, PasswordCapture). At most one question
  * is open, the next one waits. Knows nothing of the store or of Android: [PasswordDesk] asks the store what to offer.
  *
- * Time counts only while Maglev is on screen, since people leave to read a code. [changed] hears which question is open
+ * Time counts only while One Downloader is on screen, since people leave to read a code. [changed] hears which question is open
  * after every change, outside the lock.
  */
 internal class SaveOffers(private val clock: () -> Long, private val changed: (Offer?) -> Unit = {}) {
@@ -59,7 +59,7 @@ internal class SaveOffers(private val clock: () -> Long, private val changed: (O
     }
 
     /**
-     * Maglev puts a saved password into a page of [origin]. Kept until Maglev closes, also by [clear]: the page can hold on to
+     * One Downloader puts a saved password into a page of [origin]. Kept until One Downloader closes, also by [clear]: the page can hold on to
      * the text, copy it to another box, page or tab of its site, and the person can add a letter. So nothing sent from there
      * later counts as only typed.
      */
@@ -76,7 +76,7 @@ internal class SaveOffers(private val clock: () -> Long, private val changed: (O
         names.remove(sent.tab)
         waiting.remove(sent.tab)?.sent?.password?.wipe()
         sent.at = clock()
-        // Sent while Maglev was being left counts as before the leave.
+        // Sent while One Downloader was being left counts as before the leave.
         sent.leaves = if (frontSince == null) leaves - 1 else leaves
         if (sent.tab in filledTabs || PasswordSite.key(sent.account.origin) in filledSites) sent.filled = true
         if (sent.isNew) judging.add(sent) else waiting[sent.tab] = Waiting(sent, frontTime())
@@ -118,7 +118,7 @@ internal class SaveOffers(private val clock: () -> Long, private val changed: (O
         waiting.remove(tab)?.sent?.password?.wipe()
     }
 
-    /** Maglev came on screen or left it. */
+    /** One Downloader came on screen or left it. */
     fun front(on: Boolean): Unit = step {
         val since = frontSince
         if (on && since == null) frontSince = clock()
@@ -135,7 +135,7 @@ internal class SaveOffers(private val clock: () -> Long, private val changed: (O
     }
 
     /**
-     * The person typed it, and is surely still the one looking: Maglev stayed in front since the form was sent, and that was
+     * The person typed it, and is surely still the one looking: One Downloader stayed in front since the form was sent, and that was
      * less than two minutes ago. Real time, so a tap on the bar doesn't make it longer.
      */
     fun justTyped(offer: Offer): Boolean = synchronized(lock) {

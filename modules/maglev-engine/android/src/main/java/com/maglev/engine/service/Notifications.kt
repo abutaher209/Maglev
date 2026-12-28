@@ -132,15 +132,15 @@ object Notifications {
     }
 
     /**
-     * Opens the app on a route (maglev://torrent/<id>, free-space, or from/notification for a tap with no page of its own).
+     * Opens the app on a route (onedownloader://torrent/<id>, free-space, or from/notification for a tap with no page of its own).
      * The route goes through the one-shot store, so a later start from the icon never replays it.
      */
     private fun contentIntent(context: Context, torrentId: String? = null, route: String? = null): PendingIntent? {
         val link = when {
-            route != null -> "maglev://$route"
-            torrentId != null -> "maglev://torrent/" + Uri.encode(torrentId)
-            // A plain tap is not a plain launch: maglev://from/notification keeps the new-feature dialog waiting.
-            else -> "maglev://from/notification"
+            route != null -> "onedownloader://$route"
+            torrentId != null -> "onedownloader://torrent/" + Uri.encode(torrentId)
+            // A plain tap is not a plain launch: onedownloader://from/notification keeps the new-feature dialog waiting.
+            else -> "onedownloader://from/notification"
         }
         // Different data makes a distinct PendingIntent, so one request code is enough.
         return PendingIntent.getActivity(
@@ -259,7 +259,7 @@ object Notifications {
             n.chip?.let { b.setShortCriticalText(it) }
         }
         // Pause all only when something runs, Resume all only when the user paused something. Tapping the notification
-        // already opens the app, so there is no Open button. Stop Maglev is last and always there: Android shows three
+        // already opens the app, so there is no Open button. Stop One Downloader is last and always there: Android shows three
         // actions at most, and Pause all, Resume all and Stop Boost mode together would push it out, so Stop Boost mode
         // is the one that gives way. The action goes to the service, so it works with the app process gone.
         if (n.pauseAll) b.addAction(0, DownloadNoticeText.PAUSE_ALL, serviceAction(context, MaglevTorrentService.ACTION_PAUSE_ALL, 1))
@@ -441,9 +441,9 @@ object Notifications {
 
     /**
      * A finished file that could not be moved into the person's folder. It is not in the folder, so there is no Open:
-     * the action and the tap go to Storage settings, where picking the folder again makes Maglev try the copy again.
+     * the action and the tap go to Storage settings, where picking the folder again makes One Downloader try the copy again.
      * [why] is the card's reason (`too_big`, `card_full`): a file too big for the card's format is never copied there,
-     * so the tap opens the item in Maglev instead, where it can be opened or shared.
+     * so the tap opens the item in One Downloader instead, where it can be opened or shared.
      */
     fun notifyCopyFailed(context: Context, id: String, name: String, why: String? = null, noticeKey: String? = null) {
         val nid = copyFailedId(id)
@@ -500,7 +500,7 @@ object Notifications {
         }
     }
 
-    /** Opens Maglev's own notification page in Android settings, where all its notifications are turned on. Null on success. */
+    /** Opens One Downloader's own notification page in Android settings, where all its notifications are turned on. Null on success. */
     fun openAppSettings(context: Context): String? = try {
         // Literals of Settings.ACTION_APP_NOTIFICATION_SETTINGS and EXTRA_APP_PACKAGE (both API 26; they work from 21).
         val intent = Intent("android.settings.APP_NOTIFICATION_SETTINGS")
@@ -533,7 +533,7 @@ object Notifications {
             context, ID_TIMEOUT,
             NotificationCompat.Builder(context, CH_NEEDS_YOU)
                 .setSmallIcon(android.R.drawable.stat_sys_warning)
-                .setContentTitle("Paused after 6 hours in the background. Open Maglev to continue.")
+                .setContentTitle("Paused after 6 hours in the background. Open One Downloader to continue.")
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent(context))
                 .build(),
@@ -555,7 +555,7 @@ object Notifications {
         )
     }
 
-    /** Background-start refused for a feed drain, or Stop Maglev holding it. One notification per rule. */
+    /** Background-start refused for a feed drain, or Stop One Downloader holding it. One notification per rule. */
     fun notifyFeedMatches(context: Context, ruleId: String, ruleName: String, count: Int) {
         post(
             context, banded(FEED_BAND, ruleId),
@@ -626,9 +626,9 @@ object Notifications {
             else -> "$count downloads are waiting for you"
         }
         val text = when {
-            forYou == 0 -> "Open Maglev to paste the link again."
-            count == 1 -> "Open it in Maglev to see what the site asks."
-            else -> "Open Maglev to see what each one needs."
+            forYou == 0 -> "Open One Downloader to paste the link again."
+            count == 1 -> "Open it in One Downloader to see what the site asks."
+            else -> "Open One Downloader to see what each one needs."
         }
         post(
             context, ID_NEEDS_LINK,
@@ -644,7 +644,7 @@ object Notifications {
         )
     }
 
-    /** "{name} stopped: {message}" on Needs you, grouped. Tap opens the torrent. Only while Maglev is not in front. */
+    /** "{name} stopped: {message}" on Needs you, grouped. Tap opens the torrent. Only while One Downloader is not in front. */
     fun notifyTorrentError(context: Context, id: String, title: String) {
         val nid = banded(TORRENT_ERROR_BAND, id)
         post(

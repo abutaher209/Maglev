@@ -7,7 +7,7 @@ import android.os.Build
 import android.view.autofill.AutofillManager
 import com.maglev.engine.browser.MaglevBrowserView
 
-/** The app that fills in and saves sign-ins: the phone's password app or Maglev. Only one of them ever asks. */
+/** The app that fills in and saves sign-ins: the phone's password app or One Downloader. Only one of them ever asks. */
 internal enum class InCharge(val id: String) {
     PHONE("phone"),
     MAGLEV("maglev");
@@ -33,7 +33,7 @@ internal enum class PhoneApp {
 internal object ChargeRules {
     /**
      * The person's choice, else the phone's password app when there is one. No answer counts as "there is one": a page
-     * then gets normal autofill and Maglev stays quiet, so the two can't both ask.
+     * then gets normal autofill and One Downloader stays quiet, so the two can't both ask.
      */
     fun inCharge(chosen: InCharge?, phone: PhoneApp): InCharge = when {
         phone == PhoneApp.UNSUPPORTED -> InCharge.MAGLEV
@@ -53,7 +53,7 @@ internal class PagePasswords {
     @Volatile var inCharge: InCharge? = null
         private set
 
-    /** Android gets nothing of this page: Maglev is in charge, or no page has started yet. */
+    /** Android gets nothing of this page: One Downloader is in charge, or no page has started yet. */
     val silent: Boolean get() = inCharge != InCharge.PHONE
 
     fun started(now: InCharge) {
@@ -66,7 +66,7 @@ internal class PagePasswords {
 
 /**
  * The setting "who is in charge of passwords", and the phone's password app as Android describes it. Only a choice the
- * person made is stored. The rest is asked for every time, because the phone's app can change while Maglev runs.
+ * person made is stored. The rest is asked for every time, because the phone's app can change while One Downloader runs.
  */
 internal object PasswordCharge {
     private const val PREFS = "maglev_password_charge"
@@ -138,7 +138,7 @@ internal object PasswordCharge {
     /** Closes the phone app's open suggestions and forgets what it was going to offer to save. Main thread. */
     fun cancelPhone(context: Context) = finishPhone(context, worked = false)
 
-    /** A sign-in in one of Maglev's own boxes ended: worked means the phone's app may offer to save it. Main thread. */
+    /** A sign-in in one of One Downloader's own boxes ended: worked means the phone's app may offer to save it. Main thread. */
     fun finishPhone(context: Context, worked: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         try {

@@ -124,17 +124,17 @@ data class Governance(
 object EngineHost {
     private const val TAG = "MaglevEngine"
     /** Where "Move to phone storage" puts a file, as the app names it. */
-    private const val MOVED_FOLDER_NAME = "Download/Maglev"
+    private const val MOVED_FOLDER_NAME = "Download/One Downloader"
     const val PREFS = "maglev_engine"
     private const val KEY_FGS_TIMEOUT = "fgs_timeout"
     private const val KEY_WANTED = "service_wanted"
     private const val KEY_ALIVE_AT = "last_alive_at"
     private const val KEY_USER_SHUTDOWN = "user_shutdown"
     private const val KEY_USER_PAUSED_ALL = "user_paused_all"
-    /** Stop Maglev found no engine and did not start one: the next engine start pauses what it restores first. */
+    /** Stop One Downloader found no engine and did not start one: the next engine start pauses what it restores first. */
     private const val KEY_STOP_PENDING = "stop_pending"
     /**
-     * Ids of the playlist queues and video jobs Stop Maglev holds: none of them runs until you resume it on its row, or
+     * Ids of the playlist queues and video jobs Stop One Downloader holds: none of them runs until you resume it on its row, or
      * Resume all. Video work you start after the stop isn't held.
      */
     private const val KEY_VIDEO_HELD = "video_held_ids"
@@ -169,7 +169,7 @@ object EngineHost {
     private const val DL_PREFIX = "dl:"
     /**
      * Every this many polls Kotlin looks at the files of finished link downloads, as Rust's tick does for torrents
-     * every 30 passes. A file deleted outside Maglev is noticed within this many polls even with the app open (it
+     * every 30 passes. A file deleted outside One Downloader is noticed within this many polls even with the app open (it
      * runs only while the app is on screen; coming to the front checks at once).
      */
     private const val DOWNLOAD_CHECK_POLLS = 30
@@ -190,8 +190,8 @@ object EngineHost {
     /** With the app out of sight, telemetry goes to JS at most this often. Coming back emits at once. */
     private const val BACKGROUND_EMIT_MS = 5000L
     /**
-     * While Maglev is on screen its torrents' files are scanned this often, so a file deleted in split screen or while
-     * Maglev stays open shows up within a minute, alongside the pass Rust runs every 30 ticks.
+     * While One Downloader is on screen its torrents' files are scanned this often, so a file deleted in split screen or while
+     * One Downloader stays open shows up within a minute, alongside the pass Rust runs every 30 ticks.
      */
     private const val FOREGROUND_SCAN_MS = 45_000L
 
@@ -397,16 +397,16 @@ object EngineHost {
     @Volatile private var net: NetworkGovernanceManager? = null
     /** True while a [restartEngine] runs. A second call fails with INVALID_STATE. */
     private val restarting = AtomicBoolean(false)
-    /** A Stop Maglev is running (set at its tap): a second tap, a feed drain, a Start all or an app open must not act on half-stopped state. */
+    /** A Stop One Downloader is running (set at its tap): a second tap, a feed drain, a Start all or an app open must not act on half-stopped state. */
     private val stopping = AtomicBoolean(false)
     /**
-     * Each feed add judges the hold and adds under this, and Stop Maglev passes it before it pauses: an add that was
+     * Each feed add judges the hold and adds under this, and Stop One Downloader passes it before it pauses: an add that was
      * judged before the stop began lands before the pause, and one judged after sees [stopping].
      */
     private val feedAddGate = Any()
     /**
-     * The engine runs but Rust keeps its startup hold, because the pause Stop Maglev left for this start failed twice.
-     * Opening Maglev tries that pause again. Touched under [lifecycleLock].
+     * The engine runs but Rust keeps its startup hold, because the pause Stop One Downloader left for this start failed twice.
+     * Opening One Downloader tries that pause again. Touched under [lifecycleLock].
      */
     @Volatile private var startupHeldForStop = false
     // Watchers can run as soon as initialized is true. Only the forced pass after Stop arms release.
@@ -484,7 +484,7 @@ object EngineHost {
     private val safSweepStarted = AtomicBoolean(false)
 
     /**
-     * Finished link downloads whose file the latest check found absent (deleted or moved outside Maglev). Memory only:
+     * Finished link downloads whose file the latest check found absent (deleted or moved outside One Downloader). Memory only:
      * the first check after a restart finds them again. Rows in it carry `file_missing` (see [withFileMissing]).
      */
     private val missingDownloads = ConcurrentHashMap.newKeySet<String>()
@@ -663,18 +663,18 @@ object EngineHost {
         sawDownloading = false
         autoExitFired = false
         scheduleIdleSince = 0L
-        // Stop Maglev found no engine and saved the stop instead of starting one. Its pause runs here, while the startup
+        // Stop One Downloader found no engine and saved the stop instead of starting one. Its pause runs here, while the startup
         // hold still keeps every restored transfer from running, so nothing that was stopped moves on this start. When
-        // it fails the hold stays, with stop_pending, until the pause works: opening Maglev tries it again.
+        // it fails the hold stays, with stop_pending, until the pause works: opening One Downloader tries it again.
         startupHeldForStop = !runPendingStop(c)
         // Rust holds every restored transfer ("startup") until this pass has judged the rules; only then do they run.
         evaluateGovernance(force = true)
-        if (startupHeldForStop) Log.w(TAG, "the pause Stop Maglev left failed; restored transfers stay held")
+        if (startupHeldForStop) Log.w(TAG, "the pause Stop One Downloader left failed; restored transfers stay held")
         startPolling()
         pollNow()
         val st = storageStatus(probeTypes = true, notify = true)
         // A playlist queue or a background video job left on disk carries on now that the engine runs, unless Stop
-        // Maglev holds them (VideoWork.resume asks).
+        // One Downloader holds them (VideoWork.resume asks).
         dropStaleVideoHolds(c)
         com.maglev.engine.videosites.VideoWork.resume(c)
         resumeTakeOvers(c)
@@ -829,7 +829,7 @@ object EngineHost {
     private fun ensureStartedSince(epoch: Long): Map<String, Any?> = synchronized(lifecycleLock) {
         when {
             initialized -> mapOf("ok" to true)
-            shutdownEpoch.get() != epoch -> Json.failure("ENGINE_UNAVAILABLE", "Maglev was shut down")
+            shutdownEpoch.get() != epoch -> Json.failure("ENGINE_UNAVAILABLE", "One Downloader was shut down")
             else -> startEngine("")
         }
     }
@@ -837,7 +837,7 @@ object EngineHost {
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
-     * The pause a Stop Maglev left for the next start (stop_pending), tried twice. True when nothing is owed: none was
+     * The pause a Stop One Downloader left for the next start (stop_pending), tried twice. True when nothing is owed: none was
      * saved, or it paused everything. A list that failed, or a single pause that failed, leaves stop_pending set.
      * Runs under [lifecycleLock], with the engine up and Rust's startup hold still on.
      */
@@ -861,7 +861,7 @@ object EngineHost {
 
     /**
      * The startup hold kept for a stop's failed pause: try that pause again, and lift the hold once it worked. Opening
-     * Maglev and Resume all both ask, so the hold never outlasts the next thing you do.
+     * One Downloader and Resume all both ask, so the hold never outlasts the next thing you do.
      */
     private fun retryHeldStart() {
         val c = ctx ?: return
@@ -874,13 +874,13 @@ object EngineHost {
         pollNow()
     }
 
-    /** The queues and jobs Stop Maglev holds (see [KEY_VIDEO_HELD]). */
+    /** The queues and jobs Stop One Downloader holds (see [KEY_VIDEO_HELD]). */
     fun videoHeldIds(c: Context): Set<String> = prefs(c).getStringSet(KEY_VIDEO_HELD, null)?.toSet() ?: emptySet()
 
-    /** Stop Maglev holds queue or job [id]: nothing starts it until you resume it, or Resume all. */
+    /** Stop One Downloader holds queue or job [id]: nothing starts it until you resume it, or Resume all. */
     fun videoHeld(c: Context, id: String): Boolean = id in videoHeldIds(c)
 
-    /** Video work that keeps the service up and counts as wanted: what Stop Maglev holds is left out. */
+    /** Video work that keeps the service up and counts as wanted: what Stop One Downloader holds is left out. */
     fun videoBusy(c: Context): Boolean = com.maglev.engine.videosites.VideoWork.busy(c, videoHeldIds(c))
 
     /** Writes the held set. Under VideoWork.lock, like every change to it. Commit: a stop closes the app right after. */
@@ -907,7 +907,7 @@ object EngineHost {
         }
     }
 
-    /** Stop Maglev: every queue and job with work left is held. Queues and jobs are no transfers pauseAll can pause. */
+    /** Stop One Downloader: every queue and job with work left is held. Queues and jobs are no transfers pauseAll can pause. */
     private fun holdVideoWork(c: Context) {
         synchronized(com.maglev.engine.videosites.VideoWork.lock) {
             val live = com.maglev.engine.videosites.VideoWork.liveIds(c)
@@ -917,7 +917,7 @@ object EngineHost {
 
     /**
      * Asked under VideoWork.lock right before queue or job [id] adds to the engine; true means don't add, and the item
-     * stays as it is on disk. A read takes seconds, so an add can be on its way when Stop Maglev is tapped. The stop takes
+     * stays as it is on disk. A read takes seconds, so an add can be on its way when Stop One Downloader is tapped. The stop takes
      * the same lock before its pause: an add that got the lock first lands before that pause and is paused by it, and
      * one after it sees [stopping] and joins the held items (Paused, with Resume), so it is neither saved running between
      * the pause and the shutdown nor shown failed against the stopped engine.
@@ -1237,18 +1237,18 @@ object EngineHost {
         holdForPaused = false
         if (initialized) redrawNow()
         val c = ctx ?: return
-        // Opening Maglev starts the closed-app debrid checks again after they gave up on a job that made no progress.
+        // Opening One Downloader starts the closed-app debrid checks again after they gave up on a job that made no progress.
         DebridWait.onAppOpened(c)
         SavedKeyCheck.runDue(c, opened = true)
         onForegroundHealth()
         startForegroundScans()
         val p = prefs(c)
         if (!stopping.get()) {
-            // Opening Maglev is starting it again, so an earlier Stop Maglev no longer holds back feed matches. What
+            // Opening One Downloader is starting it again, so an earlier Stop One Downloader no longer holds back feed matches. What
             // the stop also saved (user_paused_all, service_wanted off) still keeps a headless restart from bringing
             // back what it paused.
             if (p.getBoolean(KEY_USER_SHUTDOWN, false)) p.edit().putBoolean(KEY_USER_SHUTDOWN, false).apply()
-            // Matches that waited (for Stop Maglev, a refused background start, or a failed add) are added now.
+            // Matches that waited (for Stop One Downloader, a refused background start, or a failed add) are added now.
             if (FeedStore.pending(c).isNotEmpty()) drainFeedAdds()
             // The pause a stop left failed at the engine's start, so the startup hold stayed: try it again.
             if (startupHeldForStop) scope.launch { retryHeldStart() }
@@ -1983,7 +1983,7 @@ object EngineHost {
     private fun safRelCandidates(c: Context, key: String, rel: String, sortedInto: String? = null): List<String> {
         // A link download's copy is known by its URI. A lookup by name could land on a file of the user's with that name.
         if (StorageManager.copiedUri(c, key) != null) return emptyList()
-        // Where the copy actually saved this file, which may be `Movie (1).mkv`. Nothing else is Maglev's.
+        // Where the copy actually saved this file, which may be `Movie (1).mkv`. Nothing else is One Downloader's.
         StorageManager.copiedFiles(c, key)?.let { return listOfNotNull(it[rel]) }
         val prefix = StorageManager.copiedPrefix(c, key)?.takeIf { it.isNotEmpty() }
             ?: sortedInto?.takeIf { it.isNotBlank() && !StorageManager.hasSortFallback(c, key) }
@@ -2164,7 +2164,7 @@ object EngineHost {
     }
 
     /**
-     * Pause and Resume can start the engine after Android closed Maglev. Cancel requires a running engine and removes
+     * Pause and Resume can start the engine after Android closed One Downloader. Cancel requires a running engine and removes
      * only an unfinished link or torrent. It keeps the torrent's files because they may already have been on the phone
      * when it was added.
      */
@@ -2177,7 +2177,7 @@ object EngineHost {
         }
         scope.launch {
             if (!engineReadyForAction("notice_$verb")) return@launch
-            // Read the list now: after Android closed Maglev the engine has only just started and no poll has filled it,
+            // Read the list now: after Android closed One Downloader the engine has only just started and no poll has filled it,
             // and an empty list would drop the tap.
             pollOnce()
             // The notice can outlive the download by up to a poll.
@@ -2205,7 +2205,7 @@ object EngineHost {
         }
     }
 
-    /** The summary for a foreground start: the last one the poll made, else the plain "Maglev" one. */
+    /** The summary for a foreground start: the last one the poll made, else the plain "One Downloader" one. */
     fun foregroundNotice(): DownloadNoticeModel.Notice =
         lastNotice ?: DownloadNoticeModel.build(emptyList(), emptySet(), TransferSummary(), emptyList())
 
@@ -2329,12 +2329,12 @@ object EngineHost {
 
     fun resumeAllFromNotification() {
         val c = ctx
-        // Resume all is you starting Maglev again. Cleared at the tap, before the engine starts: a Stop Maglev tapped
-        // while it starts is a new stop, not a tap on a Maglev that is already stopped.
+        // Resume all is you starting One Downloader again. Cleared at the tap, before the engine starts: a Stop One Downloader tapped
+        // while it starts is a new stop, not a tap on a One Downloader that is already stopped.
         c?.let { val p = prefs(it); if (p.getBoolean(KEY_USER_SHUTDOWN, false)) p.edit().putBoolean(KEY_USER_SHUTDOWN, false).apply() }
         val epoch = shutdownEpoch.get()
         scope.launch {
-            // The start and the resume are one lifecycleLock section, like Stop Maglev's. A stop since the tap wins.
+            // The start and the resume are one lifecycleLock section, like Stop One Downloader's. A stop since the tap wins.
             val resumed = synchronized(lifecycleLock) {
                 if (shutdownEpoch.get() != epoch) {
                     // A service started only for this tap goes again.
@@ -2361,11 +2361,11 @@ object EngineHost {
     }
 
     /**
-     * Stop Maglev, from the notification or the Settings row. A second tap while a stop runs, or once Maglev is already
+     * Stop One Downloader, from the notification or the Settings row. A second tap while a stop runs, or once One Downloader is already
      * stopped, does nothing: running the stop again would only bring the service back to take it down.
      */
     fun shutdownFromNotification() {
-        // A second tap while a stop runs does nothing: that stop's pause and shutdown are on the way. Whether Maglev is
+        // A second tap while a stop runs does nothing: that stop's pause and shutdown are on the way. Whether One Downloader is
         // already stopped is decided under lifecycleLock, in shutdownAndExit.
         if (!stopping.compareAndSet(false, true)) return
         shutdownAndExit(userStop = true)
@@ -2379,8 +2379,8 @@ object EngineHost {
     // region bulk actions
 
     /**
-     * [byYou] false: the pause a Stop Maglev left for the next start ([runPendingStop]), which Maglev runs by itself. It is
-     * not counted in [pauseAlls]: a Start all you tapped after Resume all or opening Maglev must not end at its next row
+     * [byYou] false: the pause a Stop One Downloader left for the next start ([runPendingStop]), which One Downloader runs by itself. It is
+     * not counted in [pauseAlls]: a Start all you tapped after Resume all or opening One Downloader must not end at its next row
      * for it, and an add made meanwhile is new work. The stop itself is counted when you tap it.
      */
     fun pauseAll(byYou: Boolean = true): Map<String, Any?> {
@@ -2392,7 +2392,7 @@ object EngineHost {
         val (list, marks) = listWithMarks()
         if (!isOk(list)) return list
         var n = 0
-        // Pauses the engine refused: Stop Maglev's pause at the next start counts as done only with none.
+        // Pauses the engine refused: Stop One Downloader's pause at the next start counts as done only with none.
         var failed = 0
         // What this tap stops, so Resume all can start exactly that. Something you had paused by hand is left out.
         val stopped = HashSet<String>()
@@ -2427,7 +2427,7 @@ object EngineHost {
             val st = d["state"] as? String
             // A download that governance paused (Wi-Fi, battery, offline, ...) is held too, so it can't restart by itself.
             val heldByRule = st == "paused" && d["paused_by"] != null && d["paused_by"] != "user"
-            // A download waiting for its link is paused too, by Pause all, Stop Maglev and the pause a stop left for the
+            // A download waiting for its link is paused too, by Pause all, Stop One Downloader and the pause a stop left for the
             // next start alike. Nothing runs while it waits, so Rust's pause is a saved mark (`resume_paused`): the link
             // the app reads again from its page as soon as it opens leaves it paused instead of starting it.
             val waiting = st == "needs_link"
@@ -2471,7 +2471,7 @@ object EngineHost {
 
     /**
      * Runs Rust's part of starting or removing the item under [key] with its Not started mark already cleared and on
-     * disk. A clear after Rust's part could be lost to Android closing Maglev between the two, and the mark would come
+     * disk. A clear after Rust's part could be lost to Android closing One Downloader between the two, and the mark would come
      * back on an item that has run. [rust] is told whether the item was marked. Both steps hold one lock, so an add or
      * Resume all can't fall between them. Restore the mark if the operation failed or did not consume it.
      */
@@ -2546,7 +2546,7 @@ object EngineHost {
         var heldForOthers = 0
         var stopped = false
         for (row in rows) {
-            // Stop Maglev sets `stopping` at its tap, on the tapper's thread, but runs its pause and shutdown on
+            // Stop One Downloader sets `stopping` at its tap, on the tapper's thread, but runs its pause and shutdown on
             // maglev-control, queued behind this call, and counts in pauseAlls only then. Looking at `stopping` ends the
             // loop at the tap instead of starting rows the stop pauses right after. A row already starting can't race
             // the stop: the stop's run waits for this call, and its pause covers that row.
@@ -2720,7 +2720,7 @@ object EngineHost {
                 rememberFailure(res)
             }
         }
-        // Resume all is you starting Maglev again: queues and video jobs Stop Maglev held carry on too.
+        // Resume all is you starting One Downloader again: queues and video jobs Stop One Downloader held carry on too.
         if (canResume()) ctx?.let { releaseVideoHold(it) }
         pollNow()
         return firstFailure ?: linkedMapOf("ok" to true, "count" to n, "held" to heldForRoom, "held_for_others" to heldForOthers)
@@ -2732,7 +2732,7 @@ object EngineHost {
     /** Turns an https .torrent URL into a local file path. Returns (source, failure). */
     /**
      * The core reads a .torrent only from an absolute path. A `file://` address (the picker's cached copy, or a file
-     * another app opened in Maglev) becomes its path, a `content://` one is copied into the cache, and an http or https
+     * another app opened in One Downloader) becomes its path, a `content://` one is copied into the cache, and an http or https
      * one is downloaded. Anything else goes to the core as it is.
      */
     private fun localizeSource(source: String): Pair<String, Map<String, Any?>?> {
@@ -2740,7 +2740,7 @@ object EngineHost {
         if (isLocalUri(source)) {
             val path = com.maglev.engine.share.QuickShareAdd.localize(c, source)
             if (path != null) return path to null
-            // A file that cannot be opened at all (the sender's grant ended, or the path is not Maglev's to read) is told
+            // A file that cannot be opened at all (the sender's grant ended, or the path is not One Downloader's to read) is told
             // apart from one that opened but is not a torrent, so the screen can ask for the file again instead of Retry.
             return if (com.maglev.engine.share.QuickShareAdd.canOpen(c, source)) source to Json.failure("INVALID_SOURCE", "could not read the local .torrent")
             else source to Json.failure("FILE_UNREADABLE", "could not open the local .torrent")
@@ -2764,7 +2764,7 @@ object EngineHost {
     private fun isLocalUri(source: String): Boolean =
         source.startsWith("file://", ignoreCase = true) || source.startsWith("content://", ignoreCase = true)
 
-    /** Only a copy Maglev made (downloaded or read from a content address) is removed: a `file://` path is the user's file. */
+    /** Only a copy One Downloader made (downloaded or read from a content address) is removed: a `file://` path is the user's file. */
     fun isTempCopy(source: String): Boolean =
         TorrentFetcher.isWeb(source) || source.startsWith("content://", ignoreCase = true)
 
@@ -2996,7 +2996,7 @@ object EngineHost {
                         // Rust can publish the owned row paused without a receipt or saved Kotlin marks.
                         val abandoned = finishTorrentTicket(ticket, pauseForAll = false, abandon = true)
                         if (abandoned != NativeCore.TICKET_FINISH_PUBLISHED && (id != null || addUnresolved)) {
-                            val restart = Json.failure("INTERNAL", "Couldn't recover the torrent. Restart Maglev and check your downloads.")
+                            val restart = Json.failure("INTERNAL", "Couldn't recover the torrent. Restart One Downloader and check your downloads.")
                             cleanupError = if (id == null) restart else restart + ("id" to id)
                         } else if (abandoned == NativeCore.TICKET_FINISH_PUBLISHED && id == null) {
                             cleanupError = failure
@@ -3028,7 +3028,7 @@ object EngineHost {
     }
 
     private fun importSaveFailure() =
-        Json.failure("STORAGE_UNAVAILABLE", "Maglev couldn't save the folder import or pause. Try again.")
+        Json.failure("STORAGE_UNAVAILABLE", "One Downloader couldn't save the folder import or pause. Try again.")
 
     /** Starts at most one worker per torrent, including across a shutdown in this process. */
     private fun startStagedImport(c: Context, id: String, retry: Boolean = false, userRecheck: Boolean = false) {
@@ -3108,7 +3108,7 @@ object EngineHost {
         c: Context, id: String, key: String, attempt: HostPauseAllState.Attempt, epoch: Long, userRecheck: Boolean,
     ): Map<String, Any?> {
         val ok = mapOf("ok" to true)
-        val stopped = Json.failure("NOT_INITIALIZED", "Maglev stopped during the folder import.")
+        val stopped = Json.failure("NOT_INITIALIZED", "One Downloader stopped during the folder import.")
         fun stillCurrent() = initialized && shutdownEpoch.get() == epoch
         if (!stillCurrent()) return stopped
         var step = attempt.import.step
@@ -3143,13 +3143,13 @@ object EngineHost {
         val folder = snap["output_folder"] as? String ?: return unavailable
         if (!StorageManager.isStagingPath(c, folder)) return unavailable
         val files = Json.list(detail["files"])
-        if (files.isEmpty()) return Json.failure("METADATA_TIMEOUT", "Maglev needs the torrent's files before it can check the folder.")
+        if (files.isEmpty()) return Json.failure("METADATA_TIMEOUT", "One Downloader needs the torrent's files before it can check the folder.")
         val sortedInto = (snap["sorted_into"] as? String)?.takeIf { it.isNotBlank() }
         val cache = SafStorageManager.SafDocumentCache()
         if (cache.root(c, tree)?.canRead() != true) return unavailable
         var check = false
         for (f in files) {
-            if (!stillCurrent()) return Json.failure("NOT_INITIALIZED", "Maglev stopped during the folder import.")
+            if (!stillCurrent()) return Json.failure("NOT_INITIALIZED", "One Downloader stopped during the folder import.")
             val rel = f["path"] as? String ?: continue
             if (f["included"] == false) continue
             val dest = File(folder, rel)
@@ -3170,7 +3170,7 @@ object EngineHost {
     private fun reportImportFailure(c: Context, id: String, failure: Map<String, Any?>, pauseConfirmed: Boolean = true) {
         Log.w(TAG, "folder import needs retry: ${failure["code"]}")
         val message = when {
-            !pauseConfirmed -> "Maglev couldn't confirm the pause. Open the torrent to check its status."
+            !pauseConfirmed -> "One Downloader couldn't confirm the pause. Open the torrent to check its status."
             failure["code"] == "FILES_MISSING" -> "Open the torrent to choose where to save its files."
             else -> "Folder import paused. Open the torrent and tap Recheck to try again."
         }
@@ -3202,7 +3202,7 @@ object EngineHost {
         // The check would find nothing where a file held data, and the start after it would download that file again.
         when (stagedDataGone(id)) {
             true -> return Json.failure("FILES_MISSING", "Its files aren't on the phone any more. Tap Recheck to download them again.")
-            null -> return Json.failure("FILES_MISSING", "Maglev couldn't confirm the staged files. Try Recheck.")
+            null -> return Json.failure("FILES_MISSING", "One Downloader couldn't confirm the staged files. Try Recheck.")
             false -> Unit
         }
         val key = DownloadNoticeModel.keyOfTorrent(id)
@@ -3223,12 +3223,12 @@ object EngineHost {
             if (!hostPauseAll.recoverStagingCheck(key)) return importSaveFailure()
         }
         ctx?.let { startStagedImport(it, id, retry = true, userRecheck = userRecheck) }
-        return Json.failure("UNSUPPORTED", "Maglev is preparing this torrent's files. Try again in a moment.")
+        return Json.failure("UNSUPPORTED", "One Downloader is preparing this torrent's files. Try again in a moment.")
     }
 
     /** The folder is taken by a removal, by a copy, or by a start, which can be checking a link: the words fit all three. */
     private fun cleanupBusy() =
-        Json.failure("INVALID_STATE", "Maglev is busy in this folder. Try again in a moment.")
+        Json.failure("INVALID_STATE", "One Downloader is busy in this folder. Try again in a moment.")
 
     private fun cleanupFileTarget(file: File): String {
         val c = ctx
@@ -3424,8 +3424,8 @@ object EngineHost {
 
     private fun removalCleanupUnconfirmed(deleteFiles: Boolean) = Json.failure(
         "STORAGE_UNAVAILABLE",
-        if (deleteFiles) "Removed from Transfers. Maglev couldn't confirm the file was deleted."
-        else "Removed from Transfers. Maglev couldn't confirm cleanup.",
+        if (deleteFiles) "Removed from Transfers. One Downloader couldn't confirm the file was deleted."
+        else "Removed from Transfers. One Downloader couldn't confirm cleanup.",
         mapOf("row_removed" to true),
     )
 
@@ -3450,10 +3450,10 @@ object EngineHost {
                 if (!RemovalIdentity.matches(transferInstance, transferInstanceOf(id, download = false))) return@changeRows staleTransfer()
                 clearedFirst(key) {
                     if (id in freeingAtStop) {
-                        return@clearedFirst Json.failure("INVALID_STATE", "Maglev is freeing the staged files. Try removing it again in a moment.")
+                        return@clearedFirst Json.failure("INVALID_STATE", "One Downloader is freeing the staged files. Try removing it again in a moment.")
                     }
                     if (hostPauseAll.importIsActive(key)) {
-                        return@clearedFirst Json.failure("UNSUPPORTED", "Maglev is preparing this torrent's files. Try removing it again in a moment.")
+                        return@clearedFirst Json.failure("UNSUPPORTED", "One Downloader is preparing this torrent's files. Try removing it again in a moment.")
                     }
                     val c = ctx
                     if (!deleteFiles) staged = stagedFilesOf(id)
@@ -3581,7 +3581,7 @@ object EngineHost {
 
     /**
      * The picked folder and the paths in it that hold this torrent's files, saved by this version or an earlier one. Only
-     * for saying what a removal left behind: most of what an older version saved can't be shown to be Maglev's, so it is
+     * for saying what a removal left behind: most of what an older version saved can't be shown to be One Downloader's, so it is
      * never deleted, and leaving it without a word would read as deleted.
      */
     private fun savedCopies(c: Context, id: String): Pair<String, List<String>>? {
@@ -4464,10 +4464,10 @@ object EngineHost {
     }
 
     private const val TREE_STAGING_ONLY =
-        "Maglev can't keep active torrents in this folder. Pick a folder inside Download, or use the default."
+        "One Downloader can't keep active torrents in this folder. Pick a folder inside Download, or use the default."
 
     /**
-     * Resolves [target] (`{kind:"default"}` or `{kind:"tree", uri}`) to a directory Maglev can write directly,
+     * Resolves [target] (`{kind:"default"}` or `{kind:"tree", uri}`) to a directory One Downloader can write directly,
      * checks free space for a cross-volume move, then asks Rust to move. Never changes the default download folder.
      */
     fun moveStorage(id: String, target: Map<String, Any?>): Map<String, Any?> {
@@ -4560,11 +4560,11 @@ object EngineHost {
         return (if (cleaned.isEmpty()) "torrent" else cleaned) + ".torrent"
     }
 
-    /** `Download/Maglev` instead of `/storage/emulated/0/Download/Maglev`. */
+    /** `Download/One Downloader` instead of `/storage/emulated/0/Download/One Downloader`. */
     private fun friendlyFolder(path: String): String = path.removePrefix("/storage/emulated/0/")
 
     /**
-     * JS exportTorrent: writes `<name>.torrent` to the download folder (`Download/Maglev` by default, a direct
+     * JS exportTorrent: writes `<name>.torrent` to the download folder (`Download/One Downloader` by default, a direct
      * custom folder, or the SAF folder) and returns `{path, name, folder, bytes}`. `path` is a real file that exists
      * and can be shared; `folder` is the place to tell the user about. Overwrites an earlier export of the same name.
      * In SAF staging mode Rust writes into an app folder first, and the file is then copied into the tree.
@@ -4596,7 +4596,7 @@ object EngineHost {
             if (err != null) {
                 Log.w(TAG, "export copy into the chosen folder failed: $err")
                 return if (err == SafStorageManager.FOLDER_GONE) {
-                    Json.failure("PERMISSION", "Maglev can't write to your download folder. Pick the folder again in Settings.")
+                    Json.failure("PERMISSION", "One Downloader can't write to your download folder. Pick the folder again in Settings.")
                 } else {
                     Json.failure("COPY_FAILED", err)
                 }
@@ -4694,14 +4694,14 @@ object EngineHost {
     fun fileHealth(id: String): Map<String, Any?> = call { NativeCore.nativeFileHealth(id) }
 
     /**
-     * Continue for a torrent held for another app's files. Needs a folder Maglev may read and write that holds the
+     * Continue for a torrent held for another app's files. Needs a folder One Downloader may read and write that holds the
      * torrent's folder: [treeUri] when the picker just gave one, or one allowed before. Without one the answer is
      * `needsFolder` with `pickAt`, where the picker should open; a picked folder that doesn't hold the torrent's
      * folder is the same answer with `wrongFolder`. The copy then runs in the background; the torrent's card
      * and page show it as a check, with Cancel.
      */
     fun takeOverFiles(id: String, treeUri: String?): Map<String, Any?> {
-        val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+        val c = ctx ?: return Json.failure("NOT_READY", "One Downloader isn't ready yet.")
         val detail = call { NativeCore.nativeGetDetail(id) }
         val folder = (detail["snapshot"] as? Map<*, *>)?.get("output_folder") as? String
             ?: return Json.failure("NOT_FOUND", "This torrent is gone.")
@@ -4750,7 +4750,7 @@ object EngineHost {
      * rule as [takeOverFiles]; the copy is one file, so it runs here and the answer says how it went.
      */
     fun takeOverDownload(id: String, folder: String, treeUri: String?): Map<String, Any?> {
-        val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+        val c = ctx ?: return Json.failure("NOT_READY", "One Downloader isn't ready yet.")
         val picked = treeUri?.let { android.net.Uri.parse(it) }
         val tree = when {
             picked != null && com.maglev.engine.storage.Takeover.covers(picked, folder) -> picked
@@ -4822,7 +4822,7 @@ object EngineHost {
         // Replace for another app's files a take-over left: the engine can't delete them by path, so they go through
         // the folder the person allowed first.
         if (action == "replace_mismatch") {
-            val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+            val c = ctx ?: return Json.failure("NOT_READY", "One Downloader isn't ready yet.")
             val detail = call { NativeCore.nativeGetDetail(id) }
             val snap = detail["snapshot"] as? Map<*, *>
             val folder = snap?.get("output_folder") as? String
@@ -4840,11 +4840,11 @@ object EngineHost {
         // "Pick folder" hands over a SAF tree URI; Rust needs the POSIX path behind it, as Move does.
         var target = dir
         if (dir.startsWith("content://")) {
-            val c = ctx ?: return Json.failure("NOT_READY", "Maglev isn't ready yet.")
+            val c = ctx ?: return Json.failure("NOT_READY", "One Downloader isn't ready yet.")
             val uri = android.net.Uri.parse(dir)
             SafStorageManager.takePersistablePermission(c, uri)
             target = SafStorageManager.treeToPosixPath(uri)
-                ?: return Json.failure("FILES_MISSING", "Maglev can't read that folder directly. Pick a folder on this phone.")
+                ?: return Json.failure("FILES_MISSING", "One Downloader can't read that folder directly. Pick a folder on this phone.")
         }
         if (foreignChoice) {
             NotStarted.held {
@@ -4971,9 +4971,9 @@ object EngineHost {
         scope.launch {
             val c = ctx ?: return@launch
             val saved = prefs(c)
-            // The tap is the user starting Maglev again, so an earlier Stop Maglev no longer holds.
+            // The tap is the user starting One Downloader again, so an earlier Stop One Downloader no longer holds.
             if (byUser && saved.getBoolean(KEY_USER_SHUTDOWN, false)) saved.edit().putBoolean(KEY_USER_SHUTDOWN, false).apply()
-            // A feed check after Stop Maglev must not start the engine again. The matches stay queued and say so in
+            // A feed check after Stop One Downloader must not start the engine again. The matches stay queued and say so in
             // their notice; tapping it or opening the app adds them.
             if (StopPolicy.holdsFeedMatches(initialized, stopping.get(), saved.getBoolean(KEY_USER_SHUTDOWN, false), byUser)) {
                 Notifications.notifyFeedMatches(c, FeedStore.pending(c))
@@ -5248,7 +5248,7 @@ object EngineHost {
                         }
                         try {
                             joinTries.begin(job.id, stillWanted)
-                            // Only a picture Maglev made for this download is read; anything else is ignored.
+                            // Only a picture One Downloader made for this download is read; anything else is ignored.
                             val cover = Mp3Converter.prepareCover(
                                 spec.coverPath.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { Mp3Converter.isOwnCover(c, it) },
                             )
@@ -5294,7 +5294,7 @@ object EngineHost {
     private fun saveM4a(c: Context?, id: String, src: File, o: File, spec: AudioConvert, audioLanguage: String?): Boolean {
         // No context, no temp-file route: fail as MP3 and Opus do, rather than write the real name in place.
         if (c == null) throw StreamMuxer.MuxException(StreamMuxer.failedMessage(true))
-        // Only a picture Maglev made for this download is read; anything else is ignored.
+        // Only a picture One Downloader made for this download is read; anything else is ignored.
         val cover = Mp3Converter.prepareCover(
             spec.coverPath.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { Mp3Converter.isOwnCover(c, it) },
         )
@@ -5390,7 +5390,7 @@ object EngineHost {
         val c = requireCtx()
         val opts = LinkedHashMap(Json.snakeify(options) as Map<String, Any?>)
         val queued = takeQueued(opts)
-        // Saved with the row, so a start puts back a mark that Android closed Maglev too early to save (NotStarted.repair).
+        // Saved with the row, so a start puts back a mark that Android closed One Downloader too early to save (NotStarted.repair).
         if (queued) opts["queued"] = true
         val rawFolder = opts["folder"] as? String
         if (c != null && !rawFolder.isNullOrBlank() && !StorageManager.pickedWritable(c, rawFolder)) {
@@ -5576,7 +5576,7 @@ object EngineHost {
             return null
         }
         return if (evidence == null) {
-            Json.failure("FILES_MISSING", "Maglev couldn't confirm the staged files. Try Recheck.")
+            Json.failure("FILES_MISSING", "One Downloader couldn't confirm the staged files. Try Recheck.")
         } else {
             settleConfirmed?.invoke()
                 ?: Json.failure("FILES_MISSING", "Its files were moved to your folder when it finished, so it can't share any more.")
@@ -5670,7 +5670,7 @@ object EngineHost {
         val key = DownloadNoticeModel.keyOfTorrent(id)
         fun importing() = hostPauseAll.isImporting(key) || hostPauseAll.importIsActive(key)
         fun preparingFiles() =
-            Json.failure("UNSUPPORTED", "Maglev is preparing this torrent's files. Try again in a moment.")
+            Json.failure("UNSUPPORTED", "One Downloader is preparing this torrent's files. Try again in a moment.")
 
         // A staged recheck can detach the handle or hide its identity while detail is being read.
         if (importing()) return preparingFiles()
@@ -5740,7 +5740,7 @@ object EngineHost {
     }
 
     /**
-     * Download again for a finished download whose file was deleted outside Maglev. It looks at the file once more
+     * Download again for a finished download whose file was deleted outside One Downloader. It looks at the file once more
      * first, so a file restored since the last check is never downloaded a second time under a free name. The copy
      * markers go, so the new file is copied into the custom folder again; Rust then starts from 0 under the same name.
      */
@@ -5755,7 +5755,7 @@ object EngineHost {
                 return@changeFile Json.failure("INVALID_STATE", "The file is still there")
             }
             DownloadFileCheck.Seen.UNKNOWN ->
-                return@changeFile Json.failure("STORAGE_UNAVAILABLE", "Maglev can't reach that folder right now")
+                return@changeFile Json.failure("STORAGE_UNAVAILABLE", "One Downloader can't reach that folder right now")
             DownloadFileCheck.Seen.ABSENT -> {}
         }
         val key = DL_PREFIX + id
@@ -6086,7 +6086,7 @@ object EngineHost {
         }
 
     /** Notification and media scan on the edge to `finished`. The first poll after a restart never notifies. */
-    /** The "Open" action of a finished download's notice: the copy Maglev made in the user's folder, else its staged path. */
+    /** The "Open" action of a finished download's notice: the copy One Downloader made in the user's folder, else its staged path. */
     private fun openActionFor(c: Context, id: String, name: String, folder: String?, sortedInto: String?) = try {
         val uri = StorageManager.copiedUri(c, DL_PREFIX + id)?.let { Uri.parse(it) }
             ?: if (folder != null) viewUri(c, folder, name, DL_PREFIX + id, sortedInto) else null
@@ -6243,7 +6243,7 @@ object EngineHost {
     }
 
     /**
-     * Once per process, removes the temp documents an interrupted SAF copy left behind. It deletes only the URIs Maglev
+     * Once per process, removes the temp documents an interrupted SAF copy left behind. It deletes only the URIs One Downloader
      * recorded when it created them, so it covers every folder the user ever picked and never touches a file by name.
      * The record is read here, before the caller starts any copy, so a copy of this run is never in it. The delete runs
      * in the background and copies do not wait for it.
@@ -6953,7 +6953,7 @@ object EngineHost {
 
     /**
      * Opens one torrent file with the app the phone picks (an APK goes to the system installer).
-     * Errors: NOT_FOUND (the file is gone), PERMISSION (Maglev can't read the folder it is in), NO_APP (no app
+     * Errors: NOT_FOUND (the file is gone), PERMISSION (One Downloader can't read the folder it is in), NO_APP (no app
      * handles its type). An APK goes to the system installer, which asks about "Install unknown apps" itself.
      */
     fun openFile(id: String, fileIndex: Int): Map<String, Any?> {
@@ -7018,7 +7018,7 @@ object EngineHost {
      * Opens a finished link download with the app the phone picks. Same file resolution as
      * [openFile]: FileProvider for a POSIX path, else the SAF tree once the staged copy was moved there.
      * Errors: NOT_FOUND (unknown id, or the file is gone), INVALID_STATE (not finished), NO_APP,
-     * PERMISSION (Maglev can't read the folder it is in).
+     * PERMISSION (One Downloader can't read the folder it is in).
      */
     fun openDownload(id: String): Map<String, Any?> {
         val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
@@ -7031,7 +7031,7 @@ object EngineHost {
         val name = d["name"] as? String
         if (folder == null || name.isNullOrEmpty()) return Json.failure("NOT_FOUND", "File not found")
         // Once the file was copied into the user's folder (maybe under a free name) the staged one is gone: open the
-        // document Maglev created, by its URI.
+        // document One Downloader created, by its URI.
         val copyUri = StorageManager.copiedUri(c, DL_PREFIX + id)
         val (at, file) = downloadFileOf(c, id, folder, name)
         val result = if (copyUri != null && !File(at, file).exists()) {
@@ -7045,7 +7045,7 @@ object EngineHost {
 
     /**
      * Opens the share sheet for a finished link download. Same lookup and file resolution as [openDownload]:
-     * FileProvider for a POSIX path, else the document Maglev created in the user's folder.
+     * FileProvider for a POSIX path, else the document One Downloader created in the user's folder.
      * Errors: NOT_FOUND (unknown id, or the file is gone), INVALID_STATE (not finished).
      */
     fun shareDownload(id: String): Map<String, Any?> {
@@ -7132,7 +7132,7 @@ object EngineHost {
             when (FileActions.shareSelection(c, files)) {
                 FileActions.ShareResult.Launched -> mapOf("ok" to true)
                 FileActions.ShareResult.Missing -> missingShareFile()
-                FileActions.ShareResult.NoAccess -> Json.failure("PERMISSION", "Maglev couldn't read all the selected files.")
+                FileActions.ShareResult.NoAccess -> Json.failure("PERMISSION", "One Downloader couldn't read all the selected files.")
                 FileActions.ShareResult.Refused -> Json.failure("SHARE_FAILED", "Couldn't open sharing. Try again.")
             }
         } finally {
@@ -7189,7 +7189,7 @@ object EngineHost {
     }
 
     /**
-     * Opens the folder new downloads go to: the chosen folder, or the default Download/Maglev. Needs no download id,
+     * Opens the folder new downloads go to: the chosen folder, or the default Download/One Downloader. Needs no download id,
      * so the Transfers menu can offer it even when the list is empty. Same result shape as [openFolder].
      */
     suspend fun openDefaultFolder(): Map<String, Any?> {
@@ -7211,20 +7211,20 @@ object EngineHost {
     /**
      * "Move to phone storage" for a finished file whose copy into the picked folder can never land (too big for the
      * card's format, `copy_failed_reason: too_big`). It sits in app storage, which Android 11 and later hide from
-     * file managers and which goes when Maglev is uninstalled. A link download's file is renamed into the default
-     * Download/Maglev (a copy, then the original removed, when Android refuses the rename out of app storage, which
+     * file managers and which goes when One Downloader is uninstalled. A link download's file is renamed into the default
+     * Download/One Downloader (a copy, then the original removed, when Android refuses the rename out of app storage, which
      * takes about a minute for 4 GB) and its record keeps
      * naming the staging folder: Open, Share, the file check and Delete file follow [StorageManager.movedTo]. A
      * torrent moves with [moveStorage], so it keeps seeding from there. The picked folder stays for later downloads.
      * Errors: NOT_FOUND, INVALID_STATE (not finished), UNSUPPORTED
-     * (Download/Maglev can't be written), INTERNAL (the move failed; the file stays where it was).
+     * (Download/One Downloader can't be written), INTERNAL (the move failed; the file stays where it was).
      */
     fun moveToPhoneStorage(id: String): Map<String, Any?> = changeFile(id) {
         val c = requireCtx() ?: return Json.failure("ENGINE_UNAVAILABLE", "Module is not attached")
         val res = call { NativeCore.nativeListTorrents() }
         if (!isOk(res)) return res
         val (dir, fallback) = StorageManager.resolveDefaultDownloadDir(c)
-        if (fallback) return Json.failure("UNSUPPORTED", "Maglev can't write to Download/Maglev on this phone.")
+        if (fallback) return Json.failure("UNSUPPORTED", "One Downloader can't write to Download/One Downloader on this phone.")
         val links = Json.list(res["downloads"])
         val d = links.firstOrNull { it["id"] == id }
         if (d == null) {
@@ -7245,14 +7245,14 @@ object EngineHost {
             return Json.failure("INVALID_STATE", "This file no longer needs to move.")
         }
         // The record names one move only, so a new one would leave the files of a cut-off one with nothing to delete them.
-        if (!StorageManager.settleCutOffMove(c, key)) return Json.failure("INTERNAL", "Couldn't move the file. It's still in Maglev.")
+        if (!StorageManager.settleCutOffMove(c, key)) return Json.failure("INTERNAL", "Couldn't move the file. It's still in One Downloader.")
         val hidden = StorageManager.moveScratch(dir)
         val save = { path: String, size: Long, scratch: String -> StorageManager.recordPhoneMove(c, key, path, size, scratch) }
         val dest = try {
             StorageManager.reservePhoneFile(dir, name) { save(it.absolutePath, src.length(), hidden.absolutePath) }
         } catch (_: Exception) {
             StorageManager.clearMovedTo(c, key)
-            return Json.failure("INTERNAL", "Couldn't create the file. It's still in Maglev.")
+            return Json.failure("INTERNAL", "Couldn't create the file. It's still in One Downloader.")
         }
         val moved = try {
             StorageManager.moveRecorded(
@@ -7267,7 +7267,7 @@ object EngineHost {
         }
         if (!moved) {
             StorageManager.clearMovedTo(c, key)
-            return Json.failure("INTERNAL", "Couldn't move the file. It's still in Maglev.")
+            return Json.failure("INTERNAL", "Couldn't move the file. It's still in One Downloader.")
         }
         StorageManager.phoneMoveDone(c, key)
         // Its copy into the picked folder is settled: the sweep leaves it, and the row is a plain finished one.

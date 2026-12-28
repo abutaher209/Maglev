@@ -284,13 +284,13 @@ class MaglevEngineModule : Module() {
             pendingPick = null
         }
 
-        // "Clear history when I close Maglev": only when the activity is really finishing, not on a rotation.
+        // "Clear history when I close One Downloader": only when the activity is really finishing, not on a rotation.
         OnActivityDestroys {
             val a = appContext.currentActivity
             Passwords.activityDestroyed(finishing = a != null && a.isFinishing)
             if (a != null && a.isFinishing) {
                 context?.let { HistoryWipe.wipeIfArmed(it) }
-                // Maglev is closing; drop the slept tabs' page states saved so far.
+                // One Downloader is closing; drop the slept tabs' page states saved so far.
                 TabStates.clear()
                 MaglevBrowserView.hideThumbnails()
             }
@@ -348,7 +348,7 @@ class MaglevEngineModule : Module() {
         AsyncFunction("shutdown") { promise: Promise ->
             engine(promise) { EngineHost.shutdownEngine() }
         }
-        // The Stop Maglev row: the same path as the notification's old Shut down, which also closes the app.
+        // The Stop One Downloader row: the same path as the notification's old Shut down, which also closes the app.
         AsyncFunction("stopMaglev") { promise: Promise ->
             engine(promise) {
                 EngineHost.shutdownFromNotification()
@@ -821,7 +821,7 @@ class MaglevEngineModule : Module() {
             val err = if (c == null) "Module is not attached" else if (channel == "news") {
                 News.openSettings(c)
             } else if (channel == "problems") {
-                // "problems" names what the screen asks about; those notices now live on Needs you. With Maglev's
+                // "problems" names what the screen asks about; those notices now live on Needs you. With One Downloader's
                 // notifications off as a whole, a channel page can't turn them on, so the app's own page opens.
                 if (!androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled()) Notifications.openAppSettings(c)
                 else Notifications.openChannelSettings(c, Notifications.CH_NEEDS_YOU)
@@ -839,7 +839,7 @@ class MaglevEngineModule : Module() {
     /** Site checks: trusted shares and the WebView cookie jar. */
     private fun ModuleDefinitionBuilder.siteCheckFunctions() {
         // True once if the quick share card just handed the app exactly this link (see TrustedShare), so the add screen
-        // can read a shared link without a tap while an outside maglev:// link still waits.
+        // can read a shared link without a tap while an outside onedownloader:// link still waits.
         AsyncFunction("consumeTrustedShare") { url: String, promise: Promise ->
             promise.resolve(TrustedShare.consume(url))
         }
@@ -867,7 +867,7 @@ class MaglevEngineModule : Module() {
         Function("lowMemory") { context?.let { WebViewSupport.lowMemory(it) } ?: false }
 
         // Asks the WebView again on the main thread, even after a kept load failure, so turning the WebView's app back
-        // on and returning to Maglev brings the browser back without closing the app. Resolves the fresh answer.
+        // on and returning to One Downloader brings the browser back without closing the app. Resolves the fresh answer.
         AsyncFunction("recheckWebView") { promise: Promise ->
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 val ok = try {
@@ -887,7 +887,7 @@ class MaglevEngineModule : Module() {
         // "none", "ready" or "busy": whether only a new process can bring the browser back, and whether one can start now.
         Function("webViewRestartState") { context?.let { WebViewSupport.restartState(it) } ?: "none" }
 
-        // Ends this process and opens Maglev again, only while nothing runs (WebViewSupport.restartApp). Resolves
+        // Ends this process and opens One Downloader again, only while nothing runs (WebViewSupport.restartApp). Resolves
         // {ok: false, code: "BUSY"} when downloads run, {ok: false, code: "FAILED"} when the restart couldn't start.
         AsyncFunction("restartMaglev") { promise: Promise ->
             val c = context
@@ -906,7 +906,7 @@ class MaglevEngineModule : Module() {
             }
         }
 
-        // Ends this process and opens Maglev again when the engine's start never answered (WebViewSupport.restartStalledStart).
+        // Ends this process and opens One Downloader again when the engine's start never answered (WebViewSupport.restartStalledStart).
         // Resolves false when the restart couldn't start. Not queued behind the engine, which is what hangs.
         AsyncFunction("restartStalledStart") { promise: Promise ->
             val c = context
@@ -1101,7 +1101,7 @@ class MaglevEngineModule : Module() {
             }
         }
 
-        // The "Clear history when I close Maglev" flag. JS sends it at start and on every change.
+        // The "Clear history when I close One Downloader" flag. JS sends it at start and on every change.
         AsyncFunction("setHistoryWipeOnClose") { enabled: Boolean, promise: Promise ->
             val c = context
             if (c == null) {
@@ -1112,7 +1112,7 @@ class MaglevEngineModule : Module() {
             }
         }
 
-        // How many times the history was emptied because Maglev closed. JS compares it with the last count it saw.
+        // How many times the history was emptied because One Downloader closed. JS compares it with the last count it saw.
         AsyncFunction("getHistoryWipeCount") { promise: Promise ->
             val c = context
             promise.resolve(if (c == null) 0 else HistoryWipe.wipeCount(c))
@@ -1324,7 +1324,7 @@ class MaglevEngineModule : Module() {
             signInWork(promise) { _ -> mapOf("site" to SignInTickets.take(ticket)) }
         }
 
-        // Stop using the site (and, with signOut, sign Maglev's browser out of it and its auth domains). Order: the list and
+        // Stop using the site (and, with signOut, sign One Downloader's browser out of it and its auth domains). Order: the list and
         // the grants under SignInFiles.lock, then the cookies with no lock held.
         AsyncFunction("signInRemoveSite") { siteOrUrl: String, signOut: Boolean?, promise: Promise ->
             signInWork(promise) { c ->
@@ -1446,7 +1446,7 @@ class MaglevEngineModule : Module() {
             videoWork(promise) { com.maglev.engine.videosites.VideoWork.list(it) }
         }
 
-        // Resume on a queue or job that Stop Maglev left paused: video work carries on (Resume all does the same).
+        // Resume on a queue or job that Stop One Downloader left paused: video work carries on (Resume all does the same).
         // A row's Resume passes its id and carries on that one only; no id carries on every held item.
         AsyncFunction("videoWorkResume") { id: String?, promise: Promise ->
             videoWork(promise) { com.maglev.engine.videosites.VideoWork.resumeHeld(it, id) }
@@ -1732,7 +1732,7 @@ class MaglevEngineModule : Module() {
     }
 
     /**
-     * On Android 10 and older the default folder is Download/Maglev only while storage access is granted, so the folder's
+     * On Android 10 and older the default folder is Download/One Downloader only while storage access is granted, so the folder's
      * .nomedia and the status the screens hold (read before the grant) must be redone when access changes. It runs from
      * the permission answer and from every permission read (the app reads it on each return to the foreground), so a
      * grant made in system settings is covered too. The last answer is remembered, so a change is acted on once.

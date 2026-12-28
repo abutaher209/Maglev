@@ -75,12 +75,12 @@ internal object NewsNotifications {
 
     fun post(c: Context, token: String, kind: String, handOff: (() -> Unit) -> Boolean): Boolean {
         val (title, body) = when (kind) {
-            "community" -> "Join the Maglev community" to "Ask a question or share a tip on r/MaglevDownloader."
-            "browser" -> "Find files as you browse" to "Open a page in Maglev’s browser to see files and videos you can save."
+            "community" -> "One Downloader tips" to "Open One Downloader to see what it can do."
+            "browser" -> "Find files as you browse" to "Open a page in One Downloader’s browser to see files and videos you can save."
             "video" -> "Save a video from a link" to "Paste a video page link to choose a quality."
             "watches" -> "Watch for a title" to "Search for a title, then tap Watch to hear when a new copy appears."
-            "support" -> "Want to support Maglev?" to "Give the project a star or sponsor its development."
-            "notes" -> "What’s new in Maglev?" to "Read the changes in this update."
+            "support" -> "Enjoying One Downloader?" to "One Downloader is free and open source, with no ads."
+            "notes" -> "What’s new in One Downloader?" to "Read the changes in this update."
             else -> return false
         }
         val b = NotificationCompat.Builder(c, CHANNEL)
@@ -92,10 +92,6 @@ internal object NewsNotifications {
             .setContentIntent(intent(c, token, "open"))
             .setDeleteIntent(intent(c, token, "clear"))
         b.extras.putString(TOKEN, token)
-        if (kind == "support") {
-            b.addAction(0, "Star on GitHub", intent(c, token, "star"))
-            b.addAction(0, "Sponsor", intent(c, token, "sponsor"))
-        }
         b.addAction(0, "Not now", intent(c, token, "later"))
         val notification = b.build()
         if (active(c) != null || !permitted(c)) return false
@@ -138,23 +134,23 @@ class NewsOpenActivity : Activity() {
 
     private fun open(kind: String, action: String) {
         val target = when (kind) {
-            "community" -> "https://www.reddit.com/r/MaglevDownloader/"
-            "support" -> if (action == "sponsor") "https://github.com/sponsors/Kaos599" else "https://github.com/Kaos599/Maglev"
-            "browser" -> "maglev://browse"
-            "video" -> "maglev://add-torrent"
-            "watches" -> "maglev://search"
-            "notes" -> "maglev://settings/whats-new"
+            "community" -> "onedownloader://settings/about"
+            "support" -> "onedownloader://settings/about"
+            "browser" -> "onedownloader://browse"
+            "video" -> "onedownloader://add-torrent"
+            "watches" -> "onedownloader://search"
+            "notes" -> "onedownloader://settings/whats-new"
             else -> return
         }
         fun view(url: String) {
             val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            if (url.startsWith("maglev://")) i.setPackage(packageName)
+            if (url.startsWith("onedownloader://")) i.setPackage(packageName)
             startActivity(i)
         }
         try {
             view(target)
         } catch (_: Exception) {
-            runCatching { view("maglev://settings/about") }
+            runCatching { view("onedownloader://settings/about") }
             Toast.makeText(this, "Couldn’t open the link. Try again from About.", Toast.LENGTH_LONG).show()
         }
     }

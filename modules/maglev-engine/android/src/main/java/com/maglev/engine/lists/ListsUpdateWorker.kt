@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Keeps the browser's filter lists current with Maglev closed: once a day, on an unmetered network (the same rule as
+ * Keeps the browser's filter lists current with One Downloader closed: once a day, on an unmetered network (the same rule as
  * the app's own daily check, which never spends mobile data on the lists). It exists only while "Update lists
  * automatically" is on. Which lists are on is read from [FilterStore], which JS keeps in step, so the job needs nothing
  * from the JavaScript side.
@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
  * when everything passed. Wi-Fi only and VPN only are checked there too.
  *
  * A compile can take the process down on a phone short of memory. After two daily runs in a row that never came back,
- * the job stops until Maglev is updated or Update now is tapped, so it can't keep killing the app in the background.
+ * the job stops until One Downloader is updated or Update now is tapped, so it can't keep killing the app in the background.
  * On a low-RAM phone it also waits until the process has been up a couple of minutes, so it doesn't start in a process
  * the low-memory killer is about to take.
  *
@@ -68,12 +68,12 @@ object ListsUpdater {
     /** "Update lists automatically": on until JS says otherwise. Lists that arrive without a tap follow it too. */
     fun autoOn(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(AUTO, true)
 
-    /** Update now was tapped (the update Maglev makes by itself is no tap): the daily job and the quick-fix check may run again. */
+    /** Update now was tapped (the update One Downloader makes by itself is no tap): the daily job and the quick-fix check may run again. */
     fun clearKilled(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KILLS, 0).putInt(QUICK_FIX_KILLS, 0).apply()
     }
 
-    /** When this copy of Maglev was installed or updated: an app update clears the counts of killed runs. */
+    /** When this copy of One Downloader was installed or updated: an app update clears the counts of killed runs. */
     private fun installStamp(context: Context): Long = try {
         context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
     } catch (_: Exception) {

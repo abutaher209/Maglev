@@ -8,7 +8,7 @@ internal object HeldPicture {
     private const val MAX_ADDRESS = 4096
     private val WEB = Regex("^https?://", RegexOption.IGNORE_CASE)
 
-    /** The picture's address, or null when the payload names no picture Maglev can offer. */
+    /** The picture's address, or null when the payload names no picture One Downloader can offer. */
     fun address(payload: String?): String? {
         val o = try {
             JSONObject(payload ?: return null)

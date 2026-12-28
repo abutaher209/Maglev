@@ -35,7 +35,7 @@ internal class FillDesk {
     }
 
     /**
-     * Another document, another tab in front, or the page's process died. Losing the focus is not one of these: Maglev's own
+     * Another document, another tab in front, or the page's process died. Losing the focus is not one of these: One Downloader's own
      * prompt, list and question take it from the page as well.
      */
     @Synchronized fun gone(tab: Int) {

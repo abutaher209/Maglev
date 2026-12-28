@@ -1,7 +1,7 @@
 package com.maglev.engine.browser.passwords
 
 /**
- * Maglev's own fingerprint or screen-lock prompt. Returns after a yes and throws [PasswordException] otherwise.
+ * One Downloader's own fingerprint or screen-lock prompt. Returns after a yes and throws [PasswordException] otherwise.
  *
  * Android would also let a key work for a phone that was unlocked a moment ago, so "the key works" is never taken as proof
  * that the person is there: whoever picked up the phone could read everything.
@@ -29,11 +29,11 @@ internal enum class UnlockFor(does: String) {
     EXPORT("export your passwords"),
     ;
 
-    val text = "Maglev needs this to $does."
+    val text = "One Downloader needs this to $does."
 }
 
 /**
- * One unlock is good for filling for five minutes or until Maglev closes (model: specs/password-store, PasswordKeys). Showing,
+ * One unlock is good for filling for five minutes or until One Downloader closes (model: specs/password-store, PasswordKeys). Showing,
  * copying, changing, deleting, exporting and filling in on another address never look at it. [clock] has to go on while the phone sleeps.
  */
 internal class UnlockSession(private val clock: () -> Long) {

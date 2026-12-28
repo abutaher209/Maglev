@@ -4,7 +4,7 @@ package com.maglev.engine.browser.passwords.page
  * The script that sees sign-in forms. It runs in an isolated world of the page itself (never a frame), at document start.
  *
  * What the page can't do: the script, the object it talks through and every value it holds live in another JavaScript
- * context. Chromium creates the object in the context of that one world only and hands Maglev's messages to that
+ * context. Chromium creates the object in the context of that one world only and hands One Downloader's messages to that
  * context, not to the DOM: JsBinding::Install and JsBinding::OnPostMessage, both through GetScriptContext(frame, world_id),
  * https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/js_injection/renderer/js_binding.cc
  * A page that replaces a prototype changes its own world's copy.
@@ -16,10 +16,10 @@ package com.maglev.engine.browser.passwords.page
  *   second without the first (EditorCommand::Execute, EditorCommandSource::kDom).
  * - nothing about a password is written into the DOM, except the fill itself.
  *
- * Until Maglev answers "go" it does nothing. After that a page where nobody touches a text box costs one listener.
+ * Until One Downloader answers "go" it does nothing. After that a page where nobody touches a text box costs one listener.
  */
 internal object PasswordScript {
-    /** The object in the isolated world. The world itself is the one Maglev's other page scripts use. */
+    /** The object in the isolated world. The world itself is the one One Downloader's other page scripts use. */
     const val WORLD_OBJECT = "maglevSignIn"
 
     // No dollar sign followed by a letter in here: Kotlin would read it as a template.
@@ -277,7 +277,7 @@ internal object PasswordScript {
       fire(el, new KeyboardEvent('keyup', { bubbles: true, composed: true, key: 'Unidentified' }));
       fire(el, new Event('change', { bubbles: true }));
     }
-    // The unlock and Maglev's own list take the focus from the page, so it needn't be back. No other box may have it.
+    // The unlock and One Downloader's own list take the focus from the page, so it needn't be back. No other box may have it.
     function still(s) {
       var el = active();
       return s.at === place() && (el === s.el || !(el instanceof HTMLInputElement)) && usable(s.el);
@@ -484,7 +484,7 @@ internal object PasswordScript {
           off = false;
           save = m.save === true;
           if (!roots.has(d)) { roots.add(d); listen(w, 'focusin', onFocus, true); listen(w, 'pageshow', onShow, true); }
-          // Maglev may have closed what it showed when a page started, so the box is announced again.
+          // One Downloader may have closed what it showed when a page started, so the box is announced again.
           shown = null;
           meet(active());
           if (m.watch === true) follow(true, null);
