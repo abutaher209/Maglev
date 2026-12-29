@@ -42,9 +42,8 @@ export const APP_ICON_PREVIEW_VIEWBOX = '18 18 72 72';
 export const APP_ICON_PREVIEWS: Readonly<Record<string, readonly PreviewLayer[]>> = {
   'teal': [
     ['#0B2A30', d0, false],
-    ['#A5FB48', d1, true, t0],
-    ['#01E5EF', d2, false, t0],
-    ['#01E5EF', d3, false, t0],
+    ['#A5FB48', 'M64 28H52L42 40v6h10v10h12z', false],
+    ['#01E5EF', 'M45 56h26L58 68zM38 71h4v3h32v-3h4v7H38zM28 44h14v3H28zM32 50h10v3H32z', false],
   ],
   'all-dark': [
     ['#05070A', d0, false],

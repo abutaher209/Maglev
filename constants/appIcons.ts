@@ -14,7 +14,7 @@ export interface AppIconInfo {
 export const DEFAULT_APP_ICON = 'teal';
 
 export const APP_ICONS: readonly AppIconInfo[] = [
-  { id: 'teal', name: 'Teal', group: 'train' },
+  { id: 'teal', name: 'One Downloader', group: 'extra' },
   { id: 'all-dark', name: 'All Dark', group: 'train' },
   { id: 'lime', name: 'Lime', group: 'train' },
   { id: 'cyan', name: 'Cyan', group: 'train' },

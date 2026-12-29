@@ -7,10 +7,10 @@
  * Needs only ImageMagick (`brew install imagemagick`, command `magick`), using its built-in
  * SVG renderer. No Rust, NDK or npm packages are involved.
  *
- * Sources: assets/brand/maglev-icon.svg (tile + mark), assets/brand/maglev-mark.svg (mark only)
+ * Sources: assets/brand/one-downloader-icon.svg (tile + mark), assets/brand/one-downloader-mark.svg (mark only)
  * Outputs: assets/icon.png            1024x1024  tile + mark, full bleed (Android masks it)
  *          assets/adaptive-icon.png   1024x1024  transparent, mark only, inside the 66% safe zone
- *          assets/adaptive-icon-monochrome.png  1024x1024  white train silhouette on transparent, same scale (Android 13+ themed icon)
+ *          assets/adaptive-icon-monochrome.png  1024x1024  white "1" silhouette on transparent, same scale (Android 13+ themed icon)
  *          assets/splash-icon.png     1024x1024  transparent, mark spans the full width (expo-splash-screen scales it to imageWidth)
  *          assets/favicon.png         48x48      tile + mark
  *          site/assets/icon-512.png, site/apple-touch-icon.png (180), site/favicon.ico (16/32/48), site/favicon.svg
@@ -21,11 +21,11 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const assets = path.join(root, 'assets');
-const ICON_SVG = path.join(assets, 'brand', 'maglev-icon.svg');
-const MARK_SVG = path.join(assets, 'brand', 'maglev-mark.svg');
-const MONO_SVG = path.join(assets, 'brand', 'maglev-mark-mono.svg');
-const MARK_W = 107; // viewBox of maglev-mark.svg (scripts/build-logo.py)
-const MARK_H = 44;
+const ICON_SVG = path.join(assets, 'brand', 'one-downloader-icon.svg');
+const MARK_SVG = path.join(assets, 'brand', 'one-downloader-mark.svg');
+const MONO_SVG = path.join(assets, 'brand', 'one-downloader-mark-mono.svg');
+const MARK_W = 108; // viewBox of one-downloader-mark.svg
+const MARK_H = 108;
 const TILE = '#0B2A30'; // deep teal launcher tile (AGENTS.md §1)
 
 const magick = (...args) => execFileSync('magick', args, { stdio: 'inherit' });
