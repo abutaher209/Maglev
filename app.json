@@ -225,7 +225,14 @@
       "./plugins/withCleartextLan.js",
       "./plugins/withReleaseSigning.js",
       "./plugins/withPrBuild.js",
-      "./plugins/withSelfUpdate.js"
+      "./plugins/withSelfUpdate.js",
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": true,
+          "supportsPictureInPicture": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -1206,6 +1206,7 @@ export const tabsCopy = {
     feeds: 'Feeds',
     assistant: 'Assistant',
     browse: 'Browser',
+    video: 'Video',
     settings: 'Settings',
   },
 } as const;
