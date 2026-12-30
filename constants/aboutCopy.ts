@@ -13,7 +13,7 @@ export const aboutExtrasCopy = {
   website: { title: 'Website', hint: 'Opens the One Downloader website in your browser' },
   privacy: { title: 'Privacy policy', hint: 'Opens the privacy policy in your browser' },
   developer: {
-    title: 'Develop by Abu Taher',
+    title: 'Join our channel',
     subtitle: 't.me/onedownloader',
     url: 'https://t.me/onedownloader',
     hint: 'Opens the One Downloader Telegram channel',

@@ -2136,6 +2136,8 @@ export interface UpdateScheduleConfig {
   skippedVersion: string | null;
   wifiOnly: boolean;
   vpnOnly: boolean;
+  /** Post a notification when a new version is available. */
+  notify?: boolean;
 }
 /** A release the background check picked: the same fields as UpdateInfo in utils/update/check.ts. */
 export interface BackgroundRelease {

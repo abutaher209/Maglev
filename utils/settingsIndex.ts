@@ -172,7 +172,7 @@ const ALL_SETTINGS: SettingEntry[] = [
   ),
   e(
     "about-developer",
-    "Develop by Abu Taher",
+    "Join our channel",
     "about",
     "About",
     [
@@ -305,6 +305,14 @@ const ALL_SETTINGS: SettingEntry[] = [
       "automatic",
       "github",
     ],
+    "App",
+  ),
+  e(
+    "updates-notifications",
+    "Update notifications",
+    "updates",
+    "Updates",
+    ["notify", "notification", "new version", "available", "bell"],
     "App",
   ),
   e(
