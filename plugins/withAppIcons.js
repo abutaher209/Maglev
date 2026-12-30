@@ -84,8 +84,15 @@ function withAppIcons(config) {
         for (const old of fs.readdirSync(path.join(res, dir))) {
           if (old.startsWith(RES_PREFIX)) fs.rmSync(path.join(res, dir, old));
         }
+        // Only the current 1D icons are copied; any stale generated file left in the repo
+        // (an older logo set) stays out of the APK.
+        const wanted = new Set([
+          ...ICON_IDS.flatMap((id) => [`${resName(id)}.xml`, `${resName(id)}_fg.xml`]),
+          'ic_launcher_alt_mono_1d.xml',
+          'ic_launcher_alt_colors.xml',
+        ]);
         for (const file of fs.readdirSync(src)) {
-          if (file.startsWith(RES_PREFIX)) fs.copyFileSync(path.join(src, file), path.join(res, dir, file));
+          if (wanted.has(file)) fs.copyFileSync(path.join(src, file), path.join(res, dir, file));
         }
       }
       // Every icon needs its two mipmaps, and every drawable or colour they name must have arrived.
