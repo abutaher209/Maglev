@@ -24,6 +24,12 @@ const RES_PREFIX = 'ic_launcher_alt_';
 const RES_DIRS = ['drawable', 'mipmap-anydpi', 'mipmap-anydpi-v26', 'values'];
 
 const resName = (id) => RES_PREFIX + id.replace(/-/g, '_');
+/** Resource files copied into the APK; must cover every drawable/colour the adaptive icons name. */
+const wantedFiles = () => new Set([
+  ...ICON_IDS.flatMap((id) => [`${resName(id)}.xml`, `${resName(id)}_fg.xml`]),
+  'ic_launcher_alt_mono_play.xml',
+  'ic_launcher_alt_colors.xml',
+]);
 /** Fully qualified, so it does not depend on how the manifest package is resolved. */
 const aliasName = (id) => `${PACKAGE}.OneDownloaderIcon_${id.replace(/-/g, '_')}`;
 
@@ -86,11 +92,7 @@ function withAppIcons(config) {
         }
         // Only the current 1D icons are copied; any stale generated file left in the repo
         // (an older logo set) stays out of the APK.
-        const wanted = new Set([
-          ...ICON_IDS.flatMap((id) => [`${resName(id)}.xml`, `${resName(id)}_fg.xml`]),
-          'ic_launcher_alt_mono_1d.xml',
-          'ic_launcher_alt_colors.xml',
-        ]);
+        const wanted = wantedFiles();
         for (const file of fs.readdirSync(src)) {
           if (wanted.has(file)) fs.copyFileSync(path.join(src, file), path.join(res, dir, file));
         }
@@ -122,4 +124,5 @@ module.exports.ICON_IDS = ICON_IDS;
 module.exports.DEFAULT_ICON = DEFAULT_ICON;
 module.exports.aliasName = aliasName;
 module.exports.resName = resName;
+module.exports.wantedFiles = wantedFiles;
 module.exports.RES_DIRS = RES_DIRS;

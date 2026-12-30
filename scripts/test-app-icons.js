@@ -130,6 +130,8 @@ async function main() {
   }
   check('plugin lists the same ids in order', same(plugin.ICON_IDS, OWNER_IDS));
   check('plugin default is 1d-red', plugin.DEFAULT_ICON === '1d-red');
+  check('plugin copies every monochrome drawable the adaptive icons name',
+    [...monoSeen].every((m) => plugin.wantedFiles().has(`${m}.xml`)), [...monoSeen].join(','));
   check('app.json registers the plugin', JSON.parse(read('app.json')).expo.plugins.includes('./plugins/withAppIcons.js'));
 
   const filter = (action, cats, data) => ({
