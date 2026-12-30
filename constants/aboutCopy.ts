@@ -14,9 +14,9 @@ export const aboutExtrasCopy = {
   privacy: { title: 'Privacy policy', hint: 'Opens the privacy policy in your browser' },
   developer: {
     title: 'Develop by Abu Taher',
-    subtitle: 'facebook.com/abutaher209.me',
-    url: 'https://www.facebook.com/abutaher209.me',
-    hint: 'Opens Abu Taher on Facebook',
+    subtitle: 't.me/onedownloader',
+    url: 'https://t.me/onedownloader',
+    hint: 'Opens the One Downloader Telegram channel',
   },
   sections: { help: 'Help', developer: 'Developer', legal: 'Legal' },
   help: {

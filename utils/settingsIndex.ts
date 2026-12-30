@@ -178,7 +178,9 @@ const ALL_SETTINGS: SettingEntry[] = [
     [
     "developer",
     "abu taher",
-    "facebook",
+    "telegram",
+    "channel",
+    "onedownloader",
     "author",
   ],
   ),
