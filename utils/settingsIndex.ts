@@ -623,7 +623,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "icon",
     "launcher",
     "home screen",
-    "teal",
+    "1d-red",
     "logo",
     "theme",
   ],

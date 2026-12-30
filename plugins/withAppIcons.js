@@ -6,20 +6,19 @@
 //      android/app/src/main/res/, and
 //   2. moves MainActivity's MAIN/LAUNCHER intent filter onto one alias per icon. MainActivity keeps every
 //      other filter (onedownloader:// links, magnet:, .torrent, share), so deep links and shares are unaffected.
-//      Only the default icon (teal) starts enabled.
+//      Only the default icon (1d-red) starts enabled.
 // The Kotlin side (modules/maglev-engine/.../appicon/AppIconManager.kt) carries the same id list and the same
 // alias names. scripts/test-app-icons.js fails when the two drift.
 // Docs: https://developer.android.com/guide/topics/manifest/activity-alias-element
 //       https://developer.android.com/reference/android/content/pm/PackageManager#setComponentEnabledSetting(android.content.ComponentName,%20int,%20int)
 //       https://docs.expo.dev/config-plugins/plugins-and-mods/ (withAndroidManifest, withDangerousMod)
 
-/** The 20 icons, in picker order. Must match constants/appIcons.ts. */
+/** The 12 icons (the owner's 1D logo, one per colour), in picker order. Must match constants/appIcons.ts. */
 const ICON_IDS = [
-  'teal', 'all-dark', 'lime', 'cyan', 'mono', 'mono-black', 'mono-white', 'mono-gray',
-  'm-keycap-teal', 'm-keycap-lime', 'm-keycap-light', 'm-keycap-mono', 'm-keycap-cyan',
-  'm-bare-lime', 'm-bare-teal', 'm-bare-mono', 'nose', 'dash', 'crt', 'amber',
+  '1d-red', '1d-yellow', '1d-orange', '1d-green', '1d-teal', '1d-cyan',
+  '1d-blue', '1d-purple', '1d-pink', '1d-black', '1d-white', '1d-gray',
 ];
-const DEFAULT_ICON = 'teal';
+const DEFAULT_ICON = '1d-red';
 const PACKAGE = 'com.onedownloader';
 const RES_PREFIX = 'ic_launcher_alt_';
 const RES_DIRS = ['drawable', 'mipmap-anydpi', 'mipmap-anydpi-v26', 'values'];
