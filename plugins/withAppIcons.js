@@ -13,10 +13,10 @@
 //       https://developer.android.com/reference/android/content/pm/PackageManager#setComponentEnabledSetting(android.content.ComponentName,%20int,%20int)
 //       https://docs.expo.dev/config-plugins/plugins-and-mods/ (withAndroidManifest, withDangerousMod)
 
-/** The 12 icons (the owner's logo, one per colour), in picker order. Must match constants/appIcons.ts. */
+/** The icons (owner's logo per colour + purple play logo), in picker order. Must match constants/appIcons.ts. */
 const ICON_IDS = [
   '1d-red', '1d-yellow', '1d-orange', '1d-green', '1d-teal', '1d-cyan',
-  '1d-blue', '1d-purple', '1d-pink', '1d-black', '1d-white', '1d-gray',
+  '1d-blue', '1d-purple', '1d-pink', '1d-black', '1d-white', '1d-gray', 'play-purple',
 ];
 const DEFAULT_ICON = '1d-red';
 const PACKAGE = 'com.onedownloader';

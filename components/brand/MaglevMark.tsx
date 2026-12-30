@@ -21,8 +21,8 @@ export function useMarkInk() {
   return dark ? { body: '#E30613', lines: '#FFFFFF' } : { body: colors.text, lines: colors.textMuted };
 }
 
-const ONE = 'M34 44L48 34v42H37V48l-3 2z';
-const ARROW = 'M59 50h3v15h4l-5.5 7L55 65h4z';
+const ONE = 'M30 44L48 34v42H37V50l-7 5z';
+const ARROW = 'M59 34h4v28h5l-7 14-7-14h5z';
 
 /** The owner's logo: white 1 + small down-arrow on its red tile, as uploaded. */
 export function MaglevMark({ height = 96, tappable = false }: MaglevMarkProps) {

@@ -5,8 +5,13 @@
 // the icons themselves, not to the app theme.
 
 const d0 = 'M0 0h108v108H0z';
-const d1 = 'M34 44L48 34v42H37V48l-3 2z';
-const d2 = 'M59 50h3v15h4l-5.5 7L55 65h4z';
+const d1 = 'M30 44L48 34v42H37V50l-7 5z';
+const d2 = 'M59 34h4v28h5l-7 14L54 62h5z';
+const d3 = 'M38 30l42 24L38 44z';
+const d4 = 'M38 40l34 14L38 52z';
+const d5 = 'M38 50l26 4l-26 8z';
+const d6 = 'M38 58l32 -2L38 72z';
+const d7 = 'M38 66L80 54L38 78z';
 
 const t0 = 'translate(4.32 4.32) scale(0.92)';
 
@@ -76,5 +81,13 @@ export const APP_ICON_PREVIEWS: Readonly<Record<string, readonly PreviewLayer[]>
     ['#6B7280', d0, false],
     ['#FFFFFF', d1, false, t0],
     ['#FFFFFF', d2, false, t0],
+  ],
+  'play-purple': [
+    ['#2A065A', d0, false],
+    ['#FF2E9A', d3, false, t0],
+    ['#FF7AC3', d4, false, t0],
+    ['#8B3DFF', d5, false, t0],
+    ['#FFC24D', d6, false, t0],
+    ['#FF2E9A', d7, false, t0],
   ],
 };

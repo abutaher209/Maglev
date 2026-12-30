@@ -2,7 +2,7 @@
   <title>One Downloader icon</title>
   <rect width="108" height="108" fill="#E30613"/>
   <g transform="translate(4.32 4.32) scale(0.92)" fill="#FFFFFF">
-    <path d="M34 44L48 34v42H37V48l-3 2z"/>
-    <path d="M59 50h3v15h4l-5.5 7L55 65h4z"/>
+    <path d="M30 44L48 34v42H37V50l-7 5z"/>
+    <path d="M59 34h4v28h5l-7 14-7-14h5z"/>
   </g>
 </svg>

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { useVideoPlayerContext } from '../../context/VideoPlayerContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PixelIcon } from '../PixelIcon';
+import { PlayLogo } from '../brand/PlayLogo';
 import { PressableScale } from '../ui/PressableScale';
 import { touch, type, type ThemeColors } from '../../constants/theme';
 
@@ -29,7 +30,7 @@ export function MiniPlayer() {
         onPress={() => router.push({ pathname: '/video-watch', params: { id: current.id } })}
       >
         <View style={styles.thumb}>
-          <PixelIcon name="play" size={20} color={colors.accentText} />
+          <PlayLogo height={40} />
         </View>
         <View style={styles.texts}>
           <Text numberOfLines={1} style={styles.title}>

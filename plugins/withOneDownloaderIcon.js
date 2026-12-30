@@ -19,8 +19,8 @@ const CLEAR = [0, 0, 0, 0];
 // by the 0.92 fit the alternate icons use: bold "1" and the small thin down-arrow at its lower right.
 const S = (pts) => pts.map(([x, y]) => [x * 0.92 + 4.32, y * 0.92 + 4.32]);
 const MARK_POLYS = [
-  S([[34, 44], [48, 34], [48, 76], [37, 76], [37, 48], [34, 50]]),
-  S([[59, 50], [62, 50], [62, 65], [66, 65], [60.5, 72], [55, 65], [59, 65]]),
+  S([[30, 44], [48, 34], [48, 76], [37, 76], [37, 50], [30, 55]]),
+  S([[59, 34], [63, 34], [63, 62], [68, 62], [61, 76], [54, 62], [59, 62]]),
 ];
 const HOLE_POLYS = [];
 
@@ -100,6 +100,27 @@ function png(size, rgba) {
   ]);
 }
 
+// Owner's second logo (purple thread play) as layered bands, for now-playing artwork.
+const PLAY_TILE = [0x2a, 0x06, 0x5a, 255];
+const PLAY_POLYS = [
+  [[0xff, 0x2e, 0x9a, 255], S([[38, 30], [80, 54], [38, 44]])],
+  [[0xff, 0x7a, 0xc3, 255], S([[38, 40], [72, 54], [38, 52]])],
+  [[0x8b, 0x3d, 0xff, 255], S([[38, 50], [64, 54], [38, 62]])],
+  [[0xff, 0xc2, 0x4d, 255], S([[38, 58], [70, 56], [38, 72]])],
+  [[0xff, 0x2e, 0x9a, 255], S([[38, 66], [80, 54], [38, 78]])],
+];
+function renderPlay(size) {
+  const px = Buffer.alloc(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = ((x + 0.5) / size) * 108, dy = ((y + 0.5) / size) * 108;
+    let c = PLAY_TILE;
+    for (const [colour, poly] of PLAY_POLYS) if (inside(dx, dy, poly)) c = colour;
+    const o = (y * size + x) * 4;
+    px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+  }
+  return px;
+}
+
 const OUTPUTS = [
   ['icon.png', 1024, { bg: TILE }],
   ['adaptive-icon.png', 1024, { bg: CLEAR }],
@@ -113,6 +134,7 @@ function writeIcons(projectRoot) {
   for (const [name, size, opts] of OUTPUTS) {
     fs.writeFileSync(path.join(assets, name), png(size, render(size, opts)));
   }
+  fs.writeFileSync(path.join(assets, 'play-logo.png'), png(512, renderPlay(512)));
 }
 
 function withOneDownloaderIcon(config) {

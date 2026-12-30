@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { useVideoPlayer, type VideoPlayer } from 'expo-video';
 import { useEventListener } from 'expo';
+import { Asset } from 'expo-asset';
 import type { VideoItem } from '../utils/videoLibrary';
 
 export type VideoMode = 'video' | 'audio' | 'background';
@@ -38,7 +39,12 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
       setCurrent(item);
       setMode('video');
       setAudioLangState('bn');
-      await player.replaceAsync(resolvedUrl ?? item.url);
+      // Background/now-playing artwork is the owner's purple play logo.
+      const artwork = Asset.fromModule(require('../assets/play-logo.png')).uri;
+      await player.replaceAsync({
+        uri: resolvedUrl ?? item.url,
+        metadata: { title: item.title, artist: 'One Downloader', artwork },
+      });
       player.play();
     },
     [player],

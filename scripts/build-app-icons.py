@@ -170,8 +170,20 @@ def poly(pts):
 # White bold "1" with a slanted flag, and a small thin down-arrow at its lower right,
 # exactly as the owner's web logo. Scaled to sit inside the adaptive-icon safe circle.
 LOGO_TF = "translate(4.32 4.32) scale(0.92)"
-ONE = poly([(34, 44), (48, 34), (48, 76), (37, 76), (37, 48), (34, 50)])
-ARROW = poly([(59, 50), (62, 50), (62, 65), (66, 65), (60.5, 72), (55, 65), (59, 65)])
+ONE = poly([(30, 44), (48, 34), (48, 76), (37, 76), (37, 50), (30, 55)])
+ARROW = poly([(59, 34), (63, 34), (63, 62), (68, 62), (61, 76), (54, 62), (59, 62)])
+
+def play_logo(tile, mark="#FFFFFF", play=None):
+    # Owner's second logo: glowing pink/purple/gold thread play triangle on dark purple.
+    # Layered bands approximate the thread artwork in vector form (sharp at any size).
+    tri = poly([(38, 30), (80, 54), (38, 78)])
+    bands = [("#FF2E9A", poly([(38, 30), (80, 54), (38, 44)])),
+             ("#FF7AC3", poly([(38, 40), (72, 54), (38, 52)])),
+             ("#8B3DFF", poly([(38, 50), (64, 54), (38, 62)])),
+             ("#FFC24D", poly([(38, 58), (70, 56), (38, 72)])),
+             ("#FF2E9A", poly([(38, 66), (80, 54), (38, 78)]))]
+    layers = [(c, d, False, LOGO_TF) for c, d in bands]
+    return layers, [(tri, False, LOGO_TF)], "play"
 
 def one_d(tile, mark="#FFFFFF", play=None):
     layers = [(mark, ONE, False, LOGO_TF), (mark, ARROW, False, LOGO_TF)]
@@ -193,6 +205,7 @@ ICONS = [
     ("1d-black", "#111111", lambda t: one_d(t)),
     ("1d-white", "#FFFFFF", lambda t: one_d(t, mark="#E30613")),
     ("1d-gray", "#6B7280", lambda t: one_d(t)),
+    ("play-purple", "#2A065A", lambda t: play_logo(t)),
 ]
 IDS = [i[0] for i in ICONS]
 SCANLINES = {}
