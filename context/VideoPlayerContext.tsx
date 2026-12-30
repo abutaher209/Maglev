@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { useVideoPlayer, type VideoPlayer } from 'expo-video';
+import { useEventListener } from 'expo';
 import type { VideoItem } from '../utils/videoLibrary';
 
 export type VideoMode = 'video' | 'audio' | 'background';
@@ -22,6 +23,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
   const [mode, setMode] = useState<VideoMode>('video');
   const [audioLang, setAudioLangState] = useState<'bn' | 'en'>('bn');
   const currentRef = useRef<VideoItem | null>(null);
+  const fallbackTried = useRef(false);
 
   const player = useVideoPlayer(null, (p) => {
     p.loop = false;
@@ -32,6 +34,7 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
   const play = useCallback(
     async (item: VideoItem, resolvedUrl?: string) => {
       currentRef.current = item;
+      fallbackTried.current = false;
       setCurrent(item);
       setMode('video');
       setAudioLangState('bn');
@@ -40,6 +43,21 @@ export function VideoPlayerProvider({ children }: { children: React.ReactNode })
     },
     [player],
   );
+
+  // Quality/source fallback: on a playback error (e.g. the picked quality does not exist),
+  // automatically try the alternate source once instead of leaving an error on screen.
+  useEventListener(player, 'statusChange', ({ status }) => {
+    if (status !== 'error' || fallbackTried.current) return;
+    const item = currentRef.current;
+    if (!item) return;
+    fallbackTried.current = true;
+    const at = player.currentTime;
+    const alternate = item.audioUrl && item.audioUrl !== item.url ? item.audioUrl : item.url;
+    void player.replaceAsync(alternate).then(() => {
+      if (at > 0) player.currentTime = at;
+      player.play();
+    }).catch(() => {});
+  });
 
   const setAudioLang = useCallback(
     async (lang: 'bn' | 'en') => {
