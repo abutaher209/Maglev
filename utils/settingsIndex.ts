@@ -171,16 +171,28 @@ const ALL_SETTINGS: SettingEntry[] = [
     ["logs", "log", "debug", "bug report", "diagnostics", "support", "share"],
   ),
   e(
-    "about-built-by",
-    "Based on Maglev by Kaos",
+    "about-developer",
+    "Develop by Abu Taher",
     "about",
     "About",
     [
-    "author",
     "developer",
+    "abu taher",
+    "facebook",
+    "author",
+  ],
+  ),
+  e(
+    "about-built-by",
+    "Based on Maglev by Kaos (GPL-3.0)",
+    "about",
+    "About",
+    [
     "kaos",
     "source code",
     "github",
+    "license",
+    "gpl",
   ],
   ),
   e(
