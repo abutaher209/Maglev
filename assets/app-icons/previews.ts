@@ -5,10 +5,8 @@
 // the icons themselves, not to the app theme.
 
 const d0 = 'M0 0h108v108H0z';
-const d1 = 'M26 45L44 32v45l-9 -7V47l-9 4z';
-const d2 = 'M47 32h16l11 5l7 9l2 9l-3 10l-7 7l-10 4H45l9 -9l-7 -7zm9 9h7l7 4l4 6v8l-4 5l-7 3h-7z';
-const d3 = 'M61 47l10 7l-10 7z';
-const d4 = 'M22 78l16 -8l18 -8L74 52L87 41l-1 5L70 58l-18 9l-18 8l-12 5z';
+const d1 = 'M34 44L48 34v42H37V48l-3 2z';
+const d2 = 'M59 50h3v15h4l-5.5 7L55 65h4z';
 
 const t0 = 'translate(4.32 4.32) scale(0.92)';
 
@@ -22,85 +20,61 @@ export const APP_ICON_PREVIEWS: Readonly<Record<string, readonly PreviewLayer[]>
   '1d-red': [
     ['#E30613', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-yellow': [
     ['#FFC400', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-orange': [
     ['#F26522', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-green': [
     ['#1FA84A', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-teal': [
     ['#008C94', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-cyan': [
     ['#00A9CE', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-blue': [
     ['#1450C8', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-purple': [
     ['#6C2BD9', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-pink': [
     ['#E93A8B', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-black': [
     ['#111111', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
   '1d-white': [
     ['#FFFFFF', d0, false],
     ['#E30613', d1, false, t0],
-    ['#E30613', d2, true, t0],
-    ['#E30613', d3, false, t0],
-    ['#E30613', d4, false, t0],
+    ['#E30613', d2, false, t0],
   ],
   '1d-gray': [
     ['#6B7280', d0, false],
     ['#FFFFFF', d1, false, t0],
-    ['#FFFFFF', d2, true, t0],
-    ['#FFFFFF', d3, false, t0],
-    ['#FFFFFF', d4, false, t0],
+    ['#FFFFFF', d2, false, t0],
   ],
 };

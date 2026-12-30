@@ -8,16 +8,10 @@
     <group android:translateX="-18" android:translateY="-18">
         <path android:fillColor="#F26522" android:pathData="M0 0h108v108H0z"/>
         <group android:translateX="4.32" android:translateY="4.32" android:scaleX="0.92" android:scaleY="0.92">
-            <path android:fillColor="#FFFFFF" android:pathData="M26 45L44 32v45l-9 -7V47l-9 4z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M34 44L48 34v42H37V48l-3 2z"/>
         </group>
         <group android:translateX="4.32" android:translateY="4.32" android:scaleX="0.92" android:scaleY="0.92">
-            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M47 32h16l11 5l7 9l2 9l-3 10l-7 7l-10 4H45l9 -9l-7 -7zm9 9h7l7 4l4 6v8l-4 5l-7 3h-7z"/>
-        </group>
-        <group android:translateX="4.32" android:translateY="4.32" android:scaleX="0.92" android:scaleY="0.92">
-            <path android:fillColor="#FFFFFF" android:pathData="M61 47l10 7l-10 7z"/>
-        </group>
-        <group android:translateX="4.32" android:translateY="4.32" android:scaleX="0.92" android:scaleY="0.92">
-            <path android:fillColor="#FFFFFF" android:pathData="M22 78l16 -8l18 -8L74 52L87 41l-1 5L70 58l-18 9l-18 8l-12 5z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M59 50h3v15h4l-5.5 7L55 65h4z"/>
         </group>
     </group>
 </vector>

@@ -13,7 +13,7 @@
 //       https://developer.android.com/reference/android/content/pm/PackageManager#setComponentEnabledSetting(android.content.ComponentName,%20int,%20int)
 //       https://docs.expo.dev/config-plugins/plugins-and-mods/ (withAndroidManifest, withDangerousMod)
 
-/** The 12 icons (the owner's 1D logo, one per colour), in picker order. Must match constants/appIcons.ts. */
+/** The 12 icons (the owner's logo, one per colour), in picker order. Must match constants/appIcons.ts. */
 const ICON_IDS = [
   '1d-red', '1d-yellow', '1d-orange', '1d-green', '1d-teal', '1d-cyan',
   '1d-blue', '1d-purple', '1d-pink', '1d-black', '1d-white', '1d-gray',

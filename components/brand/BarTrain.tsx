@@ -9,7 +9,7 @@ export const TRAIN_MS = 1600;
 /** The glide from the left edge to the dock, one ease-out run that stops there: no overshoot. */
 const GLIDE_MS = 760;
 
-/** The owner's 1D logo tile on the bar, square so it fits the rail height. */
+/** The owner's logo tile on the bar, square so it fits the rail height. */
 export const TRAIN_H = 24;
 export const TRAIN_W = TRAIN_H;
 
@@ -17,7 +17,7 @@ export const TRAIN_W = TRAIN_H;
 const PX = PixelRatio.get();
 
 /**
- * The owner's 1D logo, gliding along the message bar's rail when a batch has gone in. It rides inside a box the
+ * The owner's logo, gliding along the message bar's rail when a batch has gone in. It rides inside a box the
  * bar gives it ([left], [right] and [bottom] are the bar's insets: its padding, the chevron, and the rail's height),
  * so it comes in clipped by the box's straight left edge, not by the card's round corner, sits on the rail, and glides
  * once to just left of the chevron, where it stops. With Remove animations on it isn't drawn: the check and the full

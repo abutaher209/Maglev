@@ -2,10 +2,10 @@
 //
 // The launcher's default icon is a VectorDrawable (assets/app-icons/, see withAppIcons.js), but Expo
 // also reads PNGs from assets/ for the app icon, adaptive icon, splash and favicon. Those PNGs are
-// binary, so instead of committing new binaries this plugin redraws them from the same "1" download
-// 1D logo geometry as assets/brand/one-downloader-mark.svg whenever the Expo config is resolved
-// (which happens before prebuild reads the icon paths). Pure Node (zlib only), no dependencies.
-// Settings offers the same 1D logo in many colours; the original author's credit is untouched.
+// binary, so instead of committing new binaries this plugin redraws them from the same owner logo
+// geometry (white 1 + small down-arrow) as assets/brand/one-downloader-mark.svg whenever the Expo
+// config is resolved (which happens before prebuild reads the icon paths). Pure Node (zlib only).
+// Settings offers the same logo in many colours; the original author's credit is untouched.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,16 +16,13 @@ const WHITE = [255, 255, 255, 255];
 const CLEAR = [0, 0, 0, 0];
 
 // Polygons in the 108x108 design box (same coordinates as the SVG/vector drawables), pre-scaled
-// by the 0.92 fit the alternate icons use. HOLE is painted clear so the D counter stays open on
-// transparent outputs; on the red tile it simply shows the tile.
+// by the 0.92 fit the alternate icons use: bold "1" and the small thin down-arrow at its lower right.
 const S = (pts) => pts.map(([x, y]) => [x * 0.92 + 4.32, y * 0.92 + 4.32]);
 const MARK_POLYS = [
-  S([[26, 45], [44, 32], [44, 77], [35, 70], [35, 47], [26, 51]]),
-  S([[47, 32], [63, 32], [74, 37], [81, 46], [83, 55], [80, 65], [73, 72], [63, 76], [45, 76], [54, 67], [47, 60]]),
-  S([[61, 47], [71, 54], [61, 61]]),
-  S([[22, 78], [38, 70], [56, 62], [74, 52], [87, 41], [86, 46], [70, 58], [52, 67], [34, 75], [22, 80]]),
+  S([[34, 44], [48, 34], [48, 76], [37, 76], [37, 48], [34, 50]]),
+  S([[59, 50], [62, 50], [62, 65], [66, 65], [60.5, 72], [55, 65], [59, 65]]),
 ];
-const HOLE_POLYS = [S([[56, 41], [63, 41], [70, 45], [74, 51], [74, 59], [70, 64], [63, 67], [56, 67]])];
+const HOLE_POLYS = [];
 
 function inside(px, py, poly) {
   let hit = false;
@@ -43,8 +40,8 @@ function render(size, { bg, scale = 1, mono = false }) {
   const SS = 2;
   const px = Buffer.alloc(size * size * 4);
   const layers = mono
-    ? [[WHITE, MARK_POLYS], [CLEAR, HOLE_POLYS], [WHITE, [MARK_POLYS[2], MARK_POLYS[3]]]]
-    : [[WHITE, MARK_POLYS], [bg, HOLE_POLYS], [WHITE, [MARK_POLYS[2], MARK_POLYS[3]]]];
+    ? [[WHITE, MARK_POLYS]]
+    : [[WHITE, MARK_POLYS]];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let r = 0, g = 0, b = 0, a = 0;

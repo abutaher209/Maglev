@@ -216,7 +216,7 @@ function CardScene({ height, k }: { height: number; k: number }) {
   );
 }
 
-/** The app icon: the owner's red 1D logo tile. */
+/** The app icon: the owner's red logo tile. */
 function Tile({ size }: { size: number }) {
   return <MaglevMark height={size} />;
 }

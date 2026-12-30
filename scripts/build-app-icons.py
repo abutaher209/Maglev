@@ -2,7 +2,7 @@
 """Alternate launcher icons (Settings > Appearance > App icon): one geometry, many colourways.
 
 Run from anywhere:  python3 scripts/build-app-icons.py
-Draws the owner's 1D logo (the geometry below, from his uploaded artwork) in one colourway per
+Draws the owner's logo (white 1 + small down-arrow) (the geometry below, from his uploaded artwork) in one colourway per
 icon, and writes text only into assets/app-icons/:
 
   drawable/ic_launcher_alt_<rid>_fg.xml     VectorDrawable 108dp, the artwork, transparent
@@ -163,30 +163,22 @@ def abs_path(polys):
         out.append("Z")
     return " ".join(out)
 
-# ---- the owner's 1D logo geometry (108 box, from his uploaded artwork) ------------------------
+# ---- the owner's logo geometry (108 box, from his uploaded artwork) ------------------------
 def poly(pts):
     return "M" + " L".join(f"{x:g} {y:g}" for x, y in pts) + " Z"
 
-# "1" with a slanted flag and pointed foot, "D" frame with a play triangle in its counter, and the
-# swoosh band sweeping across both. Scaled to sit inside the adaptive-icon safe circle.
-ONE_D_TF = "translate(4.32 4.32) scale(0.92)"
-ONE = poly([(26, 45), (44, 32), (44, 77), (35, 70), (35, 47), (26, 51)])
-D_FRAME = (poly([(47, 32), (63, 32), (74, 37), (81, 46), (83, 55), (80, 65), (73, 72), (63, 76),
-                  (45, 76), (54, 67), (47, 60)])
-           + " " + poly([(56, 41), (63, 41), (70, 45), (74, 51), (74, 59), (70, 64), (63, 67), (56, 67)]))
-PLAY = poly([(61, 47), (71, 54), (61, 61)])
-SWOOSH = poly([(22, 78), (38, 70), (56, 62), (74, 52), (87, 41), (86, 46), (70, 58), (52, 67),
-               (34, 75), (22, 80)])
+# White bold "1" with a slanted flag, and a small thin down-arrow at its lower right,
+# exactly as the owner's web logo. Scaled to sit inside the adaptive-icon safe circle.
+LOGO_TF = "translate(4.32 4.32) scale(0.92)"
+ONE = poly([(34, 44), (48, 34), (48, 76), (37, 76), (37, 48), (34, 50)])
+ARROW = poly([(59, 50), (62, 50), (62, 65), (66, 65), (60.5, 72), (55, 65), (59, 65)])
 
 def one_d(tile, mark="#FFFFFF", play=None):
-    play = play or mark
-    layers = [(mark, ONE, False, ONE_D_TF), (mark, D_FRAME, True, ONE_D_TF),
-              (play, PLAY, False, ONE_D_TF), (mark, SWOOSH, False, ONE_D_TF)]
-    mono = [(ONE, False, ONE_D_TF), (D_FRAME, True, ONE_D_TF), (PLAY, False, ONE_D_TF),
-            (SWOOSH, False, ONE_D_TF)]
+    layers = [(mark, ONE, False, LOGO_TF), (mark, ARROW, False, LOGO_TF)]
+    mono = [(ONE, False, LOGO_TF), (ARROW, False, LOGO_TF)]
     return layers, mono, "1d"
 
-# ---- the catalogue: the owner's 1D logo, one icon per colour, in picker order -----------------
+# ---- the catalogue: the owner's logo, one icon per colour, in picker order -----------------
 ICONS = [
     # id, tile, builder
     ("1d-red", "#E30613", lambda t: one_d(t)),

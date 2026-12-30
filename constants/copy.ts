@@ -1219,9 +1219,9 @@ export const appIconCopy = {
   customHint: 'Your picture becomes a home-screen shortcut icon. Android keeps the app icon itself from the choices above.',
   customUpload: 'Upload logo',
   customReplace: 'Replace logo',
-  customReset: 'Reset to 1D',
+  customReset: 'Reset to default',
   customPinned: 'Shortcut requested. Confirm on your home screen.',
-  /** "1D Red app icon, selected" */
+  /** "Red app icon, selected" */
   a11y: (name: string, selected: boolean) => `${name} app icon${selected ? ', selected' : ''}`,
 } as const;
 

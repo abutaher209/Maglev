@@ -210,7 +210,7 @@ async function main() {
   // ---- picker and copy
   const copy = await import('../constants/copy.ts');
   check('copy has the picker caption', /leave One Downloader/.test(copy.appIconCopy.hint) && copy.appIconCopy.hint.split(/\s+/).length <= 16 && /\.$/.test(copy.appIconCopy.hint));
-  check('accessibility label reads "1D Red app icon, selected"', copy.appIconCopy.a11y('1D Red', true) === '1D Red app icon, selected' && copy.appIconCopy.a11y('1D Red', false) === '1D Red app icon');
+  check('accessibility label reads "Red app icon, selected"', copy.appIconCopy.a11y('Red', true) === 'Red app icon, selected' && copy.appIconCopy.a11y('Red', false) === 'Red app icon');
   const ui = read('components/settings/AppIconSection.tsx');
   check('picker is Android only', /Platform\.OS !== 'android'\) return null/.test(ui));
   check('picker lists every icon from constants', ui.includes('APP_ICONS.map') && ui.includes('APP_ICON_PREVIEWS'));
